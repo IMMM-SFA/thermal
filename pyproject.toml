@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thermal"
+version = "0.1.0"
+description = "Neural-operator research package for river thermal dynamics and thermal-variation impacts on power plant efficiency."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+authors = [
+  { name = "crvernon" }
+]
+keywords = [
+  "neural-operators",
+  "fno",
+  "pino",
+  "thermal-modeling",
+  "energy-water-nexus"
+]
+dependencies = [
+  "numpy",
+  "matplotlib",
+  "pandas",
+  "torch",
+  "dataretrieval",
+  "pystac-client",
+  "planetary-computer",
+  "stackstac",
+  "xarray",
+  "rioxarray",
+  "dask"
+]
+
+[project.optional-dependencies]
+dev = [
+  "jupyter",
+  "ipykernel"
+]
+
+[project.scripts]
+thermal-river2d = "thermal.river_2d:main"
+thermal-pino = "thermal.pino:run_multiresolution_analysis"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["thermal*"]
