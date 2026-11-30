@@ -12,10 +12,10 @@
   - [x] Create feature branch `feat/thermal-redesign-feasibility`
   - [x] Fix editable package installation (`pip install -e .`) and update `pyproject.toml`
   - [x] Initialize living `PLAN.md` in repository root
-- [ ] **M1 — Real Rankine Thermodynamics & Edinger Surface Heat Exchange (`thermal/thermodynamics.py`)**
-  - [ ] Implement `EdingerSurfaceHeatExchange` (Stull wet-bulb, saturation vapor pressure, Brady wind function, equilibrium temperature $T_e$, surface exchange coefficient $K_s$)
-  - [ ] Implement `RankineCondenserModel` (real steam saturation curve $P_{\text{cond}}$, zero-at-design backpressure penalty, clean safety trip with 0 MWth rejected heat, unit-consistent coupled pond ODE step)
-  - [ ] Add `tests/test_thermodynamics.py` and verify all unit/physics invariants pass
+- [x] **M1 — Real Rankine Thermodynamics & Edinger Surface Heat Exchange (`thermal/thermodynamics.py`)**
+  - [x] Implement `EdingerSurfaceHeatExchange` (Stull wet-bulb, saturation vapor pressure, Brady wind function, equilibrium temperature $T_e$, surface exchange coefficient $K_s$)
+  - [x] Implement `RankineCondenserModel` (real steam saturation curve $P_{\text{cond}}$, zero-at-design backpressure penalty, clean safety trip with 0 MWth rejected heat, unit-consistent coupled pond ODE step)
+  - [x] Add `tests/test_thermodynamics.py` and verify all unit/physics invariants pass
 - [ ] **M2 — Real-Data Ingestion Overhaul (`thermal/meteorology.py`, `thermal/river_data.py`, `thermal/satellite_thermal.py`, `thermal/get_river_data.py`)**
   - [ ] Add Open-Meteo ERA5 hourly/daily meteorological loader with disk caching and rolling thermal-inertia windows
   - [ ] Build real 5-gauge Upper Illinois River cascade loader (`Kankakee 05527500`, `Des Plaines 05537980/05539670`, `Seneca 05543010`, `Marseilles 05543500`, `Starved Rock 05553700`, `Henry 05558300`) with column deduplication, bounded interpolation, and leak-free chronological split + gap buffer
@@ -59,3 +59,4 @@
 ## Live Progress & Empirical Findings Log
 
 - **2026-11-30 (M0):** Created branch `feat/thermal-redesign-feasibility`, confirmed live access to Planetary Computer Landsat 8/9 (81–96 clear scenes per IL cooling lake, real 6–11.5 °C plumes visible at Braidwood/LaSalle/Dresden), Open-Meteo ERA5 hourly archive, and USGS NWIS 5-gauge Upper Illinois cascade (2020–2025).
+- **2026-11-30 (M1):** Implemented `EdingerSurfaceHeatExchange` and `RankineCondenserModel` in `thermal/thermodynamics.py`. All 6 unit/physics tests pass (verifying monotonic saturation pressure, 0% penalty at design temp, ~1–3% penalty at 2.3–2.6 inHg, 0 MWth trip safety, and 1h vs 24h exponential-integrator invariance).
