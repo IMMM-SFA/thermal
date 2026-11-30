@@ -45,7 +45,7 @@ dev = [
 
 [project.scripts]
 thermal-river2d = "thermal.river_2d:main"
-thermal-pino = "thermal.pino:run_multiresolution_analysis"
+thermal-pino = "thermal.pino:main"
 thermal-benchmark = "thermal.experiments:main"
 
 [tool.setuptools]

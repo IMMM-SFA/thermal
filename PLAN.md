@@ -26,11 +26,11 @@
   - [x] Implement & compare 4 architectures: repaired `FNO2d`, `GeoThermalOperator` (factorized spectral + mask-gated FiLM residual + PINO loss), `SpectralDeepONet2d`, and spatial `UNet2d`
   - [x] Repair legacy `thermal/river_2d.py` APIs (`RiverPhysics2D`, `SpectralConv2d`, `FNO2d`, `train_fno2d_on_satellite_sequences`, water-masked `compute_intake_metrics`)
   - [x] Add `tests/test_pond_physics_and_2d.py` and verify stability & zero-shot resolution invariance (`64→32→16→8`)
-- [ ] **M4 — Leak-Free 1D Models, Continuous-Time Differentiable River ODE & RiverThermalGNO (`thermal/river_models.py`, `thermal/river_graph.py`, `thermal/pino.py`)**
-  - [ ] Implement `AnalyticalRiverPhysics`, repaired `CausalFNO1d`, `CausalGRURiverNet`, and continuous-time `DifferentiableRiverODE` (zero-shot `1h → 6h → 24h` transfer)
-  - [ ] Build working prototype of `RiverThermalGNO` across the 5-gauge Illinois River DAG with coupled Dresden/LaSalle plant thermodynamics and heat-wave scenario stress testing
-  - [ ] Repair legacy `thermal/pino.py` (fixed Illinois cluster, leak-free splits, GELU fix, real thermodynamics)
-  - [ ] Add `tests/test_river_models_and_gno.py` verifying zero temporal leakage and energy conservation
+- [x] **M4 — Leak-Free 1D Models, Continuous-Time Differentiable River ODE & RiverThermalGNO (`thermal/river_models.py`, `thermal/river_graph.py`, `thermal/pino.py`)**
+  - [x] Implement `AnalyticalRiverPhysics`, repaired `CausalFNO1d`, `CausalGRURiverNet`, and continuous-time `DifferentiableRiverODE` (zero-shot `1h → 6h → 24h` transfer)
+  - [x] Build working prototype of `RiverThermalGNO` across the 5-gauge Illinois River DAG with coupled Dresden/LaSalle plant thermodynamics and heat-wave scenario stress testing
+  - [x] Repair legacy `thermal/pino.py` (fixed Illinois cluster, leak-free splits, GELU fix, real thermodynamics)
+  - [x] Add `tests/test_river_models_and_gno.py` verifying zero temporal leakage and energy conservation
 - [ ] **M5 — Empirical Feasibility Benchmarks & Report (`thermal/experiments.py`, `docs/FEASIBILITY_REPORT.md`)**
   - [ ] Exp 1: 2D synthetic cooling-pond fine-to-coarse transfer (`64×64 → 32×32 → 16×16 → 8×8`) & multi-step rollout
   - [ ] Exp 2A/2B: Real Landsat 8/9 cooling lakes (prove unforced multi-week autoregression fails; benchmark weather-forced & physics-prior `GeoThermalOperator` vs. `FNO2d`, `UNet2d`, linear baseline on chronological holdout, coarse transfer, and cross-plant transfer)
@@ -62,3 +62,4 @@
 - **2026-11-30 (M1):** Implemented `EdingerSurfaceHeatExchange` and `RankineCondenserModel` in `thermal/thermodynamics.py`. All 6 unit/physics tests pass (verifying monotonic saturation pressure, 0% penalty at design temp, ~1–3% penalty at 2.3–2.6 inHg, 0 MWth trip safety, and 1h vs 24h exponential-integrator invariance).
 - **2026-11-30 (M2):** Overhauled data pipelines (`meteorology.py`, `river_data.py`, `satellite_thermal.py`, `get_river_data.py`). Live verification on Summer 2023 confirmed real thermal plume jump across Dresden (`Mix=24.0 °C → Seneca=26.6 °C → StarvedRock=26.5 °C`, `T_eq=26.0 °C`) and calibrated Braidwood Landsat water patches (`30.8–33.9 °C` across `46.5%` water pixels vs. broken `-123.1 °C`).
 - **2026-11-30 (M3):** Implemented CFL-stable `CoolingPondSimulator2D` (potential flow around baffle dikes + Edinger cooling + real-lake mask prior), 4 competing 2D architectures (`FNO2dSurrogate`, `GeoThermalOperator`, `SpectralDeepONet2d`, `UNet2dSurrogate`), PINO steady residual loss, and repaired legacy `river_2d.py`. All 16 unit tests pass including zero-shot `64→32→16→8` resolution checks.
+- **2026-11-30 (M4):** Implemented `AnalyticalRiverPhysics`, `CausalFNO1d`, `CausalGRURiverNet`, continuous-time `DifferentiableRiverODE`, and multi-reach `RiverThermalGNO` (`DesPlaines → Channahon + Kankakee → Dresden Plant → Seneca → LaSalle → Starved Rock`), plus repaired `pino.py`. All 21 tests pass with verified zero future leakage and `1h/6h/24h` ODE consistency.
