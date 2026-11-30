@@ -1,0 +1,61 @@
+# `thermal` Engineering & Feasibility Plan
+
+> **Branch:** `feat/thermal-redesign-feasibility`  
+> **Objective:** Repair all codebase and physics defects, evaluate what is genuinely tractable vs. out of reach for cross-scale thermal modeling of cooling ponds and river networks coupled to power-plant efficiency, and benchmark FNO against stronger physics-informed alternatives on real data (USGS NWIS, Open-Meteo ERA5, and Microsoft Planetary Computer Landsat 8/9).
+
+---
+
+## Executive Checklist
+
+- [x] **M0 — Audit & Branch Setup**
+  - [x] Full codebase & data audit (15 critical bugs identified across satellite, USGS, 2D physics, 1D FNO, thermodynamics, and environment)
+  - [x] Create feature branch `feat/thermal-redesign-feasibility`
+  - [x] Fix editable package installation (`pip install -e .`) and update `pyproject.toml`
+  - [x] Initialize living `PLAN.md` in repository root
+- [ ] **M1 — Real Rankine Thermodynamics & Edinger Surface Heat Exchange (`thermal/thermodynamics.py`)**
+  - [ ] Implement `EdingerSurfaceHeatExchange` (Stull wet-bulb, saturation vapor pressure, Brady wind function, equilibrium temperature $T_e$, surface exchange coefficient $K_s$)
+  - [ ] Implement `RankineCondenserModel` (real steam saturation curve $P_{\text{cond}}$, zero-at-design backpressure penalty, clean safety trip with 0 MWth rejected heat, unit-consistent coupled pond ODE step)
+  - [ ] Add `tests/test_thermodynamics.py` and verify all unit/physics invariants pass
+- [ ] **M2 — Real-Data Ingestion Overhaul (`thermal/meteorology.py`, `thermal/river_data.py`, `thermal/satellite_thermal.py`, `thermal/get_river_data.py`)**
+  - [ ] Add Open-Meteo ERA5 hourly/daily meteorological loader with disk caching and rolling thermal-inertia windows
+  - [ ] Build real 5-gauge Upper Illinois River cascade loader (`Kankakee 05527500`, `Des Plaines 05537980/05539670`, `Seneca 05543010`, `Marseilles 05543500`, `Starved Rock 05553700`, `Henry 05558300`) with column deduplication, bounded interpolation, and leak-free chronological split + gap buffer
+  - [ ] Fix Landsat 8/9 double-scaling bug (`-123.1 °C`), add Landsat 8/9 platform filter, local UTM auto-projection, `qa_pixel` Bit 0/1–5/7 + MNDWI water masking, versioned cache keys, Illinois cooling-lake registry (Braidwood, Dresden, LaSalle, Clinton), and `WeatherForcedSatelliteDataset`
+  - [ ] Add `tests/test_satellite_pipeline.py` and verify live data probes
+- [ ] **M3 — 2D Cooling-Pond Physics Simulator & Multi-Architecture Operator Shootout (`thermal/pond_physics.py`, `thermal/operators_2d.py`, `thermal/river_2d.py`)**
+  - [ ] Build CFL/diffusion-stable 2D masked ADR solver (`CoolingPondSimulator2D`) with incompressible potential flow around baffle dikes, Edinger surface cooling, randomized pond generator, and real-lake mask solver
+  - [ ] Implement & compare 4 architectures: repaired `FNO2d`, `GeoThermalOperator` (factorized spectral + mask-gated FiLM residual + PINO loss), `SpectralDeepONet2d`, and spatial `UNet2d`
+  - [ ] Repair legacy `thermal/river_2d.py` APIs (`RiverPhysics2D`, `SpectralConv2d`, `FNO2d`, `train_fno2d_on_satellite_sequences`, water-masked `compute_intake_metrics`)
+  - [ ] Add `tests/test_pond_physics_and_2d.py` and verify stability & zero-shot resolution invariance (`64→32→16→8`)
+- [ ] **M4 — Leak-Free 1D Models, Continuous-Time Differentiable River ODE & RiverThermalGNO (`thermal/river_models.py`, `thermal/river_graph.py`, `thermal/pino.py`)**
+  - [ ] Implement `AnalyticalRiverPhysics`, repaired `CausalFNO1d`, `CausalGRURiverNet`, and continuous-time `DifferentiableRiverODE` (zero-shot `1h → 6h → 24h` transfer)
+  - [ ] Build working prototype of `RiverThermalGNO` across the 5-gauge Illinois River DAG with coupled Dresden/LaSalle plant thermodynamics and heat-wave scenario stress testing
+  - [ ] Repair legacy `thermal/pino.py` (fixed Illinois cluster, leak-free splits, GELU fix, real thermodynamics)
+  - [ ] Add `tests/test_river_models_and_gno.py` verifying zero temporal leakage and energy conservation
+- [ ] **M5 — Empirical Feasibility Benchmarks & Report (`thermal/experiments.py`, `docs/FEASIBILITY_REPORT.md`)**
+  - [ ] Exp 1: 2D synthetic cooling-pond fine-to-coarse transfer (`64×64 → 32×32 → 16×16 → 8×8`) & multi-step rollout
+  - [ ] Exp 2A/2B: Real Landsat 8/9 cooling lakes (prove unforced multi-week autoregression fails; benchmark weather-forced & physics-prior `GeoThermalOperator` vs. `FNO2d`, `UNet2d`, linear baseline on chronological holdout, coarse transfer, and cross-plant transfer)
+  - [ ] Exp 3A/3B: Real Illinois River 1D cross-scale (`1h → 6h → 24h`) shootout & `RiverThermalGNO` multi-reach heat-wave cascade
+  - [ ] Publish `docs/FEASIBILITY_REPORT.md` with full metrics tables, figures, and honest feasibility verdict
+- [ ] **M6 — Documentation, Notebook & Final Verification**
+  - [ ] Update `README.md` with repaired usage, architecture, and empirical verdict
+  - [ ] Update `notebooks/model_testing.ipynb` to run cleanly against the repaired package
+  - [ ] Run full test suite & CLI checks and verify git cleanliness
+
+---
+
+## Diagnostic Audit Summary (Pre-Fix Baseline)
+
+1. **Editable install mismatch:** `pip list` pointed `thermal` to `/Users/d3y010/repos/crvernon/thermal`.
+2. **Satellite double-scaling (`satellite_thermal.py`):** `stackstac(..., rescale=True)` returned Kelvin (~303 K), then `_landsat_to_celsius` scaled a second time → all cached `.npy` patches were `-123.12 °C` (`std=0.01`, val MSE `12,091`).
+3. **Satellite platform/CRS/masking bugs:** No Landsat 8/9 filter (Landsat 7 `KeyError: lwir11`), `epsg=3857` 1.33× scale distortion, `NaN -> uint16 == 0` bypassing cloud mask, no Bit 7 water mask (averaging 87% land as "intake water temp"), and config-blind cache filenames.
+4. **Ill-posed satellite framing:** Unforced 8–14 day Landsat autoregression on 2 pairs ignores 2–4 day pond thermal relaxation.
+5. **2D physics degeneracy (`river_2d.py`):** Explicit Euler violated stability (`0.819 > 0.5`), `du_dy` unused, no surface cooling, and `generate_data(50)` emitted 50 identical copies of one frame.
+6. **2D FNO crash on coarse grids:** `SpectralConv2d` did not clamp `modes1/modes2` to coarse FFT dimensions.
+7. **1D USGS crash & total leakage (`pino.py`):** Default site `05543500` has no `00010` temp sensor (silent sine-wave fallback); `FNO1d` acausal FFT leaked `y[k] = x[k+1]`; full-dataset scaling & overlapping train/val windows leaked future data; missing GELU between `fc1` and `fc2`.
+8. **Thermodynamics errors (`pino.py`):** Safety trip clamped `eta=0` to `1e-4` yielding a **10 TW** waste-heat spike; `pressure_penalty_percent` returned `1.0%` loss even at `-13 °C`; `max(water_temp, wet_bulb)` inverted evaporative physics; unitless `reject_heat_scale`.
+
+---
+
+## Live Progress & Empirical Findings Log
+
+- **2026-11-30 (M0):** Created branch `feat/thermal-redesign-feasibility`, confirmed live access to Planetary Computer Landsat 8/9 (81–96 clear scenes per IL cooling lake, real 6–11.5 °C plumes visible at Braidwood/LaSalle/Dresden), Open-Meteo ERA5 hourly archive, and USGS NWIS 5-gauge Upper Illinois cascade (2020–2025).

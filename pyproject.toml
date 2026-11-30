@@ -24,6 +24,9 @@ dependencies = [
   "matplotlib",
   "pandas",
   "torch",
+  "requests",
+  "pyproj",
+  "networkx",
   "dataretrieval",
   "pystac-client",
   "planetary-computer",
@@ -36,12 +39,14 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "jupyter",
-  "ipykernel"
+  "ipykernel",
+  "pytest"
 ]
 
 [project.scripts]
 thermal-river2d = "thermal.river_2d:main"
 thermal-pino = "thermal.pino:run_multiresolution_analysis"
+thermal-benchmark = "thermal.experiments:main"
 
 [tool.setuptools]
 include-package-data = true
