@@ -16,11 +16,11 @@
   - [x] Implement `EdingerSurfaceHeatExchange` (Stull wet-bulb, saturation vapor pressure, Brady wind function, equilibrium temperature $T_e$, surface exchange coefficient $K_s$)
   - [x] Implement `RankineCondenserModel` (real steam saturation curve $P_{\text{cond}}$, zero-at-design backpressure penalty, clean safety trip with 0 MWth rejected heat, unit-consistent coupled pond ODE step)
   - [x] Add `tests/test_thermodynamics.py` and verify all unit/physics invariants pass
-- [ ] **M2 — Real-Data Ingestion Overhaul (`thermal/meteorology.py`, `thermal/river_data.py`, `thermal/satellite_thermal.py`, `thermal/get_river_data.py`)**
-  - [ ] Add Open-Meteo ERA5 hourly/daily meteorological loader with disk caching and rolling thermal-inertia windows
-  - [ ] Build real 5-gauge Upper Illinois River cascade loader (`Kankakee 05527500`, `Des Plaines 05537980/05539670`, `Seneca 05543010`, `Marseilles 05543500`, `Starved Rock 05553700`, `Henry 05558300`) with column deduplication, bounded interpolation, and leak-free chronological split + gap buffer
-  - [ ] Fix Landsat 8/9 double-scaling bug (`-123.1 °C`), add Landsat 8/9 platform filter, local UTM auto-projection, `qa_pixel` Bit 0/1–5/7 + MNDWI water masking, versioned cache keys, Illinois cooling-lake registry (Braidwood, Dresden, LaSalle, Clinton), and `WeatherForcedSatelliteDataset`
-  - [ ] Add `tests/test_satellite_pipeline.py` and verify live data probes
+- [x] **M2 — Real-Data Ingestion Overhaul (`thermal/meteorology.py`, `thermal/river_data.py`, `thermal/satellite_thermal.py`, `thermal/get_river_data.py`)**
+  - [x] Add Open-Meteo ERA5 hourly/daily meteorological loader with disk caching and rolling thermal-inertia windows
+  - [x] Build real 5-gauge Upper Illinois River cascade loader (`Kankakee 05527500`, `Des Plaines 05537980/05539670`, `Seneca 05543010`, `Marseilles 05543500`, `Starved Rock 05553700`, `Henry 05558300`) with column deduplication, bounded interpolation, and leak-free chronological split + gap buffer
+  - [x] Fix Landsat 8/9 double-scaling bug (`-123.1 °C`), add Landsat 8/9 platform filter, local UTM auto-projection, `qa_pixel` Bit 0/1–5/7 + MNDWI water masking, versioned cache keys, Illinois cooling-lake registry (Braidwood, Dresden, LaSalle, Clinton), and `WeatherForcedSatelliteDataset`
+  - [x] Add `tests/test_satellite_pipeline.py` and verify live data probes
 - [ ] **M3 — 2D Cooling-Pond Physics Simulator & Multi-Architecture Operator Shootout (`thermal/pond_physics.py`, `thermal/operators_2d.py`, `thermal/river_2d.py`)**
   - [ ] Build CFL/diffusion-stable 2D masked ADR solver (`CoolingPondSimulator2D`) with incompressible potential flow around baffle dikes, Edinger surface cooling, randomized pond generator, and real-lake mask solver
   - [ ] Implement & compare 4 architectures: repaired `FNO2d`, `GeoThermalOperator` (factorized spectral + mask-gated FiLM residual + PINO loss), `SpectralDeepONet2d`, and spatial `UNet2d`
@@ -60,3 +60,4 @@
 
 - **2026-11-30 (M0):** Created branch `feat/thermal-redesign-feasibility`, confirmed live access to Planetary Computer Landsat 8/9 (81–96 clear scenes per IL cooling lake, real 6–11.5 °C plumes visible at Braidwood/LaSalle/Dresden), Open-Meteo ERA5 hourly archive, and USGS NWIS 5-gauge Upper Illinois cascade (2020–2025).
 - **2026-11-30 (M1):** Implemented `EdingerSurfaceHeatExchange` and `RankineCondenserModel` in `thermal/thermodynamics.py`. All 6 unit/physics tests pass (verifying monotonic saturation pressure, 0% penalty at design temp, ~1–3% penalty at 2.3–2.6 inHg, 0 MWth trip safety, and 1h vs 24h exponential-integrator invariance).
+- **2026-11-30 (M2):** Overhauled data pipelines (`meteorology.py`, `river_data.py`, `satellite_thermal.py`, `get_river_data.py`). Live verification on Summer 2023 confirmed real thermal plume jump across Dresden (`Mix=24.0 °C → Seneca=26.6 °C → StarvedRock=26.5 °C`, `T_eq=26.0 °C`) and calibrated Braidwood Landsat water patches (`30.8–33.9 °C` across `46.5%` water pixels vs. broken `-123.1 °C`).
