@@ -237,7 +237,48 @@ def _bounds_latlon(lat: float, lon: float, patch_size: int, resolution_m: int, p
     return [lon - dlon, lat - dlat, lon + dlon, lat + dlat]
 
 
-def query_mpc_items(config: MPCConfig):
+def select_stratified_items(items: Sequence[object], max_scenes: int) -> List[object]:
+    """
+    Select up to `max_scenes` STAC items distributed evenly across (year, quarter)
+    buckets, prioritizing lowest cloud cover within each bucket and ensuring every
+    year & season in the study window is represented (avoiding chronological early
+    truncation in sunny southwestern/southern states).
+    """
+    ordered = sorted(items, key=lambda it: getattr(it, "datetime", None) or datetime.min)
+    if len(ordered) <= max_scenes:
+        return list(ordered)
+
+    buckets: Dict[Tuple[int, int], List[object]] = {}
+    for it in ordered:
+        dt = getattr(it, "datetime", None) or datetime.min
+        key = (dt.year, (dt.month - 1) // 3)
+        buckets.setdefault(key, []).append(it)
+
+    # Sort items inside each (year, quarter) bucket by ascending cloud cover
+    for key in buckets:
+        buckets[key].sort(
+            key=lambda it: float((getattr(it, "properties", {}) or {}).get("eo:cloud_cover", 50.0))
+        )
+
+    selected: List[object] = []
+    bucket_keys = sorted(buckets.keys())
+    round_idx = 0
+    while len(selected) < max_scenes:
+        added_any = False
+        for key in bucket_keys:
+            if round_idx < len(buckets[key]):
+                selected.append(buckets[key][round_idx])
+                added_any = True
+                if len(selected) >= max_scenes:
+                    break
+        if not added_any:
+            break
+        round_idx += 1
+
+    return sorted(selected, key=lambda it: getattr(it, "datetime", None) or datetime.min)
+
+
+def query_mpc_items(config: MPCConfig, stratified: bool = False):
     pc, pystac_client, _ = _require_mpc_deps()
     catalog = pystac_client.Client.open(
         "https://planetarycomputer.microsoft.com/api/stac/v1",
@@ -254,6 +295,8 @@ def query_mpc_items(config: MPCConfig):
     )
     items = list(search.items())
     items = sorted(items, key=lambda it: it.datetime or datetime.min)
+    if stratified:
+        return select_stratified_items(items, config.max_scenes)
     return items[: config.max_scenes]
 
 

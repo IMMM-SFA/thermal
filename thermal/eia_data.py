@@ -17,10 +17,13 @@ PUDL_EIA_TABLES: Tuple[str, ...] = (
     "_core_eia860__cooling_equipment.parquet",
     "_core_eia923__monthly_cooling_system_information.parquet",
     "core_eia923__monthly_generation_fuel_nuclear.parquet",
+    "core_eia923__monthly_generation_fuel.parquet",
     "core_eia860__scd_plants.parquet",
     "core_eia__entity_plants.parquet",
     "core_eia860__scd_generators.parquet",
     "core_eia__codes_cooling_system_types.parquet",
+    "core_eia860__assn_boiler_cooling.parquet",
+    "core_eia860__assn_boiler_generator.parquet",
 )
 
 # Canonical EIA ORISPL plant IDs and NRC unit prefixes for the Illinois nuclear cooling lakes
@@ -29,6 +32,20 @@ ILLINOIS_PLANT_EIA_MAP: Dict[str, Dict[str, object]] = {
     "LaSalle": {"plant_id_eia": 6026, "nrc_prefix": "LaSalle", "licensed_mwth_total": 7092.0},
     "Dresden": {"plant_id_eia": 869, "nrc_prefix": "Dresden", "licensed_mwth_total": 5914.0},
     "Clinton": {"plant_id_eia": 204, "nrc_prefix": "Clinton", "licensed_mwth_total": 3473.0},
+}
+
+# Complete U.S. nuclear cooling-pond fleet (all 10 active CONUS nuclear cooling-pond stations)
+US_NUCLEAR_POND_PLANT_MAP: Dict[int, Dict[str, object]] = {
+    6022: {"short_name": "Braidwood", "nrc_prefix": "Braidwood", "licensed_mwth_total": 7290.0, "n_units": 2},
+    6026: {"short_name": "LaSalle", "nrc_prefix": "LaSalle", "licensed_mwth_total": 7092.0, "n_units": 2},
+    869: {"short_name": "Dresden", "nrc_prefix": "Dresden", "licensed_mwth_total": 5914.0, "n_units": 2},
+    204: {"short_name": "Clinton", "nrc_prefix": "Clinton", "licensed_mwth_total": 3473.0, "n_units": 1},
+    6251: {"short_name": "South Texas Project", "nrc_prefix": "South Texas", "licensed_mwth_total": 7706.0, "n_units": 2},
+    6145: {"short_name": "Comanche Peak", "nrc_prefix": "Comanche Peak", "licensed_mwth_total": 7224.0, "n_units": 2},
+    210: {"short_name": "Wolf Creek", "nrc_prefix": "Wolf Creek", "licensed_mwth_total": 3565.0, "n_units": 1},
+    6127: {"short_name": "V C Summer", "nrc_prefix": "Summer", "licensed_mwth_total": 2900.0, "n_units": 1},
+    3251: {"short_name": "H B Robinson", "nrc_prefix": "Robinson", "licensed_mwth_total": 2339.0, "n_units": 1},
+    621: {"short_name": "Turkey Point", "nrc_prefix": "Turkey Point", "licensed_mwth_total": 5288.0, "n_units": 2},
 }
 
 ACRES_TO_M2: float = 4046.8564224

@@ -28,7 +28,8 @@ def solve_potential_flow_2d(
     max_velocity: float = 0.20,
     n_iters: int = 220,
     omega: float = 1.65,
-) -> Tuple[torch.Tensor, torch.Tensor]:
+    return_phi: bool = False,
+) -> Tuple[torch.Tensor, ...]:
     """
     Solve incompressible 2D potential flow (Laplace equation with outfall source,
     intake sink, and zero-flux Neumann boundaries on shorelines & baffle dikes)
@@ -39,9 +40,10 @@ def solve_potential_flow_2d(
         outfall_mask: (B, H, W) float/bool tensor (source region)
         intake_mask:  (B, H, W) float/bool tensor (sink region)
         max_velocity: Peak speed [m/s] for normalizing velocity magnitude
+        return_phi:   If True, also return normalized geodesic flow-potential phi in [-1, 1]
 
     Returns:
-        (vx, vy) tensors of shape (B, H, W) with zero velocity on land.
+        (vx, vy) or (vx, vy, phi_norm) tensors of shape (B, H, W) with zero on land.
     """
     device = water_mask.device
     w = (water_mask > 0.5).to(torch.float32)
@@ -108,6 +110,17 @@ def solve_potential_flow_2d(
     scale = torch.tensor(scale_list, dtype=torch.float32, device=device).view(B, 1, 1)
     vx = torch.clamp(vx * scale, -2.5 * max_velocity, 2.5 * max_velocity) * w
     vy = torch.clamp(vy * scale, -2.5 * max_velocity, 2.5 * max_velocity) * w
+    if return_phi:
+        phi_list = []
+        for b in range(B):
+            wb = phi[b][w[b] > 0.5]
+            if wb.numel() > 10:
+                p98 = float(torch.quantile(wb.abs(), 0.98).clamp_min(1e-6).item())
+            else:
+                p98 = 1.0
+            phi_list.append(torch.clamp(phi[b] / p98, -1.5, 1.5) * w[b])
+        phi_norm = torch.stack(phi_list, dim=0)
+        return vx, vy, phi_norm
     return vx, vy
 
 
@@ -546,7 +559,8 @@ def solve_real_lake_physics_prior(
     max_velocity_m_s: float = 0.16,
     diffusivity_m2_s: float = 4.5,
     duration_hours: float = 60.0,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    return_flow_potential: bool = False,
+) -> Tuple[np.ndarray, ...]:
     """
     Run the 2D cooling-pond PDE directly on a REAL Landsat cooling-lake water mask
     using outfall/intake regions identified strictly from the training plume template,
@@ -554,6 +568,7 @@ def solve_real_lake_physics_prior(
 
     Returns:
       (physics_prior_fields (N, H, W), outfall_mask (H, W), intake_mask (H, W))
+      or with flow_potential (H, W) appended when return_flow_potential=True.
     """
     w_bool = consensus_water_mask.astype(bool)
     if not w_bool.any():
@@ -569,7 +584,9 @@ def solve_real_lake_physics_prior(
     out_t = torch.from_numpy(outfall_np).unsqueeze(0)
     in_t = torch.from_numpy(intake_np).unsqueeze(0)
 
-    vx1, vy1 = solve_potential_flow_2d(w_t, out_t, in_t, max_velocity=max_velocity_m_s, n_iters=220)
+    vx1, vy1, phi1 = solve_potential_flow_2d(
+        w_t, out_t, in_t, max_velocity=max_velocity_m_s, n_iters=220, return_phi=True
+    )
 
     N = len(t_eq_series)
     w_b = w_t.expand(N, -1, -1)
@@ -598,4 +615,6 @@ def solve_real_lake_physics_prior(
         condenser_dt_c=cond_t,
         n_iters=450,
     )
+    if return_flow_potential:
+        return T_phys.numpy().astype(np.float32), outfall_np, intake_np, phi1.squeeze(0).numpy().astype(np.float32)
     return T_phys.numpy().astype(np.float32), outfall_np, intake_np

@@ -48,6 +48,8 @@ dev = [
 thermal-river2d = "thermal.river_2d:main"
 thermal-pino = "thermal.pino:main"
 thermal-benchmark = "thermal.experiments:main"
+thermal-conus-fleet = "thermal.conus_fleet:main"
+thermal-conus-study = "thermal.conus_study:main"
 
 [tool.setuptools]
 include-package-data = true

@@ -1,4 +1,5 @@
 artifacts/
+data/archive/raw/
 .python-version
 .env
 
