@@ -229,13 +229,15 @@ def fetch_usgs_sites_json(
     start_ts = pd.Timestamp(start_date)
     end_ts = pd.Timestamp(end_date)
 
-    # Chunk IV requests into 180-day spans; DV can fetch full multi-year range at once
-    step_days = 180 if service == "iv" else 3650
+    # Chunk IV requests into 90-day spans; DV can fetch full multi-year range at once
+    step_days = 90 if service == "iv" else 3650
     merged_parts: Dict[str, List[pd.DataFrame]] = {sid: [] for sid in site_ids}
 
     cur = start_ts
     while cur <= end_ts:
         chunk_end = min(cur + pd.Timedelta(days=step_days - 1), end_ts)
+        if service == "iv":
+            print(f"    Fetching USGS iv {cur.date()}..{chunk_end.date()} ({len(site_ids)} sites)...", flush=True)
         params = {
             "sites": ",".join(site_ids),
             "parameterCd": ",".join(parameter_codes),

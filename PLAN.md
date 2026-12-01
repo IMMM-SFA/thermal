@@ -31,11 +31,11 @@
   - [x] Build working prototype of `RiverThermalGNO` across the 5-gauge Illinois River DAG with coupled Dresden/LaSalle plant thermodynamics and heat-wave scenario stress testing
   - [x] Repair legacy `thermal/pino.py` (fixed Illinois cluster, leak-free splits, GELU fix, real thermodynamics)
   - [x] Add `tests/test_river_models_and_gno.py` verifying zero temporal leakage and energy conservation
-- [ ] **M5 — Empirical Feasibility Benchmarks & Report (`thermal/experiments.py`, `docs/FEASIBILITY_REPORT.md`)**
-  - [ ] Exp 1: 2D synthetic cooling-pond fine-to-coarse transfer (`64×64 → 32×32 → 16×16 → 8×8`) & multi-step rollout
-  - [ ] Exp 2A/2B: Real Landsat 8/9 cooling lakes (prove unforced multi-week autoregression fails; benchmark weather-forced & physics-prior `GeoThermalOperator` vs. `FNO2d`, `UNet2d`, linear baseline on chronological holdout, coarse transfer, and cross-plant transfer)
-  - [ ] Exp 3A/3B: Real Illinois River 1D cross-scale (`1h → 6h → 24h`) shootout & `RiverThermalGNO` multi-reach heat-wave cascade
-  - [ ] Publish `docs/FEASIBILITY_REPORT.md` with full metrics tables, figures, and honest feasibility verdict
+- [x] **M5 — Empirical Feasibility Benchmarks & Report (`thermal/experiments.py`, `docs/FEASIBILITY_REPORT.md`)**
+  - [x] Exp 1: 2D synthetic cooling-pond fine-to-coarse transfer (`64×64 → 32×32 → 16×16 → 8×8`) & architecture shootout
+  - [x] Exp 2A/2B/2C: Real Landsat 8/9 cooling lakes (proved unforced autoregression fails at `3.64–5.40 °C`; benchmarked weather-forced & Sim-to-Real `GeoThermalOperator` vs. `FNO2d`, `UNet2d`, `WeatherRidge+Template` on chronological holdout, 8× coarse transfer, and zero-shot cross-plant transfer)
+  - [x] Exp 3A/3B: Real Illinois River 1D cross-scale (`1h → 6h → 24h`) shootout & `RiverThermalGNO` multi-reach heat-wave cascade
+  - [x] Publish `docs/FEASIBILITY_REPORT.md` with full metrics tables, committed figures (`docs/figures/`), and honest feasibility verdict
 - [ ] **M6 — Documentation, Notebook & Final Verification**
   - [ ] Update `README.md` with repaired usage, architecture, and empirical verdict
   - [ ] Update `notebooks/model_testing.ipynb` to run cleanly against the repaired package
@@ -63,3 +63,7 @@
 - **2026-11-30 (M2):** Overhauled data pipelines (`meteorology.py`, `river_data.py`, `satellite_thermal.py`, `get_river_data.py`). Live verification on Summer 2023 confirmed real thermal plume jump across Dresden (`Mix=24.0 °C → Seneca=26.6 °C → StarvedRock=26.5 °C`, `T_eq=26.0 °C`) and calibrated Braidwood Landsat water patches (`30.8–33.9 °C` across `46.5%` water pixels vs. broken `-123.1 °C`).
 - **2026-11-30 (M3):** Implemented CFL-stable `CoolingPondSimulator2D` (potential flow around baffle dikes + Edinger cooling + real-lake mask prior), 4 competing 2D architectures (`FNO2dSurrogate`, `GeoThermalOperator`, `SpectralDeepONet2d`, `UNet2dSurrogate`), PINO steady residual loss, and repaired legacy `river_2d.py`. All 16 unit tests pass including zero-shot `64→32→16→8` resolution checks.
 - **2026-11-30 (M4):** Implemented `AnalyticalRiverPhysics`, `CausalFNO1d`, `CausalGRURiverNet`, continuous-time `DifferentiableRiverODE`, and multi-reach `RiverThermalGNO` (`DesPlaines → Channahon + Kankakee → Dresden Plant → Seneca → LaSalle → Starved Rock`), plus repaired `pino.py`. All 21 tests pass with verified zero future leakage and `1h/6h/24h` ODE consistency.
+- **2026-11-30 (M5):** Completed all 3 empirical feasibility experiments (`thermal/experiments.py`) and published `docs/FEASIBILITY_REPORT.md` + 4 figures in `docs/figures/`:
+  - *Exp 1 (2D Synthetic 64→8):* `GeoThermalOperator` cut RMSE by 42% at 64×64 (`2.24 °C` vs. `3.85 °C` FNO2d/UNet) and ~50% at 8×8 (`3.78 °C` vs. `7.31 °C` FNO2d / `8.14 °C` UNet).
+  - *Exp 2 (109 real Landsat 8/9 scenes):* Proved unforced `T(t)→T(t+≤16d)` fails (`3.64–5.40 °C`); weather-forced `WeatherRidge+Template` achieved `1.16 °C` RMSE (`0.52 °C` intake MAE); `GeoThermalOp_SimToReal` stayed flat (`1.71 → 1.67 °C`) across 8× coarsening (`30m→240m`) vs. FNO2d (`1.65→2.52 °C`); cross-plant zero-shot transfer to Dresden (`5.95 °C` RMSE / `1.98 °C` intake MAE) exposed the need for EIA-860/923 plant metadata.
+  - *Exp 3 (Real Illinois River):* Repaired `CausalFNO1d` achieved `0.66→0.61→0.57 °C` zero-shot `1h→6h→24h` (`0.47 °C` hot-day MAE); `RiverThermalGNO` achieved `0.52 / 0.63 / 0.74 °C` RMSE ($R^2 > 0.995$) across the 83 km 3-reach cascade with zero teacher forcing and realistic Dresden heat-wave derating (`28 → 60 MWe`).
