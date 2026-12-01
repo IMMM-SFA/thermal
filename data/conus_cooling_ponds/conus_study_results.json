@@ -4427,5 +4427,1066 @@
         "tripped_40c": 0
       }
     ]
+  },
+  "exp_d_cross_plant_zero_shot": {
+    "n_folds": 5,
+    "n_complexes": 92,
+    "n_scenes": 2598,
+    "epochs": 28,
+    "elapsed_s": 1411.0878319740295,
+    "overall_zero_shot": {
+      "AmbientEquilibrium_T_eq": {
+        "n_scenes": 2598,
+        "water_rmse_c": 6.838985212287313,
+        "water_mae_c": 5.485623948160917,
+        "bulk_mean_mae_c": 5.806594379198154,
+        "bulk_r": 0.9059453978000108,
+        "intake_p15_mae_c": 4.373210654644907,
+        "hotspot_p95_mae_c": 9.193698625020206,
+        "spatial_r2": null,
+        "rankine_eff_mae_pct_pts": 0.26165488204008985
+      },
+      "EIA_FirstLaw_ZeroML": {
+        "n_scenes": 2598,
+        "water_rmse_c": 5.044678131441572,
+        "water_mae_c": 3.8039040674044573,
+        "bulk_mean_mae_c": 3.9383681291195503,
+        "bulk_r": 0.8719148190104995,
+        "intake_p15_mae_c": 3.5202879293365053,
+        "hotspot_p95_mae_c": 6.334491727877984,
+        "spatial_r2": null,
+        "rankine_eff_mae_pct_pts": 0.6925411344583995
+      },
+      "GlobalMetadataWeatherRidge": {
+        "n_scenes": 2598,
+        "water_rmse_c": 3.441591310150128,
+        "water_mae_c": 2.455321024371395,
+        "bulk_mean_mae_c": 1.9203280020188822,
+        "bulk_r": 0.9546128900410084,
+        "intake_p15_mae_c": 2.390743923710345,
+        "hotspot_p95_mae_c": 3.8551330500423577,
+        "spatial_r2": null,
+        "rankine_eff_mae_pct_pts": 0.21828304606276902
+      },
+      "UNet2d_CONUS_ZeroShot": {
+        "n_scenes": 2598,
+        "water_rmse_c": 3.2289688761028814,
+        "water_mae_c": 2.1675767735612563,
+        "bulk_mean_mae_c": 1.7152482766240693,
+        "bulk_r": 0.9554421493984572,
+        "intake_p15_mae_c": 1.8843702748176958,
+        "hotspot_p95_mae_c": 2.6624935163361365,
+        "spatial_r2": 0.21537916633946944,
+        "rankine_eff_mae_pct_pts": 0.35173297616681104,
+        "n_params": 43761
+      },
+      "FNO2d_CONUS_ZeroShot": {
+        "n_scenes": 2598,
+        "water_rmse_c": 3.301001979613857,
+        "water_mae_c": 2.333838850511328,
+        "bulk_mean_mae_c": 1.6705067684682486,
+        "bulk_r": 0.964276122067659,
+        "intake_p15_mae_c": 1.673405307070212,
+        "hotspot_p95_mae_c": 2.6446792573998574,
+        "spatial_r2": 0.1215062828706634,
+        "rankine_eff_mae_pct_pts": 0.1723748661170472,
+        "n_params": 156681
+      },
+      "GeoThermalOperator_CONUS_ZeroShot": {
+        "n_scenes": 2598,
+        "water_rmse_c": 3.08636792525771,
+        "water_mae_c": 2.1742638794621048,
+        "bulk_mean_mae_c": 1.610975086624833,
+        "bulk_r": 0.96707913499873,
+        "intake_p15_mae_c": 1.6691902936606156,
+        "hotspot_p95_mae_c": 2.569182421185586,
+        "spatial_r2": 0.2068807393538423,
+        "rankine_eff_mae_pct_pts": 0.18696204298179456,
+        "n_params": 27644
+      }
+    },
+    "by_cooling_mode": {
+      "OC_once_through": {
+        "n_complexes": 24,
+        "n_scenes": 665,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 665,
+          "water_rmse_c": 6.079914264472247,
+          "water_mae_c": 4.976151766666783,
+          "bulk_mean_mae_c": 4.841841655379282,
+          "bulk_r": 0.923266810071246,
+          "intake_p15_mae_c": 3.7454755216792113,
+          "hotspot_p95_mae_c": 7.830505008805066,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.1451706214058668
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 665,
+          "water_rmse_c": 3.5730422971930347,
+          "water_mae_c": 2.45097625259697,
+          "bulk_mean_mae_c": 1.790845798178275,
+          "bulk_r": 0.9598304470023098,
+          "intake_p15_mae_c": 2.2130046183363836,
+          "hotspot_p95_mae_c": 3.6607218555938026,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.10902671437514455
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 665,
+          "water_rmse_c": 3.2830021216266116,
+          "water_mae_c": 2.293894222084217,
+          "bulk_mean_mae_c": 1.7851547079207128,
+          "bulk_r": 0.9605036330133772,
+          "intake_p15_mae_c": 1.686425336025711,
+          "hotspot_p95_mae_c": 2.7627196479381473,
+          "spatial_r2": 0.18782342054066856,
+          "rankine_eff_mae_pct_pts": 0.0834290425580247
+        }
+      },
+      "RC_recirculating": {
+        "n_complexes": 68,
+        "n_scenes": 1933,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 1933,
+          "water_rmse_c": 4.769499788742258,
+          "water_mae_c": 3.529010841713459,
+          "bulk_mean_mae_c": 3.627550801151252,
+          "bulk_r": 0.865507191807899,
+          "intake_p15_mae_c": 3.442817805742144,
+          "hotspot_p95_mae_c": 5.819826010435403,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.8808501831805589
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 1933,
+          "water_rmse_c": 3.4100325466610433,
+          "water_mae_c": 2.456339877578541,
+          "bulk_mean_mae_c": 1.9648730954249884,
+          "bulk_r": 0.9526862532950414,
+          "intake_p15_mae_c": 2.45189065835788,
+          "hotspot_p95_mae_c": 3.9220153285256942,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.25586993720207074
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 1933,
+          "water_rmse_c": 3.0384156264574376,
+          "water_mae_c": 2.1462104477559847,
+          "bulk_mean_mae_c": 1.5510529716937618,
+          "bulk_r": 0.9692311712493775,
+          "intake_p15_mae_c": 1.663261011108733,
+          "hotspot_p95_mae_c": 2.502600809291922,
+          "spatial_r2": 0.21344372071622478,
+          "rankine_eff_mae_pct_pts": 0.22257996604532634
+        }
+      }
+    },
+    "by_fuel_group": {
+      "COAL": {
+        "n_complexes": 41,
+        "n_scenes": 1157,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 1157,
+          "water_rmse_c": 5.889887896558651,
+          "water_mae_c": 4.389423301301183,
+          "bulk_mean_mae_c": 4.37424804870574,
+          "bulk_r": 0.8438066789910701,
+          "intake_p15_mae_c": 3.986958581502828,
+          "hotspot_p95_mae_c": 7.036137988058368,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.7534784418607232
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 1157,
+          "water_rmse_c": 3.8271833558347637,
+          "water_mae_c": 2.5727992865625637,
+          "bulk_mean_mae_c": 1.837730769939561,
+          "bulk_r": 0.9592162780331293,
+          "intake_p15_mae_c": 2.4305700098942764,
+          "hotspot_p95_mae_c": 4.574413493716108,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.11336255042637434
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 1157,
+          "water_rmse_c": 3.386078937044901,
+          "water_mae_c": 2.29973042039488,
+          "bulk_mean_mae_c": 1.6686359488424247,
+          "bulk_r": 0.9650418323694531,
+          "intake_p15_mae_c": 1.7011090518383496,
+          "hotspot_p95_mae_c": 2.94035852283059,
+          "spatial_r2": 0.19839370672729653,
+          "rankine_eff_mae_pct_pts": 0.07558693737435568
+        }
+      },
+      "NGCC": {
+        "n_complexes": 15,
+        "n_scenes": 426,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 426,
+          "water_rmse_c": 4.559932731440054,
+          "water_mae_c": 3.3915018878358145,
+          "bulk_mean_mae_c": 3.5760802406231456,
+          "bulk_r": 0.8448823380240231,
+          "intake_p15_mae_c": 3.3088618197351556,
+          "hotspot_p95_mae_c": 5.2718888345458685,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 1.113245877581583
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 426,
+          "water_rmse_c": 2.8071726474336813,
+          "water_mae_c": 2.188495864537244,
+          "bulk_mean_mae_c": 1.7870027769186003,
+          "bulk_r": 0.9564763836802533,
+          "intake_p15_mae_c": 2.4490546248888188,
+          "hotspot_p95_mae_c": 3.2357560417461833,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.1447346568667273
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 426,
+          "water_rmse_c": 2.722241850193021,
+          "water_mae_c": 1.9855866244972091,
+          "bulk_mean_mae_c": 1.5811579083754594,
+          "bulk_r": 0.962425519910231,
+          "intake_p15_mae_c": 1.5342964830812713,
+          "hotspot_p95_mae_c": 2.309952225427672,
+          "spatial_r2": 0.16182097795606545,
+          "rankine_eff_mae_pct_pts": 0.09680390357971191
+        }
+      },
+      "NG_STEAM": {
+        "n_complexes": 25,
+        "n_scenes": 707,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 707,
+          "water_rmse_c": 4.4510295875213215,
+          "water_mae_c": 3.570988192625753,
+          "bulk_mean_mae_c": 3.5904579138874806,
+          "bulk_r": 0.9502084865243114,
+          "intake_p15_mae_c": 2.91947305239579,
+          "hotspot_p95_mae_c": 5.536951992956886,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.22190485934725576
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 707,
+          "water_rmse_c": 2.786981026173212,
+          "water_mae_c": 1.9753406938536624,
+          "bulk_mean_mae_c": 1.638100765123883,
+          "bulk_r": 0.971796981791366,
+          "intake_p15_mae_c": 2.0081954646818705,
+          "hotspot_p95_mae_c": 2.225985253582243,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.11915063335332371
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 707,
+          "water_rmse_c": 2.431116044996666,
+          "water_mae_c": 1.7571073628408218,
+          "bulk_mean_mae_c": 1.396658909540851,
+          "bulk_r": 0.9783617407797905,
+          "intake_p15_mae_c": 1.4559026797556303,
+          "hotspot_p95_mae_c": 1.7232334556303062,
+          "spatial_r2": 0.2865036525021818,
+          "rankine_eff_mae_pct_pts": 0.12602908945151065
+        }
+      },
+      "NUC": {
+        "n_complexes": 10,
+        "n_scenes": 277,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 277,
+          "water_rmse_c": 3.92462531291874,
+          "water_mae_c": 3.139317931431143,
+          "bulk_mean_mae_c": 2.493212368380476,
+          "bulk_r": 0.9452461456461198,
+          "intake_p15_mae_c": 2.4912668050841735,
+          "hotspot_p95_mae_c": 5.958371285152779,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.24563496939111704
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 277,
+          "water_rmse_c": 3.904172653329866,
+          "water_mae_c": 3.1393807083410117,
+          "bulk_mean_mae_c": 2.543700761007046,
+          "bulk_r": 0.9256748726051423,
+          "intake_p15_mae_c": 2.6947935558828635,
+          "hotspot_p95_mae_c": 5.217313484164352,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.2646530363103543
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 277,
+          "water_rmse_c": 3.5610361925372493,
+          "water_mae_c": 2.695900613933561,
+          "bulk_mean_mae_c": 1.602935450579047,
+          "bulk_r": 0.9610789247329626,
+          "intake_p15_mae_c": 2.0038555437907415,
+          "hotspot_p95_mae_c": 3.1568324236232885,
+          "spatial_r2": 0.11951743203409498,
+          "rankine_eff_mae_pct_pts": 0.20899473544922978
+        }
+      },
+      "SOLAR_CSP": {
+        "n_complexes": 1,
+        "n_scenes": 31,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 31,
+          "water_rmse_c": 14.355363180480149,
+          "water_mae_c": 13.417161497967665,
+          "bulk_mean_mae_c": 13.496504949508084,
+          "bulk_r": 0.9627678031002449,
+          "intake_p15_mae_c": 11.905595914779171,
+          "hotspot_p95_mae_c": 16.299332526422315,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 7.363772392272949
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 31,
+          "water_rmse_c": 8.344466526899545,
+          "water_mae_c": 7.635611167698981,
+          "bulk_mean_mae_c": 7.701681087616859,
+          "bulk_r": 0.9939106936464621,
+          "intake_p15_mae_c": 6.110772052887947,
+          "hotspot_p95_mae_c": 10.504508664531093,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 6.991404198831128
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 31,
+          "water_rmse_c": 5.500075750693088,
+          "water_mae_c": 4.824229926556278,
+          "bulk_mean_mae_c": 4.828298206996996,
+          "bulk_r": 0.9933497832469809,
+          "intake_p15_mae_c": 4.205539611078077,
+          "hotspot_p95_mae_c": 6.320414090925645,
+          "spatial_r2": 0.1127013026556822,
+          "rankine_eff_mae_pct_pts": 6.775507427030994
+        }
+      }
+    },
+    "by_climate_region": {
+      "Great Plains": {
+        "n_complexes": 6,
+        "n_scenes": 156,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 156,
+          "water_rmse_c": 6.35258788132791,
+          "water_mae_c": 4.51649639252451,
+          "bulk_mean_mae_c": 6.0819316373999035,
+          "bulk_r": 0.7620037309972275,
+          "intake_p15_mae_c": 5.381513769427936,
+          "hotspot_p95_mae_c": 9.327743970660062,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 1.7422621448834736
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 156,
+          "water_rmse_c": 4.017946719139587,
+          "water_mae_c": 2.9576928761024046,
+          "bulk_mean_mae_c": 2.3354142107491933,
+          "bulk_r": 0.9399244102525145,
+          "intake_p15_mae_c": 3.4098880046453233,
+          "hotspot_p95_mae_c": 5.774911005069046,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.17154495685528487
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 156,
+          "water_rmse_c": 3.8609019457691125,
+          "water_mae_c": 2.714631777775789,
+          "bulk_mean_mae_c": 2.2823155547190286,
+          "bulk_r": 0.9417482543612172,
+          "intake_p15_mae_c": 2.064483751241977,
+          "hotspot_p95_mae_c": 3.9378743029557737,
+          "spatial_r2": 0.20716134074790793,
+          "rankine_eff_mae_pct_pts": 0.09629430297093514
+        }
+      },
+      "Midwest/Ohio Valley": {
+        "n_complexes": 21,
+        "n_scenes": 571,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 571,
+          "water_rmse_c": 4.621045422278228,
+          "water_mae_c": 3.553096979366352,
+          "bulk_mean_mae_c": 3.4826241684366397,
+          "bulk_r": 0.9172550796602249,
+          "intake_p15_mae_c": 3.2629409705486063,
+          "hotspot_p95_mae_c": 6.2425614589150005,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.1576482884311843
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 571,
+          "water_rmse_c": 3.4477363311725853,
+          "water_mae_c": 2.5115313551781866,
+          "bulk_mean_mae_c": 1.7044039159773061,
+          "bulk_r": 0.9658960196251656,
+          "intake_p15_mae_c": 2.585114494096586,
+          "hotspot_p95_mae_c": 3.6401804317734903,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.08508720665178449
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 571,
+          "water_rmse_c": 3.0502286293738257,
+          "water_mae_c": 2.2245861570514602,
+          "bulk_mean_mae_c": 1.4701309404841372,
+          "bulk_r": 0.9785512882828602,
+          "intake_p15_mae_c": 1.829395836831809,
+          "hotspot_p95_mae_c": 2.1940126919287097,
+          "spatial_r2": 0.17852477544396222,
+          "rankine_eff_mae_pct_pts": 0.059516495664566495
+        }
+      },
+      "Northeast": {
+        "n_complexes": 1,
+        "n_scenes": 22,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 22,
+          "water_rmse_c": 3.8619377905124597,
+          "water_mae_c": 3.170568274480999,
+          "bulk_mean_mae_c": 2.276397605208198,
+          "bulk_r": 0.9668769098587072,
+          "intake_p15_mae_c": 3.9322716106068003,
+          "hotspot_p95_mae_c": 3.6155996842817824,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.17589141022075305
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 22,
+          "water_rmse_c": 3.3597224843804225,
+          "water_mae_c": 2.4919753778375133,
+          "bulk_mean_mae_c": 1.6851027061122055,
+          "bulk_r": 0.9743255124656187,
+          "intake_p15_mae_c": 2.4435708306052466,
+          "hotspot_p95_mae_c": 4.769139255176889,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.10921616445888173
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 22,
+          "water_rmse_c": 3.3249573248911695,
+          "water_mae_c": 2.6824477915545457,
+          "bulk_mean_mae_c": 1.762254841329335,
+          "bulk_r": 0.9858754517685919,
+          "intake_p15_mae_c": 2.5653384457934987,
+          "hotspot_p95_mae_c": 2.377155496857382,
+          "spatial_r2": 0.06647590039172611,
+          "rankine_eff_mae_pct_pts": 0.12644299051978372
+        }
+      },
+      "South/Gulf": {
+        "n_complexes": 41,
+        "n_scenes": 1185,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 1185,
+          "water_rmse_c": 4.770077076109546,
+          "water_mae_c": 3.7559362670758647,
+          "bulk_mean_mae_c": 3.585530920145933,
+          "bulk_r": 0.9429273444043365,
+          "intake_p15_mae_c": 2.850292411504415,
+          "hotspot_p95_mae_c": 5.833555759377619,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.2193435737352331
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 1185,
+          "water_rmse_c": 3.137292266348863,
+          "water_mae_c": 2.131683817807027,
+          "bulk_mean_mae_c": 1.7640226595377995,
+          "bulk_r": 0.9617833653607452,
+          "intake_p15_mae_c": 1.8868443561706862,
+          "hotspot_p95_mae_c": 3.0266961693461925,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.14579934409902065
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 1185,
+          "water_rmse_c": 2.6249201652174716,
+          "water_mae_c": 1.825011569486472,
+          "bulk_mean_mae_c": 1.4595846498656877,
+          "bulk_r": 0.9719998537620577,
+          "intake_p15_mae_c": 1.4377795618395262,
+          "hotspot_p95_mae_c": 2.0335653588641036,
+          "spatial_r2": 0.24045093572425236,
+          "rankine_eff_mae_pct_pts": 0.13962702157628185
+        }
+      },
+      "Southeast": {
+        "n_complexes": 15,
+        "n_scenes": 426,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 426,
+          "water_rmse_c": 4.373947883561111,
+          "water_mae_c": 3.317935786616465,
+          "bulk_mean_mae_c": 3.4646585502095952,
+          "bulk_r": 0.8020357376847584,
+          "intake_p15_mae_c": 3.419452818178794,
+          "hotspot_p95_mae_c": 4.792906892411586,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 1.147532987762505
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 426,
+          "water_rmse_c": 3.2032593480183484,
+          "water_mae_c": 2.5604092283403124,
+          "bulk_mean_mae_c": 2.001701225148236,
+          "bulk_r": 0.9299484394922825,
+          "intake_p15_mae_c": 2.400346742325546,
+          "hotspot_p95_mae_c": 3.6118214707979006,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.14449553170674284
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 426,
+          "water_rmse_c": 3.1745919892786563,
+          "water_mae_c": 2.3833335253697765,
+          "bulk_mean_mae_c": 1.7059289944700353,
+          "bulk_r": 0.9419166774750254,
+          "intake_p15_mae_c": 1.6859503688107076,
+          "hotspot_p95_mae_c": 2.8864194328236468,
+          "spatial_r2": 0.13927103596904372,
+          "rankine_eff_mae_pct_pts": 0.08611876360127624
+        }
+      },
+      "Southwest/West": {
+        "n_complexes": 8,
+        "n_scenes": 238,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 238,
+          "water_rmse_c": 7.688331709250661,
+          "water_mae_c": 5.674498250834183,
+          "bulk_mean_mae_c": 6.385047200689443,
+          "bulk_r": 0.6837918648289609,
+          "intake_p15_mae_c": 6.3960471201343685,
+          "hotspot_p95_mae_c": 10.097872909577953,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 2.8771890812561294
+        },
+        "GlobalMetadataWeatherRidge": {
+          "n_scenes": 238,
+          "water_rmse_c": 4.92831562932955,
+          "water_mae_c": 3.3847208026624376,
+          "bulk_mean_mae_c": 2.8206263165766017,
+          "bulk_r": 0.9314700543894626,
+          "intake_p15_mae_c": 3.743247799913423,
+          "hotspot_p95_mae_c": 7.588296427846957,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 1.0715271870629126
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 238,
+          "water_rmse_c": 4.335874739166652,
+          "water_mae_c": 2.90505304455971,
+          "bulk_mean_mae_c": 2.0786727447663207,
+          "bulk_r": 0.9650418034915593,
+          "intake_p15_mae_c": 2.065087442037438,
+          "hotspot_p95_mae_c": 4.688904379496053,
+          "spatial_r2": 0.24185796358898057,
+          "rankine_eff_mae_pct_pts": 0.9739294022071261
+        }
+      }
+    },
+    "illinois_4_nuclear_unseen": {
+      "Dresden Generating Station": {
+        "n_scenes": 28,
+        "fold_id": 1,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 28,
+          "water_rmse_c": 5.986984998326173,
+          "water_mae_c": 4.025118673168352,
+          "bulk_mean_mae_c": 2.130750476471259,
+          "bulk_r": 0.9552083839339657,
+          "intake_p15_mae_c": 2.631107568740845,
+          "hotspot_p95_mae_c": 12.179958064215526,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.09580148117882865
+        },
+        "UNet2d_CONUS_ZeroShot": {
+          "n_scenes": 28,
+          "water_rmse_c": 6.410593211162108,
+          "water_mae_c": 5.458391928942157,
+          "bulk_mean_mae_c": 2.5191640461771856,
+          "bulk_r": 0.9798047321553892,
+          "intake_p15_mae_c": 4.322841252599444,
+          "hotspot_p95_mae_c": 6.678053491456168,
+          "spatial_r2": 0.005089803459094462,
+          "rankine_eff_mae_pct_pts": 0.1706554421356746
+        },
+        "FNO2d_CONUS_ZeroShot": {
+          "n_scenes": 28,
+          "water_rmse_c": 6.033843347084427,
+          "water_mae_c": 4.520604296426259,
+          "bulk_mean_mae_c": 1.021151906712255,
+          "bulk_r": 0.9807740227099494,
+          "intake_p15_mae_c": 1.6140536155019483,
+          "hotspot_p95_mae_c": 7.123740243911742,
+          "spatial_r2": 0.007983744053908235,
+          "rankine_eff_mae_pct_pts": 0.061495815004621236
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 28,
+          "water_rmse_c": 6.171023441215999,
+          "water_mae_c": 4.89592765965392,
+          "bulk_mean_mae_c": 1.36227618482276,
+          "bulk_r": 0.9790455475991284,
+          "intake_p15_mae_c": 3.2040394382817405,
+          "hotspot_p95_mae_c": 7.325479318414415,
+          "spatial_r2": 1.516900729221058e-05,
+          "rankine_eff_mae_pct_pts": 0.12329859392983573
+        }
+      },
+      "Braidwood Generation Station": {
+        "n_scenes": 27,
+        "fold_id": 4,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 27,
+          "water_rmse_c": 4.0371213650273985,
+          "water_mae_c": 3.1924204403454244,
+          "bulk_mean_mae_c": 1.8457874485029606,
+          "bulk_r": 0.9721206784387242,
+          "intake_p15_mae_c": 2.1240932605884693,
+          "hotspot_p95_mae_c": 6.618873850504557,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.11933280362023248
+        },
+        "UNet2d_CONUS_ZeroShot": {
+          "n_scenes": 27,
+          "water_rmse_c": 3.5286668654501154,
+          "water_mae_c": 2.8711027951606938,
+          "bulk_mean_mae_c": 1.7764900913680037,
+          "bulk_r": 0.9866186445748476,
+          "intake_p15_mae_c": 1.2225860948915834,
+          "hotspot_p95_mae_c": 3.94783541361491,
+          "spatial_r2": 0.26485989058616727,
+          "rankine_eff_mae_pct_pts": 0.070049696498447
+        },
+        "FNO2d_CONUS_ZeroShot": {
+          "n_scenes": 27,
+          "water_rmse_c": 4.531653703700434,
+          "water_mae_c": 3.666917477875766,
+          "bulk_mean_mae_c": 2.459454968810076,
+          "bulk_r": 0.9842171073138141,
+          "intake_p15_mae_c": 1.6314463668399386,
+          "hotspot_p95_mae_c": 4.243930625915528,
+          "spatial_r2": 0.057898742624111814,
+          "rankine_eff_mae_pct_pts": 0.08634891774919298
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 27,
+          "water_rmse_c": 3.2323883179447823,
+          "water_mae_c": 2.5803701392281524,
+          "bulk_mean_mae_c": 1.5347359451832632,
+          "bulk_r": 0.9917789661046751,
+          "intake_p15_mae_c": 0.7877594753547946,
+          "hotspot_p95_mae_c": 4.2091930530689385,
+          "spatial_r2": 0.3394827633738137,
+          "rankine_eff_mae_pct_pts": 0.05666216214497884
+        }
+      },
+      "LaSalle Generating Station": {
+        "n_scenes": 27,
+        "fold_id": 0,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 27,
+          "water_rmse_c": 3.671102460380147,
+          "water_mae_c": 2.9361276415017636,
+          "bulk_mean_mae_c": 1.8050958915339164,
+          "bulk_r": 0.9717146042522112,
+          "intake_p15_mae_c": 2.5171691541318544,
+          "hotspot_p95_mae_c": 5.730416580482767,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.14183841369770192
+        },
+        "UNet2d_CONUS_ZeroShot": {
+          "n_scenes": 27,
+          "water_rmse_c": 3.697176069721495,
+          "water_mae_c": 3.062220722555832,
+          "bulk_mean_mae_c": 1.2957218189744135,
+          "bulk_r": 0.9896160964294916,
+          "intake_p15_mae_c": 2.5167558987935386,
+          "hotspot_p95_mae_c": 3.1710630734761556,
+          "spatial_r2": 0.017802450889678398,
+          "rankine_eff_mae_pct_pts": 0.13074863840032508
+        },
+        "FNO2d_CONUS_ZeroShot": {
+          "n_scenes": 27,
+          "water_rmse_c": 3.9903623097137912,
+          "water_mae_c": 3.1644499262402417,
+          "bulk_mean_mae_c": 1.795600204089116,
+          "bulk_r": 0.9824979332740165,
+          "intake_p15_mae_c": 2.2671365437684234,
+          "hotspot_p95_mae_c": 2.732196719558152,
+          "spatial_r2": 0.04409426370965242,
+          "rankine_eff_mae_pct_pts": 0.12849823192313867
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 27,
+          "water_rmse_c": 4.279293862837143,
+          "water_mae_c": 3.556761765891247,
+          "bulk_mean_mae_c": 2.258711187166053,
+          "bulk_r": 0.9844987121623251,
+          "intake_p15_mae_c": 3.7102583849871604,
+          "hotspot_p95_mae_c": 2.085710871661152,
+          "spatial_r2": 0.01813519907002841,
+          "rankine_eff_mae_pct_pts": 0.1814429406766538
+        }
+      },
+      "Clinton Power Station": {
+        "n_scenes": 25,
+        "fold_id": 1,
+        "EIA_FirstLaw_ZeroML": {
+          "n_scenes": 25,
+          "water_rmse_c": 4.0939587682929,
+          "water_mae_c": 3.382436779178905,
+          "bulk_mean_mae_c": 3.1934540319691656,
+          "bulk_r": 0.9105376590536007,
+          "intake_p15_mae_c": 2.9362882995605473,
+          "hotspot_p95_mae_c": 4.8435756530761696,
+          "spatial_r2": null,
+          "rankine_eff_mae_pct_pts": 0.05408072471618652
+        },
+        "UNet2d_CONUS_ZeroShot": {
+          "n_scenes": 25,
+          "water_rmse_c": 3.8487080538523664,
+          "water_mae_c": 2.9687664378739917,
+          "bulk_mean_mae_c": 2.3156554933078435,
+          "bulk_r": 0.974000284233662,
+          "intake_p15_mae_c": 2.190195817947388,
+          "hotspot_p95_mae_c": 2.2428646316528322,
+          "spatial_r2": 0.04018714833922444,
+          "rankine_eff_mae_pct_pts": 0.037043094635009766
+        },
+        "FNO2d_CONUS_ZeroShot": {
+          "n_scenes": 25,
+          "water_rmse_c": 3.081879494423694,
+          "water_mae_c": 2.2967985669230306,
+          "bulk_mean_mae_c": 1.7339336523618782,
+          "bulk_r": 0.9724908998951521,
+          "intake_p15_mae_c": 1.919580080032349,
+          "hotspot_p95_mae_c": 1.6645880317687989,
+          "spatial_r2": 0.03658025472339869,
+          "rankine_eff_mae_pct_pts": 0.03326272964477539
+        },
+        "GeoThermalOperator_CONUS_ZeroShot": {
+          "n_scenes": 25,
+          "water_rmse_c": 3.0784129775066704,
+          "water_mae_c": 2.345116104233962,
+          "bulk_mean_mae_c": 1.9000467001334156,
+          "bulk_r": 0.97088055196464,
+          "intake_p15_mae_c": 2.205350612640381,
+          "hotspot_p95_mae_c": 1.5177506542205805,
+          "spatial_r2": 0.04026569183395965,
+          "rankine_eff_mae_pct_pts": 0.03576529026031494
+        }
+      }
+    }
+  },
+  "exp_e_chronological_and_resolution": {
+    "n_complexes": 91,
+    "n_train_scenes_2018_2023": 1912,
+    "n_test_scenes_2024_2025": 674,
+    "epochs": 32,
+    "elapsed_s": 605.1442739963531,
+    "models": {
+      "EIA_FirstLaw_PDE_Prior": {
+        "metrics_by_res": {
+          "64x64": {
+            "n_scenes": 674,
+            "water_rmse_c": 3.5524432934135883,
+            "water_mae_c": 2.6390418069235277,
+            "bulk_mean_mae_c": 2.141394018638301,
+            "bulk_r": 0.941377674211994,
+            "intake_p15_mae_c": 2.5062838784311223,
+            "hotspot_p95_mae_c": 2.76184534860294,
+            "spatial_r2": 0.1695855178969298,
+            "rankine_eff_mae_pct_pts": 0.17642057348783363
+          },
+          "32x32": {
+            "n_scenes": 674,
+            "water_rmse_c": 3.7922359281517672,
+            "water_mae_c": 2.7886973816858345,
+            "bulk_mean_mae_c": 2.1628616270815275,
+            "bulk_r": 0.940710316345677,
+            "intake_p15_mae_c": 2.6759618314508162,
+            "hotspot_p95_mae_c": 3.028042890268546,
+            "spatial_r2": 0.16415356739517037,
+            "rankine_eff_mae_pct_pts": 0.17569490904624102
+          },
+          "16x16": {
+            "n_scenes": 674,
+            "water_rmse_c": 3.42077321875084,
+            "water_mae_c": 2.5611691952195375,
+            "bulk_mean_mae_c": 2.1633218656902002,
+            "bulk_r": 0.9409377785017653,
+            "intake_p15_mae_c": 2.3738401274597525,
+            "hotspot_p95_mae_c": 2.6930551640976783,
+            "spatial_r2": 0.24498995314654023,
+            "rankine_eff_mae_pct_pts": 0.21740020824822898
+          },
+          "8x8": {
+            "n_scenes": 657,
+            "water_rmse_c": 3.1857784655556833,
+            "water_mae_c": 2.41062543153057,
+            "bulk_mean_mae_c": 2.1740109317353657,
+            "bulk_r": 0.9400088066506537,
+            "intake_p15_mae_c": 2.2839837261689673,
+            "hotspot_p95_mae_c": 2.5697975206728936,
+            "spatial_r2": 0.34525491440063616,
+            "rankine_eff_mae_pct_pts": 0.21807949655495096
+          }
+        }
+      },
+      "PerComplex_WeatherRidge+Template": {
+        "metrics_by_res": {
+          "64x64": {
+            "n_scenes": 674,
+            "water_rmse_c": 2.357340471204584,
+            "water_mae_c": 1.7936590500350338,
+            "bulk_mean_mae_c": 1.5633242520078776,
+            "bulk_r": 0.9690286332568102,
+            "intake_p15_mae_c": 1.6499627462303605,
+            "hotspot_p95_mae_c": 1.9244277275280715,
+            "spatial_r2": 0.5991303065391484,
+            "rankine_eff_mae_pct_pts": 0.12668468920342646
+          },
+          "32x32": {
+            "n_scenes": 674,
+            "water_rmse_c": 2.407612405434459,
+            "water_mae_c": 1.8139030118536648,
+            "bulk_mean_mae_c": 1.5272431789024272,
+            "bulk_r": 0.9712591586181176,
+            "intake_p15_mae_c": 1.6215566317432004,
+            "hotspot_p95_mae_c": 2.0543404969334245,
+            "spatial_r2": 0.5931985565406922,
+            "rankine_eff_mae_pct_pts": 0.12550368595547776
+          },
+          "16x16": {
+            "n_scenes": 674,
+            "water_rmse_c": 2.2772149431802076,
+            "water_mae_c": 1.7401409287390495,
+            "bulk_mean_mae_c": 1.5570704520308214,
+            "bulk_r": 0.9697386354827686,
+            "intake_p15_mae_c": 1.6233610018723,
+            "hotspot_p95_mae_c": 1.926699625764827,
+            "spatial_r2": 0.6553645677419061,
+            "rankine_eff_mae_pct_pts": 0.07795120647470039
+          },
+          "8x8": {
+            "n_scenes": 657,
+            "water_rmse_c": 2.2143183793091668,
+            "water_mae_c": 1.7062471021514418,
+            "bulk_mean_mae_c": 1.574974208452541,
+            "bulk_r": 0.9692181710031118,
+            "intake_p15_mae_c": 1.6062482032306842,
+            "hotspot_p95_mae_c": 1.8530648149085005,
+            "spatial_r2": 0.6774671048470972,
+            "rankine_eff_mae_pct_pts": 0.07796876325273441
+          }
+        }
+      },
+      "UNet2d_CONUS_SimToReal": {
+        "n_params": 44193,
+        "metrics_by_res": {
+          "64x64": {
+            "n_scenes": 674,
+            "water_rmse_c": 1.9445648591712899,
+            "water_mae_c": 1.4283713247014855,
+            "bulk_mean_mae_c": 1.2809470065782596,
+            "bulk_r": 0.9773107625715518,
+            "intake_p15_mae_c": 1.3024201494119287,
+            "hotspot_p95_mae_c": 1.7116164230805122,
+            "spatial_r2": 0.5669349793699379,
+            "rankine_eff_mae_pct_pts": 0.21594076994972342
+          },
+          "32x32": {
+            "n_scenes": 674,
+            "water_rmse_c": 2.35580509221054,
+            "water_mae_c": 1.7118843911740593,
+            "bulk_mean_mae_c": 1.475823949992799,
+            "bulk_r": 0.9750415051780236,
+            "intake_p15_mae_c": 1.4581560066439632,
+            "hotspot_p95_mae_c": 2.129545938544174,
+            "spatial_r2": 0.4864396460807862,
+            "rankine_eff_mae_pct_pts": 0.12189106081642807
+          },
+          "16x16": {
+            "n_scenes": 674,
+            "water_rmse_c": 2.713661437021634,
+            "water_mae_c": 2.0696770628473478,
+            "bulk_mean_mae_c": 1.8513448454296233,
+            "bulk_r": 0.9699432569966507,
+            "intake_p15_mae_c": 2.0459287225481577,
+            "hotspot_p95_mae_c": 2.346466646376632,
+            "spatial_r2": 0.4031204725572668,
+            "rankine_eff_mae_pct_pts": 0.14439345467338222
+          },
+          "8x8": {
+            "n_scenes": 657,
+            "water_rmse_c": 3.216324356736475,
+            "water_mae_c": 2.558850358616245,
+            "bulk_mean_mae_c": 2.401513899035551,
+            "bulk_r": 0.9640989257228868,
+            "intake_p15_mae_c": 2.6280504153721047,
+            "hotspot_p95_mae_c": 2.603243142878991,
+            "spatial_r2": 0.399292491634667,
+            "rankine_eff_mae_pct_pts": 0.16815642425095836
+          }
+        }
+      },
+      "FNO2d_CONUS_SimToReal": {
+        "n_params": 156741,
+        "metrics_by_res": {
+          "64x64": {
+            "n_scenes": 674,
+            "water_rmse_c": 1.7891541268647626,
+            "water_mae_c": 1.3351150713162911,
+            "bulk_mean_mae_c": 1.085355468870645,
+            "bulk_r": 0.9832704427334161,
+            "intake_p15_mae_c": 1.1359175282699063,
+            "hotspot_p95_mae_c": 1.419806533503603,
+            "spatial_r2": 0.5557746463588754,
+            "rankine_eff_mae_pct_pts": 0.109990007445791
+          },
+          "32x32": {
+            "n_scenes": 674,
+            "water_rmse_c": 1.9929852983418903,
+            "water_mae_c": 1.4811103104113728,
+            "bulk_mean_mae_c": 1.113177283007409,
+            "bulk_r": 0.9832051090332171,
+            "intake_p15_mae_c": 1.162649070703665,
+            "hotspot_p95_mae_c": 1.522618330656951,
+            "spatial_r2": 0.5193215925734648,
+            "rankine_eff_mae_pct_pts": 0.06115027103650464
+          },
+          "16x16": {
+            "n_scenes": 674,
+            "water_rmse_c": 2.137197907271787,
+            "water_mae_c": 1.6270846854844785,
+            "bulk_mean_mae_c": 1.1680394356474149,
+            "bulk_r": 0.9813533549669574,
+            "intake_p15_mae_c": 1.3516060198350457,
+            "hotspot_p95_mae_c": 1.617063729230657,
+            "spatial_r2": 0.3973594770213917,
+            "rankine_eff_mae_pct_pts": 0.11607333796668123
+          },
+          "8x8": {
+            "n_scenes": 657,
+            "water_rmse_c": 2.716506104511909,
+            "water_mae_c": 2.1089909296039195,
+            "bulk_mean_mae_c": 1.5049042642832957,
+            "bulk_r": 0.9731687832968987,
+            "intake_p15_mae_c": 1.8505088093640958,
+            "hotspot_p95_mae_c": 2.209664205796279,
+            "spatial_r2": 0.28745758215424294,
+            "rankine_eff_mae_pct_pts": 0.13779100580665438
+          }
+        }
+      },
+      "GeoThermalOperator_NoPhi": {
+        "n_params": 27704,
+        "metrics_by_res": {
+          "64x64": {
+            "n_scenes": 674,
+            "water_rmse_c": 1.7922180993728964,
+            "water_mae_c": 1.3291396871969061,
+            "bulk_mean_mae_c": 1.15524610016806,
+            "bulk_r": 0.9814133658159749,
+            "intake_p15_mae_c": 1.2125105517819657,
+            "hotspot_p95_mae_c": 1.4946273077843097,
+            "spatial_r2": 0.578870055872177,
+            "rankine_eff_mae_pct_pts": 0.11323433513103677
+          },
+          "32x32": {
+            "n_scenes": 674,
+            "water_rmse_c": 1.926227567011333,
+            "water_mae_c": 1.407028285480878,
+            "bulk_mean_mae_c": 1.177035181304614,
+            "bulk_r": 0.9812660612095825,
+            "intake_p15_mae_c": 1.2063757441340994,
+            "hotspot_p95_mae_c": 1.6247201122586732,
+            "spatial_r2": 0.5815746378637128,
+            "rankine_eff_mae_pct_pts": 0.11129658724504692
+          },
+          "16x16": {
+            "n_scenes": 674,
+            "water_rmse_c": 1.7722147013159804,
+            "water_mae_c": 1.3230923606234088,
+            "bulk_mean_mae_c": 1.1593786258372294,
+            "bulk_r": 0.9811474096107831,
+            "intake_p15_mae_c": 1.1928836562723275,
+            "hotspot_p95_mae_c": 1.445874442500601,
+            "spatial_r2": 0.5728955218105706,
+            "rankine_eff_mae_pct_pts": 0.11206962588279112
+          },
+          "8x8": {
+            "n_scenes": 657,
+            "water_rmse_c": 1.7808990297519836,
+            "water_mae_c": 1.3445835241959678,
+            "bulk_mean_mae_c": 1.2123156057408053,
+            "bulk_r": 0.9794632873320925,
+            "intake_p15_mae_c": 1.252593792943196,
+            "hotspot_p95_mae_c": 1.4897451996395032,
+            "spatial_r2": 0.5336663161745471,
+            "rankine_eff_mae_pct_pts": 0.16690048997260665
+          }
+        }
+      },
+      "GeoThermalOperator_CONUS_SimToReal": {
+        "n_params": 27704,
+        "metrics_by_res": {
+          "64x64": {
+            "n_scenes": 674,
+            "water_rmse_c": 1.7918982983689957,
+            "water_mae_c": 1.3251372302979367,
+            "bulk_mean_mae_c": 1.1622106550885134,
+            "bulk_r": 0.9813099171758662,
+            "intake_p15_mae_c": 1.1918523685161013,
+            "hotspot_p95_mae_c": 1.5633230196262327,
+            "spatial_r2": 0.5709643210289491,
+            "rankine_eff_mae_pct_pts": 0.11487672608401019
+          },
+          "32x32": {
+            "n_scenes": 674,
+            "water_rmse_c": 1.9446356461820058,
+            "water_mae_c": 1.4147458371379509,
+            "bulk_mean_mae_c": 1.2069273673794245,
+            "bulk_r": 0.9807286554414513,
+            "intake_p15_mae_c": 1.1951888132166084,
+            "hotspot_p95_mae_c": 1.7071819371568693,
+            "spatial_r2": 0.5676001387480969,
+            "rankine_eff_mae_pct_pts": 0.1132421350266884
+          },
+          "16x16": {
+            "n_scenes": 674,
+            "water_rmse_c": 1.7915229758485964,
+            "water_mae_c": 1.3266386865298923,
+            "bulk_mean_mae_c": 1.1855133299461964,
+            "bulk_r": 0.980450663217549,
+            "intake_p15_mae_c": 1.2046089712287182,
+            "hotspot_p95_mae_c": 1.5339532280092065,
+            "spatial_r2": 0.5549422560465193,
+            "rankine_eff_mae_pct_pts": 0.11490624541698648
+          },
+          "8x8": {
+            "n_scenes": 657,
+            "water_rmse_c": 1.7925667343143457,
+            "water_mae_c": 1.361272110090371,
+            "bulk_mean_mae_c": 1.239358001375141,
+            "bulk_r": 0.97969909876134,
+            "intake_p15_mae_c": 1.3048257702176247,
+            "hotspot_p95_mae_c": 1.5256693414130347,
+            "spatial_r2": 0.5145807771091653,
+            "rankine_eff_mae_pct_pts": 0.12122808616818177
+          }
+        }
+      }
+    },
+    "examples_npz": "artifacts/benchmarks/conus_plume_examples.npz"
   }
 }
