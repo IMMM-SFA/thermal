@@ -42,6 +42,7 @@ from thermal.satellite_thermal import (
     _require_mpc_deps,
     _resolve_item_assets,
     extract_patch_for_item,
+    item_covers_bounds,
     landsat_dn_to_celsius,
     qa_clear_and_water_masks,
     query_mpc_items,
@@ -226,7 +227,7 @@ def solve_first_law_pond_equilibrium_general(
 
     t_lake = t_eq_base + 4.0
     k_s_eff = k_s_base
-    for _ in range(8):
+    for _ in range(12):
         dt_warm = torch.clamp(t_lake - t_air, min=0.0)
         beta_lake = EdingerSurfaceHeatExchange.saturation_vapor_pressure_slope_hpa_per_c(t_lake)
         beta_amb = EdingerSurfaceHeatExchange.saturation_vapor_pressure_slope_hpa_per_c(t_air)
@@ -804,14 +805,16 @@ def _discover_single_complex(
 
     meta_json = disc_dir / f"{cid}_discovery.json"
     if meta_json.exists():
-        return json.loads(meta_json.read_text())
+        cached_d = json.loads(meta_json.read_text())
+        if cached_d.get("discovery_status") == "verified":
+            return cached_d
 
     # Wide discovery search window at 60m resolution
     eia_ref_m2 = (eia_single_ac * ACRES_TO_M2) if (np.isfinite(eia_single_ac) and eia_single_ac > 0) else 4.0e6
-    search_radius_m = float(np.clip(max(4200.0, 1.8 * math.sqrt(eia_ref_m2)), 4200.0, 9600.0))
+    search_radius_m = float(np.clip(max(4500.0, 1.9 * math.sqrt(eia_ref_m2)), 4500.0, 9600.0))
     disc_res_m = 60
     disc_px = int(round((2.0 * search_radius_m) / disc_res_m))
-    disc_px = max(128, min(320, disc_px))
+    disc_px = max(144, min(320, disc_px))
 
     pc, pystac_client, stackstac = _require_mpc_deps()
     to_utm = Transformer.from_crs("EPSG:4326", f"EPSG:{epsg}", always_xy=True)
@@ -827,16 +830,19 @@ def _discover_single_complex(
         search = catalog.search(
             collections=["landsat-c2-l2"],
             bbox=bounds,
-            datetime="2019-04-01/2025-10-31",
-            query={"eo:cloud_cover": {"lt": 12.0}, "platform": {"in": ["landsat-8", "landsat-9"]}},
+            datetime="2019-01-01/2025-12-31",
+            query={"eo:cloud_cover": {"lt": 20.0}, "platform": {"in": ["landsat-8", "landsat-9"]}},
         )
         items = list(search.items())
-        # Prefer warm-season scenes (May-Sep) with lowest cloud cover so thermal plumes stand out
-        warm = [it for it in items if it.datetime is not None and 5 <= it.datetime.month <= 9]
-        pool = warm if len(warm) >= 2 else items
+        # Filter out WRS-2 swath-edge grazing scenes before any COG network read!
+        covered = [it for it in items if item_covers_bounds(it, bounds)]
+        if len(covered) >= 3:
+            items = covered
+        # Prefer warm-season scenes (Apr-Oct) with lowest cloud cover; fallback to all seasons
+        warm = [it for it in items if it.datetime is not None and 4 <= it.datetime.month <= 10]
+        pool = warm if len(warm) >= 4 else items
         pool.sort(key=lambda it: float((it.properties or {}).get("eo:cloud_cover", 50.0)))
-        chosen = pool[:3]
-        if not chosen:
+        if not pool:
             raise RuntimeError("No low-cloud Landsat 8/9 scenes found")
 
         water_acc = None
@@ -844,26 +850,40 @@ def _discover_single_complex(
         temp_cnt = None
         x_coords = None
         y_coords = None
+        n_clear_scenes = 0
 
-        for it in chosen:
+        for it in pool[:10]:
+            if n_clear_scenes >= 3:
+                break
             th, qa, gr, sw = _resolve_item_assets(it)
             if not th or not qa:
                 continue
             assets = [th, qa] + ([gr, sw] if (gr and sw) else [])
-            st = stackstac.stack(
-                [it],
-                assets=assets,
-                epsg=epsg,
-                resolution=disc_res_m,
-                bounds_latlon=bounds,
-                rescale=False,
-                chunksize=1024,
-            )
-            fr = st.isel(time=0).compute()
+            fr = None
+            for attempt in range(2):
+                try:
+                    st = stackstac.stack(
+                        [it],
+                        assets=assets,
+                        epsg=epsg,
+                        resolution=disc_res_m,
+                        bounds_latlon=bounds,
+                        rescale=False,
+                        chunksize=1024,
+                    )
+                    fr = st.isel(time=0).compute(scheduler="synchronous")
+                    break
+                except Exception:
+                    if attempt == 0:
+                        time.sleep(1.0)
+            if fr is None:
+                continue
             raw = fr.sel(band=th).values
             qa_v = fr.sel(band=qa).values
             temp_c = landsat_dn_to_celsius(raw, already_kelvin=False)
             clear_m, w_qa = qa_clear_and_water_masks(qa_v)
+            if float(clear_m.mean()) < 0.72:
+                continue
             if gr and sw:
                 g = fr.sel(band=gr).values.astype(np.float32) * 0.0000275 - 0.2
                 s = fr.sel(band=sw).values.astype(np.float32) * 0.0000275 - 0.2
@@ -885,11 +905,12 @@ def _discover_single_complex(
             water_acc += valid_w.astype(np.int32)
             temp_sum += np.where(valid_w, temp_c, 0.0)
             temp_cnt += valid_w.astype(np.int32)
+            n_clear_scenes += 1
 
-        if water_acc is None or x_coords is None or y_coords is None:
+        if water_acc is None or x_coords is None or y_coords is None or n_clear_scenes == 0:
             raise RuntimeError("Failed to compute discovery water mask")
 
-        n_used = max(1, int(temp_cnt.max()))
+        n_used = n_clear_scenes
         min_hits = 2 if n_used >= 2 else 1
         cons_water = water_acc >= min_hits
         mean_temp = np.where(temp_cnt > 0, temp_sum / np.maximum(temp_cnt, 1), np.nan)
@@ -990,7 +1011,11 @@ def _discover_single_complex(
             offset_km = haversine_km(plant_lat, plant_lon, pond_lat, pond_lon)
 
             # Audit EIA-860 area vs satellite-observed water body area!
-            if touches_border or area_ac > 15000.0:
+            is_open_giant = bool(
+                area_ac > 15000.0
+                or (touches_border and (not np.isfinite(eia_single_ac) or area_ac > 2.2 * max(eia_sum_ac, eia_single_ac)))
+            )
+            if is_open_giant:
                 audit_status = "open_reservoir_or_bay"
             elif np.isfinite(eia_single_ac) and eia_single_ac > 0:
                 ratio_single = area_ac / eia_single_ac

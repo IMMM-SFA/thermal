@@ -2,6 +2,7 @@
 
 from thermal.eia_data import (
     ILLINOIS_PLANT_EIA_MAP,
+    US_NUCLEAR_POND_PLANT_MAP,
     PlantCoolingMetadata,
     fetch_nrc_daily_reactor_status,
     fetch_pudl_eia_tables,
@@ -9,6 +10,15 @@ from thermal.eia_data import (
     load_conus_cooling_pond_catalog,
     load_illinois_nuclear_operational_monthly,
     match_plant_ops_to_overpass_timestamps,
+)
+from thermal.conus_fleet import (
+    archive_conus_era5,
+    archive_conus_landsat_and_match,
+    archive_eia_and_nrc,
+    cluster_pond_complexes,
+    discover_conus_pond_geometries,
+    solve_first_law_pond_equilibrium_general,
+    write_provenance_and_dictionary,
 )
 from thermal.operators_2d import (
     FNO2dSurrogate,

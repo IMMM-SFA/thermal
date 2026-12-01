@@ -237,6 +237,50 @@ def _bounds_latlon(lat: float, lon: float, patch_size: int, resolution_m: int, p
     return [lon - dlon, lat - dlat, lon + dlon, lat + dlat]
 
 
+def _point_in_ring(lon: float, lat: float, ring: Sequence[Sequence[float]]) -> bool:
+    inside = False
+    n = len(ring)
+    if n < 3:
+        return False
+    j = n - 1
+    for i in range(n):
+        xi, yi = float(ring[i][0]), float(ring[i][1])
+        xj, yj = float(ring[j][0]), float(ring[j][1])
+        if ((yi > lat) != (yj > lat)) and (lon < (xj - xi) * (lat - yi) / ((yj - yi) + 1e-12) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def item_covers_bounds(item: object, bounds: Sequence[float]) -> bool:
+    """
+    Check whether a STAC item's GeoJSON swath footprint polygon strictly covers the
+    center and 4 corners of `bounds = [min_lon, min_lat, max_lon, max_lat]`.
+    Eliminates WRS-2 adjacent swath-edge grazing scenes before any COG network I/O!
+    """
+    geom = getattr(item, "geometry", None)
+    if not isinstance(geom, dict):
+        return True
+    gtype = geom.get("type")
+    coords = geom.get("coordinates")
+    if not coords:
+        return True
+    if gtype == "Polygon":
+        rings = [coords[0]]
+    elif gtype == "MultiPolygon":
+        rings = [poly[0] for poly in coords if poly]
+    else:
+        return True
+
+    min_lon, min_lat, max_lon, max_lat = [float(v) for v in bounds]
+    cx, cy = 0.5 * (min_lon + max_lon), 0.5 * (min_lat + max_lat)
+    # Test center + 4 inset corners (inset 10% so slight swath tilt doesn't drop good scenes)
+    dx = 0.4 * (max_lon - min_lon)
+    dy = 0.4 * (max_lat - min_lat)
+    pts = [(cx, cy), (cx - dx, cy - dy), (cx + dx, cy - dy), (cx - dx, cy + dy), (cx + dx, cy + dy)]
+    return all(any(_point_in_ring(px, py, ring) for ring in rings) for px, py in pts)
+
+
 def select_stratified_items(items: Sequence[object], max_scenes: int) -> List[object]:
     """
     Select up to `max_scenes` STAC items distributed evenly across (year, quarter)
@@ -287,13 +331,18 @@ def query_mpc_items(config: MPCConfig, stratified: bool = False):
     query: Dict[str, object] = {"eo:cloud_cover": {"lt": config.cloud_cover_max}}
     if config.platforms:
         query["platform"] = {"in": list(config.platforms)}
+    bounds = _bounds_latlon(config.lat, config.lon, config.patch_size, config.resolution_m)
     search = catalog.search(
         collections=[config.collection],
-        bbox=_bounds_latlon(config.lat, config.lon, config.patch_size, config.resolution_m),
+        bbox=bounds,
         datetime=f"{config.start_date}/{config.end_date}",
         query=query,
     )
     items = list(search.items())
+    if stratified:
+        covered = [it for it in items if item_covers_bounds(it, bounds)]
+        if len(covered) >= 4:
+            items = covered
     items = sorted(items, key=lambda it: it.datetime or datetime.min)
     if stratified:
         return select_stratified_items(items, config.max_scenes)
@@ -330,7 +379,7 @@ def extract_patch_for_item(
         rescale=False,
         chunksize=1024,
     )
-    frame = stack.isel(time=0).compute()
+    frame = stack.isel(time=0).compute(scheduler="synchronous")
     raw = frame.sel(band=thermal_asset).values
     qa = frame.sel(band=qa_asset).values
 
