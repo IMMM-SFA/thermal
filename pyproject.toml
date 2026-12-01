@@ -23,6 +23,7 @@ dependencies = [
   "numpy",
   "matplotlib",
   "pandas",
+  "pyarrow",
   "torch",
   "requests",
   "pyproj",

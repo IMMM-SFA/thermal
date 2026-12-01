@@ -50,7 +50,8 @@ def fetch_era5_meteorology(
     freq: str = "1h",
     cache_dir: str = "artifacts/met_cache",
     use_cache: bool = True,
-    timeout: int = 30,
+    timeout: int = 60,
+    max_retries: int = 3,
 ) -> pd.DataFrame:
     """
     Fetch historical hourly ERA5 reanalysis meteorology from Open-Meteo Archive API
@@ -89,8 +90,21 @@ def fetch_era5_meteorology(
             "wind_speed_unit": "ms",
             "timezone": "UTC",
         }
-        resp = requests.get(OPEN_METEO_ARCHIVE_URL, params=params, timeout=timeout)
-        resp.raise_for_status()
+        resp = None
+        last_exc: Optional[Exception] = None
+        for attempt in range(max_retries):
+            try:
+                resp = requests.get(OPEN_METEO_ARCHIVE_URL, params=params, timeout=timeout)
+                resp.raise_for_status()
+                break
+            except Exception as exc:
+                last_exc = exc
+                if attempt + 1 < max_retries:
+                    import time
+
+                    time.sleep(2.0 * (attempt + 1))
+        if resp is None:
+            raise RuntimeError(f"Open-Meteo fetch failed after {max_retries} attempts: {last_exc}") from last_exc
         payload = resp.json()
         hourly = payload.get("hourly")
         if not hourly or "time" not in hourly:

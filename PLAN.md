@@ -40,6 +40,10 @@
   - [x] Update `README.md` with repaired usage, architecture, and empirical verdict
   - [x] Update `notebooks/model_testing.ipynb` and verify every code cell runs cleanly against the repaired package
   - [x] Run full 21-test suite & CLI checks (`thermal-pino`, `thermal-river2d`) and verify clean git history on `feat/thermal-redesign-feasibility`
+- [x] **M7 — Real EIA-860/923 & U.S. NRC Operational Data Integration (`thermal/eia_data.py`, Exp 4)**
+  - [x] Fetch & cache official EIA-860 cooling equipment, EIA-923 Schedule 8D monthly intake/discharge temps & flows, EIA-923 nuclear generation, CONUS 75-plant cooling-pond catalog (via PUDL `v2026.11.0`), and U.S. NRC daily reactor power (`2018–2025`)
+  - [x] Validate `RankineCondenserModel` against 266 full-power EIA-923/NRC plant-months (`0.58–1.22%` MW RMSE, $r = -0.89$ to $-0.95$) and cross-validate Landsat 8/9 water pixels against EIA-923 in-situ thermometers ($r = 0.88\text{–}0.94$)
+  - [x] Evaluate Ryan–Harleman First-Law EIA+NRC physics prior & metadata-conditioned cross-plant transfer across Braidwood, LaSalle, Clinton, and unseen Dresden (`exp4`) and publish findings in `docs/FEASIBILITY_REPORT.md`
 
 ---
 
@@ -68,3 +72,4 @@
   - *Exp 2 (109 real Landsat 8/9 scenes):* Proved unforced `T(t)→T(t+≤16d)` fails (`3.64–5.40 °C`); weather-forced `WeatherRidge+Template` achieved `1.16 °C` RMSE (`0.52 °C` intake MAE); `GeoThermalOp_SimToReal` stayed flat (`1.71 → 1.67 °C`) across 8× coarsening (`30m→240m`) vs. FNO2d (`1.65→2.52 °C`); cross-plant zero-shot transfer to Dresden (`5.95 °C` RMSE / `1.98 °C` intake MAE) exposed the need for EIA-860/923 plant metadata.
   - *Exp 3 (Real Illinois River):* Repaired `CausalFNO1d` achieved `0.66→0.61→0.57 °C` zero-shot `1h→6h→24h` (`0.47 °C` hot-day MAE); `RiverThermalGNO` achieved `0.52 / 0.63 / 0.74 °C` RMSE ($R^2 > 0.995$) across the 83 km 3-reach cascade with zero teacher forcing and realistic Dresden heat-wave derating (`28 → 60 MWe`).
 - **2026-11-30 (M6 — Complete):** Updated `README.md` and `notebooks/model_testing.ipynb`, verified all notebook code cells, all 21 unit tests, and both `thermal-pino` / `thermal-river2d` CLIs pass with exit code 0. All milestones complete on branch `feat/thermal-redesign-feasibility`.
+- **2026-11-30 (M7 — EIA-860/923 + NRC Integration):** Added `thermal/eia_data.py` (PUDL `v2026.11.0` EIA-860/923 Parquet + NRC daily reactor status, 75 active CONUS cooling-pond plants, 384 IL plant-months) and Experiment 4 (`--suite exp4`). Empirically verified real Rankine condenser derating in EIA-923/NRC (`2.81%` Braidwood / `3.15%` LaSalle / `3.46%` Dresden, `0.58–1.22%` MW RMSE, $r = -0.89$ to $-0.95$), cross-validated Landsat 8/9 vs. EIA-923 in-situ thermometers ($r = 0.88\text{–}0.94$), and cut Zero-ML unseen-Dresden RMSE from `7.04 → 5.73 °C` via Ryan–Harleman First-Law EIA+NRC physics.

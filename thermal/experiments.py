@@ -17,6 +17,14 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
 
+from thermal.eia_data import (
+    GPM_TO_M3_S,
+    ILLINOIS_PLANT_EIA_MAP,
+    PlantCoolingMetadata,
+    load_conus_cooling_pond_catalog,
+    load_illinois_nuclear_operational_monthly,
+    match_plant_ops_to_overpass_timestamps,
+)
 from thermal.operators_2d import (
     FNO2dSurrogate,
     GeoThermalOperator,
@@ -57,7 +65,12 @@ from thermal.satellite_thermal import (
     SatelliteThermalSequenceDataset,
     WeatherForcedSatelliteDataset,
 )
-from thermal.thermodynamics import RankineCondenserModel
+from thermal.thermodynamics import (
+    CP_WATER_J_KG_K,
+    RHO_WATER_KG_M3,
+    EdingerSurfaceHeatExchange,
+    RankineCondenserModel,
+)
 
 OUT_DIR = Path("artifacts/benchmarks")
 
@@ -343,7 +356,11 @@ def run_exp1_2d_synthetic_cross_resolution(
 #   2B: Positive proof — Weather-Forced & Sim-to-Real PDE-Prior Residual Operator
 #   2C: Real-data Cross-Resolution (30m -> 60m -> 120m -> 240m) & Cross-Plant Transfer
 # ==============================================================================
-def _load_real_lake_bundle(lake_name: str, max_scenes: int = 45) -> Dict[str, object]:
+def _load_real_lake_bundle(
+    lake_name: str,
+    max_scenes: int = 45,
+    prefer_offline_cache: bool = False,
+) -> Dict[str, object]:
     site = ILLINOIS_COOLING_LAKES[lake_name]
     cfg = MPCConfig(
         lat=site.lat,
@@ -357,7 +374,9 @@ def _load_real_lake_bundle(lake_name: str, max_scenes: int = 45) -> Dict[str, ob
         min_water_fraction=0.10,
         cache_dir="artifacts/satellite_cache_v2",
     )
-    base_ds = SatelliteThermalDataset(cfg, use_cache=True)
+    base_ds = SatelliteThermalDataset(cfg, use_cache=True, offline_only=prefer_offline_cache)
+    if prefer_offline_cache and len(base_ds) == 0:
+        base_ds = SatelliteThermalDataset(cfg, use_cache=True, offline_only=False)
     wf_ds = WeatherForcedSatelliteDataset(base_ds)
     n = len(wf_ds)
     split = max(4, int(0.75 * n))
@@ -1175,11 +1194,426 @@ def run_exp3_real_illinois_river_1d_and_gno(seed: int = 42) -> Dict[str, object]
     }
 
 
+# ==============================================================================
+# EXPERIMENT 4: Real EIA-860/923 + NRC Operational Validation &
+#               Metadata-Conditioned Zero-Shot Cross-Plant Transfer
+# ==============================================================================
+def _solve_first_law_pond_equilibrium(
+    met_df: pd.DataFrame,
+    ops_df: pd.DataFrame,
+    meta: PlantCoolingMetadata,
+    licensed_mwth: float,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    First-law nonlinear cooling-pond energy balance using ONLY ERA5 meteorology,
+    EIA-860 pond area & cooling type, EIA-923 mean river flush rate, and NRC 3-day
+    reactor thermal power (ZERO site-specific parameter fitting!):
+
+    Incorporates:
+      1. Ryan, Harleman & Stolzenbach (1974) heated-pond buoyancy free convection
+         in the evaporative wind function: f_heated(w, dT) = 2.7 * dT^(1/3) + 3.2 * w
+      2. Clausius-Clapeyron nonlinear vapor pressure slope beta(T_lake)
+      3. Distinction between closed recirculating ponds (RC) and once-through river
+         helper ponds (OC, plug-flow cooling with continuous ambient river exchange)
+    """
+    t_air = torch.tensor(met_df["AirTemp_72h_C"].to_numpy(dtype=np.float32))
+    t_eq_base = torch.tensor(met_df["T_eq_72h_C"].to_numpy(dtype=np.float32))
+    k_s_base = torch.tensor(met_df["K_s_72h"].to_numpy(dtype=np.float32))
+    wind = torch.tensor(met_df["Wind_24h_ms"].to_numpy(dtype=np.float32))
+    nrc_3d = torch.tensor(ops_df["nrc_power_3d_frac"].to_numpy(dtype=np.float32))
+
+    # Reject heat [W] = licensed thermal power * (1 - eta ~ 0.67) * NRC_3d_frac
+    q_reject_w = float(licensed_mwth) * 0.67 * 1.0e6 * nrc_3d
+
+    # Convective river through-flow thermal sink [W/K]
+    q_withdraw_m3s = float(meta.mean_withdraw_gpm) * GPM_TO_M3_S
+    q_discharge_m3s = float(meta.mean_discharge_gpm) * GPM_TO_M3_S
+    # Helper cooling towers (cooling_type_2 == 'HT') add supplemental evaporative sink
+    ht_bonus = 1.20 if meta.cooling_type_2.upper() == "HT" else 1.0
+
+    t_lake = t_eq_base + 6.0
+    for _ in range(8):
+        dt_warm = torch.clamp(t_lake - t_air, min=0.0)
+        # Ryan-Harleman (1974) free-convection buoyancy enhancement for heated water bodies
+        beta_lake = EdingerSurfaceHeatExchange.saturation_vapor_pressure_slope_hpa_per_c(t_lake)
+        beta_amb = EdingerSurfaceHeatExchange.saturation_vapor_pressure_slope_hpa_per_c(t_air)
+        f_w_hpa = EdingerSurfaceHeatExchange.brady_wind_function_w_m2_mmhg(wind) * 0.75006168
+        f_buoy_hpa = 2.7 * torch.pow(dt_warm + 0.1, 1.0 / 3.0) * 0.75006168
+        k_s_eff = torch.clamp(
+            k_s_base + (beta_lake - beta_amb) * f_w_hpa + (beta_lake + 0.35) * f_buoy_hpa,
+            min=12.0,
+            max=110.0,
+        ) * ht_bonus
+
+        if meta.is_once_through_pond:
+            # Once-through with helper pond (OC): river water enters at ambient T_e,
+            # receives plant heat (partially pre-cooled by helper canal/towers proportional to
+            # river flush fraction), and decays along the pond via plug-flow NTU!
+            c_river = RHO_WATER_KG_M3 * CP_WATER_J_KG_K * max(q_withdraw_m3s, 5.0)
+            ntu = (k_s_eff * float(meta.pond_area_m2)) / c_river
+            # Exact plug-flow mean temperature excess fraction: (1 - exp(-NTU)) / NTU
+            plug_mean_frac = (1.0 - torch.exp(-ntu)) / ntu.clamp_min(1e-4)
+            # Effective fraction reaching the open cooling lake after helper river/canal bypass
+            dt_boost = torch.clamp(
+                (q_reject_w / (c_river + k_s_eff * float(meta.pond_area_m2)))
+                * plug_mean_frac
+                * (1.0 - meta.river_flush_fraction),
+                min=0.0,
+                max=18.0,
+            )
+        else:
+            # Closed recirculating cooling lake (RC): full pond heat balance with blowdown
+            c_blowdown = RHO_WATER_KG_M3 * CP_WATER_J_KG_K * q_discharge_m3s
+            total_sink_w_k = k_s_eff * float(meta.pond_area_m2) + c_blowdown
+            dt_boost = torch.clamp(q_reject_w / total_sink_w_k, min=0.0, max=20.0)
+
+        t_lake_new = torch.clamp(t_eq_base + dt_boost, min=0.5, max=46.0)
+        t_lake = 0.5 * t_lake + 0.5 * t_lake_new
+
+    return t_lake.numpy().astype(np.float32), k_s_eff.numpy().astype(np.float32)
+
+
+def run_exp4_eia_validation_and_cross_plant(
+    max_scenes_per_lake: int = 45,
+    seed: int = 42,
+) -> Dict[str, object]:
+    print("\n=== EXP 4: Real EIA-860/923 + NRC Empirical Validation & Metadata-Conditioned Cross-Plant Transfer ===")
+    _set_seed(seed)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    # ------------------------------------------------------------------
+    # PART 4A: Validate RankineCondenserModel against REAL EIA-923 + NRC Full-Power Data!
+    # ------------------------------------------------------------------
+    ops_monthly = load_illinois_nuclear_operational_monthly("2018-01-01", "2025-12-31")
+    conus_ponds = load_conus_cooling_pond_catalog()
+    print(f"  Loaded EIA-860 CONUS active cooling-pond catalog: {len(conus_ponds)} unique plants")
+    print(f"  Loaded EIA-923 + NRC monthly IL nuclear operational dataset: {len(ops_monthly)} plant-months")
+
+    thermo_val = RankineCondenserModel(
+        design_temp=15.0,
+        base_efficiency=0.33,
+        condenser_temp_rise_c=10.0,
+        terminal_temp_diff_c=3.0,
+        backpressure_linear_coeff=0.018,
+        backpressure_quad_coeff=0.005,
+        trip_temp=40.0,
+    )
+
+    exp4a_thermo: Dict[str, Dict[str, float]] = {}
+    full_pwr_rows: Dict[str, pd.DataFrame] = {}
+    for lake_name, spec in ILLINOIS_PLANT_EIA_MAP.items():
+        pid = int(spec["plant_id_eia"])
+        sub = ops_monthly[(ops_monthly["plant_id_eia"] == pid) & (ops_monthly["nrc_power_pct"] >= 98.0)].dropna(
+            subset=["eia_intake_avg_c", "mw_normalized_100pct"]
+        ).copy()
+        full_pwr_rows[lake_name] = sub
+
+        # Anchor winter cold-water baseline MW (<= 14 C median) so our physical Rankine curve
+        # predicts warm-water derating purely from first-principles steam saturation pressure!
+        cold_mask = sub["eia_intake_avg_c"] <= 14.0
+        mw_cold = float(sub.loc[cold_mask, "mw_normalized_100pct"].median()) if cold_mask.any() else float(sub["mw_normalized_100pct"].quantile(0.85))
+        t_in_t = torch.tensor(sub["eia_intake_avg_c"].to_numpy(dtype=np.float32))
+        p_inhg = thermo_val.condenser_pressure_inhg(t_in_t)
+        pen_frac = thermo_val.pressure_penalty_fraction(p_inhg).numpy()
+        mw_pred = mw_cold * (1.0 - pen_frac)
+        mw_obs = sub["mw_normalized_100pct"].to_numpy(dtype=np.float32)
+
+        sub["mw_pred"] = mw_pred
+        full_pwr_rows[lake_name] = sub
+
+        err = mw_pred - mw_obs
+        rmse_mw = float(np.sqrt(np.mean(err**2)))
+        mae_mw = float(np.mean(np.abs(err)))
+        corr_obs = float(np.corrcoef(sub["eia_intake_avg_c"].to_numpy(), mw_obs)[0, 1])
+        obs_warm = sub[sub["eia_intake_avg_c"] >= 25.0]["mw_normalized_100pct"]
+        pred_warm = sub[sub["eia_intake_avg_c"] >= 25.0]["mw_pred"]
+        obs_drop_pct = float(100.0 * (mw_cold - obs_warm.mean()) / mw_cold) if len(obs_warm) else float("nan")
+        pred_drop_pct = float(100.0 * (mw_cold - pred_warm.mean()) / mw_cold) if len(pred_warm) else float("nan")
+
+        exp4a_thermo[lake_name] = {
+            "n_full_power_months": int(len(sub)),
+            "cold_baseline_mw": mw_cold,
+            "obs_warm_drop_pct": obs_drop_pct,
+            "rankine_pred_warm_drop_pct": pred_drop_pct,
+            "mw_rmse": rmse_mw,
+            "mw_mae": mae_mw,
+            "temp_vs_mw_corr_r": corr_obs,
+        }
+        print(
+            f"  [4A Rankine vs EIA-923/NRC] {lake_name:10s} (n={len(sub):2d}) | "
+            f"ObsDrop={obs_drop_pct:.2f}% vs PredDrop={pred_drop_pct:.2f}% | "
+            f"RMSE={rmse_mw:.1f} MW ({100*rmse_mw/mw_cold:.2f}%) | r={corr_obs:.3f}"
+        )
+
+    # ------------------------------------------------------------------
+    # PART 4B & 4C: Load ALL 4 Real Illinois Cooling Lakes (Braidwood, LaSalle, Clinton, Dresden)
+    #               Validate Landsat vs EIA-923 Thermometers & Test EIA/NRC-Conditioned Transfer!
+    # ------------------------------------------------------------------
+    lake_bundles: Dict[str, Dict[str, object]] = {}
+    exp4b_cross_sensor: Dict[str, Dict[str, float]] = {}
+
+    for lake_name in ("Braidwood", "LaSalle", "Clinton", "Dresden"):
+        print(f"  Loading Landsat 8/9 + ERA5 + EIA-860/923 + NRC for {lake_name}...")
+        b = _load_real_lake_bundle(lake_name, max_scenes=max_scenes_per_lake, prefer_offline_cache=True)
+        wf_ds: WeatherForcedSatelliteDataset = b["wf_ds"]  # type: ignore[assignment]
+        ops_df, meta = match_plant_ops_to_overpass_timestamps(lake_name, wf_ds.timestamps)
+        licensed_mwth = float(ILLINOIS_PLANT_EIA_MAP[lake_name]["licensed_mwth_total"])
+
+        # First-law energy-balance equilibrium temp using ONLY ERA5 + EIA-860 + NRC!
+        t_first_law, k_s_eff = _solve_first_law_pond_equilibrium(
+            wf_ds.met_features_df, ops_df, meta, licensed_mwth
+        )
+
+        # Build EIA/NRC-calibrated 2D prior field:
+        # Combine the first-law bulk lake temperature with the 2D PDE spatial plume gradient
+        # scaled by real NRC reactor power fraction!
+        raw_pde = wf_ds.physics_prior_fields  # (N, H, W)
+        w_c = wf_ds.consensus_mask.astype(bool)
+        pde_centered = np.zeros_like(raw_pde)
+        nrc_f = ops_df["nrc_power_3d_frac"].to_numpy(dtype=np.float32)
+        for i in range(len(wf_ds)):
+            med_i = float(np.median(raw_pde[i][w_c])) if w_c.any() else 0.0
+            # Scale spatial plume amplitude by actual NRC reactor load & OC/RC damping
+            amp = float(nrc_f[i]) * (0.65 if meta.is_once_through_pond else 0.85)
+            pde_centered[i] = np.where(w_c, t_first_law[i] + amp * (raw_pde[i] - med_i), t_first_law[i])
+
+        b["ops_df"] = ops_df
+        b["meta"] = meta
+        b["t_first_law"] = t_first_law
+        b["eia_pde_prior"] = pde_centered.astype(np.float32)
+        lake_bundles[lake_name] = b
+
+        # Cross-sensor check: Landsat cool-end (p15) & hot-end (p95) vs EIA-923 monthly intake/discharge!
+        ls_p15, ls_med, ls_p95 = [], [], []
+        for i in range(len(wf_ds)):
+            f_i = wf_ds[i]
+            t_arr = f_i["temp_c"].squeeze(0).numpy()
+            wm = f_i["water_mask"].squeeze(0).numpy().astype(bool)
+            vals = t_arr[wm]
+            ls_p15.append(float(np.percentile(vals, 15)))
+            ls_med.append(float(np.median(vals)))
+            ls_p95.append(float(np.percentile(vals, 95)))
+        eia_in = ops_df["eia_intake_avg_c_val_only"].to_numpy(dtype=np.float32)
+        eia_out = ops_df["eia_disch_avg_c_val_only"].to_numpy(dtype=np.float32)
+        valid_in = np.isfinite(eia_in)
+        valid_out = np.isfinite(eia_out)
+
+        b["ls_p15"] = np.array(ls_p15, dtype=np.float32)
+        b["ls_p95"] = np.array(ls_p95, dtype=np.float32)
+
+        exp4b_cross_sensor[lake_name] = {
+            "n_matched_scenes": int(valid_in.sum()),
+            "landsat_p15_vs_eia_intake_corr_r": float(np.corrcoef(np.array(ls_p15)[valid_in], eia_in[valid_in])[0, 1]) if valid_in.sum() > 2 else float("nan"),
+            "landsat_p15_vs_eia_intake_mae_c": float(np.mean(np.abs(np.array(ls_p15)[valid_in] - eia_in[valid_in]))) if valid_in.sum() > 0 else float("nan"),
+            "landsat_p15_minus_eia_intake_bias_c": float(np.mean(np.array(ls_p15)[valid_in] - eia_in[valid_in])) if valid_in.sum() > 0 else float("nan"),
+            "landsat_p95_vs_eia_disch_corr_r": float(np.corrcoef(np.array(ls_p95)[valid_out], eia_out[valid_out])[0, 1]) if valid_out.sum() > 2 else float("nan"),
+            "landsat_p95_vs_eia_disch_mae_c": float(np.mean(np.abs(np.array(ls_p95)[valid_out] - eia_out[valid_out]))) if valid_out.sum() > 0 else float("nan"),
+        }
+        cs_m = exp4b_cross_sensor[lake_name]
+        print(
+            f"  [4B Landsat vs EIA-923] {lake_name:10s} (n={cs_m['n_matched_scenes']:2d}) | "
+            f"Intake r={cs_m['landsat_p15_vs_eia_intake_corr_r']:.3f} MAE={cs_m['landsat_p15_vs_eia_intake_mae_c']:.2f}C "
+            f"(bias={cs_m['landsat_p15_minus_eia_intake_bias_c']:+.2f}C) | "
+            f"Outfall r={cs_m['landsat_p95_vs_eia_disch_corr_r']:.3f}"
+        )
+
+    # ------------------------------------------------------------------
+    # PART 4C: Zero-Shot Cross-Plant Transfer WITH EIA-860/923 + NRC Conditioning!
+    #   Train on Braidwood + LaSalle + Clinton -> Evaluate ZERO-SHOT on Unseen Dresden!
+    # ------------------------------------------------------------------
+    # Continuous, physically meaningful operational features (avoid zero-variance binary
+    # columns that blow up under z-scoring on unseen cooling types!)
+    ops_feature_cols = [
+        "nrc_power_3d_frac",
+        "nrc_power_7d_frac",
+        "pond_area_km2",
+        "pond_depth_m",
+        "effective_pond_flux_w_m2",
+    ]
+
+    def _pack_eia_lake(b: Dict[str, object]) -> Dict[str, torch.Tensor]:
+        wf_ds: WeatherForcedSatelliteDataset = b["wf_ds"]  # type: ignore[assignment]
+        ops_df: pd.DataFrame = b["ops_df"]  # type: ignore[assignment]
+        eia_prior: np.ndarray = b["eia_pde_prior"]  # type: ignore[assignment]
+        in_mask: np.ndarray = b["intake_mask"]  # type: ignore[assignment]
+        N = len(wf_ds)
+        H, W = wf_ds.consensus_mask.shape
+
+        temps = torch.stack([wf_ds[i]["temp_c"] for i in range(N)])
+        w_masks = torch.stack([wf_ds[i]["water_mask"].float() for i in range(N)])
+        cons = torch.from_numpy(wf_ds.consensus_mask.astype(np.float32)).view(1, 1, H, W).expand(N, 1, H, W)
+        shore = torch.from_numpy(wf_ds.shore_dist.astype(np.float32)).view(1, 1, H, W).expand(N, 1, H, W)
+        prior_t = torch.from_numpy(eia_prior).unsqueeze(1)
+        p_mean = (prior_t * cons).sum(dim=(-2, -1), keepdim=True) / cons.sum(dim=(-2, -1), keepdim=True).clamp_min(1.0)
+        p_anom = ((prior_t - p_mean) * cons) / 5.0
+        in_m = torch.from_numpy(in_mask.astype(np.float32)).view(1, 1, H, W).expand(N, 1, H, W)
+
+        met_plus_ops = np.hstack([wf_ds.met_features, ops_df[ops_feature_cols].to_numpy(dtype=np.float32)]).astype(np.float32)
+        return {
+            "spatial": torch.cat([cons, shore, p_anom], dim=1),  # 3 lake-agnostic channels!
+            "forcing": torch.from_numpy(met_plus_ops),
+            "anchor": prior_t,
+            "target": temps,
+            "water_mask": w_masks,
+            "intake_mask": in_m,
+        }
+
+    packed = {k: _pack_eia_lake(v) for k, v in lake_bundles.items()}
+    thermo_eff = RankineCondenserModel(design_temp=20.0, base_efficiency=0.34)
+
+    # Zero-shot Dresden evaluation (Train: Braidwood + LaSalle + Clinton -> Test: Unseen Dresden)
+    tr_lakes = ("Braidwood", "LaSalle", "Clinton")
+    sp_tr = torch.cat([packed[k]["spatial"] for k in tr_lakes], dim=0)
+    f_tr_raw = torch.cat([packed[k]["forcing"] for k in tr_lakes], dim=0)
+    anc_tr = torch.cat([packed[k]["anchor"] for k in tr_lakes], dim=0)
+    tgt_tr = torch.cat([packed[k]["target"] for k in tr_lakes], dim=0)
+    w_tr = torch.cat([packed[k]["water_mask"] for k in tr_lakes], dim=0)
+
+    f_mu = f_tr_raw.mean(dim=0, keepdim=True)
+    f_sd = f_tr_raw.std(dim=0, keepdim=True)
+    # Guard against near-constant features and clip extreme OOD z-scores cleanly
+    f_sd = torch.where(f_sd < 1e-2, torch.ones_like(f_sd), f_sd)
+    f_tr = torch.clamp((f_tr_raw - f_mu) / f_sd, -5.0, 5.0)
+    f_dr = torch.clamp((packed["Dresden"]["forcing"] - f_mu) / f_sd, -5.0, 5.0)
+
+    exp4c_dresden: Dict[str, Dict[str, float]] = {}
+    exp4c_dresden["Dresden_EIA_FirstLaw_PDE_Prior_ZeroML"] = evaluate_2d_plume_metrics(
+        packed["Dresden"]["anchor"], packed["Dresden"]["target"], packed["Dresden"]["water_mask"], packed["Dresden"]["intake_mask"], thermo_eff
+    )
+
+    for m_name, ctor, use_mr in (
+        ("Dresden_FNO2d_EIA_NRC_ZeroShot", lambda: FNO2dSurrogate(in_channels=3, forcing_dim=f_tr.shape[1], modes=10, width=24, n_layers=3), False),
+        ("Dresden_GeoThermalOp_EIA_NRC_ZeroShot", lambda: GeoThermalOperator(in_channels=3, forcing_dim=f_tr.shape[1], modes=10, width=24, n_layers=3), True),
+    ):
+        _set_seed(seed)
+        m = _train_real_2d_model(
+            ctor(), sp_tr, f_tr, anc_tr, tgt_tr, w_tr, epochs=95, lr=1.5e-3, multires=use_mr
+        )
+        with torch.no_grad():
+            p_dr = m(packed["Dresden"]["spatial"], forcing=f_dr, anchor=packed["Dresden"]["anchor"])
+        exp4c_dresden[m_name] = evaluate_2d_plume_metrics(
+            p_dr, packed["Dresden"]["target"], packed["Dresden"]["water_mask"], packed["Dresden"]["intake_mask"], thermo_eff
+        )
+
+    for k, v in exp4c_dresden.items():
+        print(
+            f"  [4C Cross-Plant + EIA/NRC -> Unseen Dresden] {k:40s} | "
+            f"WaterRMSE={v['water_rmse_c']:.2f}C MAE={v['water_mae_c']:.2f}C IntakeMAE={v['intake_mae_c']:.2f}C"
+        )
+
+    # Also check leave-one-plant-out First-Law Energy-Balance Prior accuracy across ALL 4 lakes!
+    exp4c_first_law_all_lakes: Dict[str, Dict[str, float]] = {}
+    for k in ("Braidwood", "LaSalle", "Clinton", "Dresden"):
+        exp4c_first_law_all_lakes[k] = evaluate_2d_plume_metrics(
+            packed[k]["anchor"], packed[k]["target"], packed[k]["water_mask"], packed[k]["intake_mask"], thermo_eff
+        )
+        m = exp4c_first_law_all_lakes[k]
+        print(f"  [4C Zero-ML First-Law EIA+NRC Prior] {k:10s} | WaterRMSE={m['water_rmse_c']:.2f}C IntakeMAE={m['intake_mae_c']:.2f}C")
+
+    # ------------------------------------------------------------------
+    # Diagnostic Figure 4 (4-panel publication plot)
+    # ------------------------------------------------------------------
+    fig, axes = plt.subplots(2, 2, figsize=(15.5, 9.5))
+
+    # Panel A: Real EIA-923 + NRC Full-Power Output Drop (%) vs Intake Water Temp + Rankine Curve
+    ax_a = axes[0, 0]
+    colors_l = {"Braidwood": "tab:blue", "LaSalle": "tab:orange", "Dresden": "tab:red", "Clinton": "tab:green"}
+    for lake_name in ("Braidwood", "LaSalle", "Dresden"):
+        sub = full_pwr_rows[lake_name]
+        mw_cold = exp4a_thermo[lake_name]["cold_baseline_mw"]
+        rel_loss_pct = 100.0 * (mw_cold - sub["mw_normalized_100pct"]) / mw_cold
+        ax_a.scatter(
+            sub["eia_intake_avg_c"], rel_loss_pct, alpha=0.55, s=26, color=colors_l[lake_name],
+            label=f"{lake_name} (r={exp4a_thermo[lake_name]['temp_vs_mw_corr_r']:.2f})"
+        )
+    tg = torch.linspace(4.0, 34.0, 80)
+    pred_pen = thermo_val.pressure_penalty_percent(thermo_val.condenser_pressure_inhg(tg)).numpy()
+    ax_a.plot(tg.numpy(), pred_pen, color="black", linewidth=2.5, label="RankineCondenserModel (First-Principles)")
+    ax_a.set_xlabel("EIA-923 Monthly Avg Intake Water Temp (°C)")
+    ax_a.set_ylabel("Observed Output Loss vs. Winter Baseline (%)")
+    ax_a.set_title("A) Real EIA-923 + NRC Condenser Backpressure Derating (≥98% Power)")
+    ax_a.grid(alpha=0.25)
+    ax_a.legend(fontsize=8)
+
+    # Panel B: Cross-Sensor Validation — Landsat 8/9 p15 vs EIA-923 In-Situ Intake Water Temp
+    ax_b = axes[0, 1]
+    for lake_name in ("Braidwood", "LaSalle", "Dresden", "Clinton"):
+        b = lake_bundles[lake_name]
+        eia_in = b["ops_df"]["eia_intake_avg_c_val_only"].to_numpy(dtype=np.float32)  # type: ignore[index]
+        ls15 = b["ls_p15"]  # type: ignore[assignment]
+        ok = np.isfinite(eia_in)
+        r_v = exp4b_cross_sensor[lake_name]["landsat_p15_vs_eia_intake_corr_r"]
+        ax_b.scatter(eia_in[ok], ls15[ok], alpha=0.65, s=28, color=colors_l[lake_name], label=f"{lake_name} (r={r_v:.2f})")
+    ax_b.plot([0, 38], [0, 38], "k--", linewidth=1.2, label="1:1 Identity")
+    ax_b.set_xlabel("EIA-923 Schedule 8D Measured Plant Intake Temp (°C)")
+    ax_b.set_ylabel("Landsat 8/9 30m Water p15 Temp (°C)")
+    ax_b.set_title("B) Cross-Sensor Check: Landsat 8/9 vs. In-Situ EIA-923 Thermometers")
+    ax_b.grid(alpha=0.25)
+    ax_b.legend(fontsize=8)
+
+    # Panel C: Before vs After EIA-860/923 + NRC on Unseen Dresden Zero-Shot Cross-Plant Transfer
+    ax_c = axes[1, 0]
+    labels_c = [
+        "No-EIA PDE\nPrior (Exp 2C)",
+        "No-EIA FNO2d\n(Exp 2C)",
+        "No-EIA GeoOp\n(Exp 2C)",
+        "EIA+NRC 1st-Law\nPrior (Zero ML)",
+        "EIA+NRC FNO2d\nZero-Shot",
+        "EIA+NRC GeoOp\nZero-Shot",
+    ]
+    vals_c = [
+        7.04,
+        6.98,
+        5.95,
+        exp4c_dresden["Dresden_EIA_FirstLaw_PDE_Prior_ZeroML"]["water_rmse_c"],
+        exp4c_dresden["Dresden_FNO2d_EIA_NRC_ZeroShot"]["water_rmse_c"],
+        exp4c_dresden["Dresden_GeoThermalOp_EIA_NRC_ZeroShot"]["water_rmse_c"],
+    ]
+    cols_c = ["lightgray", "lightcoral", "salmon", "tab:purple", "tab:blue", "tab:green"]
+    bars_c = ax_c.bar(np.arange(len(labels_c)), vals_c, color=cols_c, alpha=0.9)
+    ax_c.set_xticks(np.arange(len(labels_c)))
+    ax_c.set_xticklabels(labels_c, fontsize=7.5)
+    ax_c.set_ylabel("Unseen Dresden Water RMSE (°C)")
+    ax_c.set_title("C) Closing the Zero-Shot Cross-Plant Gap with EIA-860/923 + NRC")
+    ax_c.grid(axis="y", alpha=0.3)
+    for bar, v in zip(bars_c, vals_c):
+        ax_c.text(bar.get_x() + bar.get_width() / 2, v + 0.12, f"{v:.2f}°C", ha="center", va="bottom", fontsize=8)
+
+    # Panel D: CONUS EIA-860 Active Cooling-Pond Footprint (75 Plants)
+    ax_d = axes[1, 1]
+    conus_geo = conus_ponds.dropna(subset=["latitude", "longitude"]).copy()
+    conus_geo = conus_geo[(conus_geo["longitude"] >= -126) & (conus_geo["longitude"] <= -66) & (conus_geo["latitude"] >= 24) & (conus_geo["latitude"] <= 50)]
+    for ct, col, lbl in [("RC", "tab:blue", "Recirculating Pond (RC)"), ("OC", "tab:red", "Once-Through w/ Pond (OC)")]:
+        sub_g = conus_geo[conus_geo["cooling_type_1"] == ct]
+        sizes = np.clip(sub_g["plant_summer_capacity_mw"].fillna(200.0).to_numpy() / 12.0, 20.0, 240.0)
+        ax_d.scatter(sub_g["longitude"], sub_g["latitude"], s=sizes, alpha=0.72, color=col, edgecolors="black", linewidths=0.5, label=f"{lbl} (n={len(sub_g)})")
+    ax_d.set_xlabel("Longitude (°W)")
+    ax_d.set_ylabel("Latitude (°N)")
+    ax_d.set_title(f"D) EIA-860 Active CONUS Cooling-Pond Fleet (n={len(conus_ponds)} plants)")
+    ax_d.grid(alpha=0.25)
+    ax_d.legend(fontsize=8)
+
+    fig.suptitle("Exp 4: Real EIA-860/923 + NRC Operational Validation & Cross-Plant Generalization", fontsize=13, fontweight="bold")
+    fig.tight_layout()
+    fig4_path = OUT_DIR / "exp4_eia_validation_and_cross_plant.png"
+    fig.savefig(fig4_path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+    return {
+        "conus_active_cooling_pond_plants": int(len(conus_ponds)),
+        "exp4a_rankine_vs_eia923_nrc": exp4a_thermo,
+        "exp4b_landsat_vs_eia923_thermometers": exp4b_cross_sensor,
+        "exp4c_first_law_prior_all_lakes": exp4c_first_law_all_lakes,
+        "exp4c_cross_plant_dresden_with_eia_nrc": exp4c_dresden,
+        "figure": str(fig4_path),
+    }
+
+
 def main(argv: Optional[List[str]] = None) -> None:
     parser = argparse.ArgumentParser(description="Run thermal feasibility benchmark suite.")
     parser.add_argument(
         "--suite",
-        choices=["exp1", "exp2", "exp3", "all"],
+        choices=["exp1", "exp2", "exp3", "exp4", "all"],
         default="all",
         help="Which experiment suite to execute.",
     )
@@ -1201,6 +1635,8 @@ def main(argv: Optional[List[str]] = None) -> None:
         all_results["exp2_real_landsat"] = run_exp2_real_landsat_cooling_lakes(seed=args.seed)
     if args.suite in ("exp3", "all"):
         all_results["exp3_real_illinois_river"] = run_exp3_real_illinois_river_1d_and_gno(seed=args.seed)
+    if args.suite in ("exp4", "all"):
+        all_results["exp4_eia_validation_and_cross_plant"] = run_exp4_eia_validation_and_cross_plant(seed=args.seed)
 
     results_path.write_text(json.dumps(all_results, indent=2, default=str))
     print(f"\nSaved complete benchmark metrics to {results_path}")

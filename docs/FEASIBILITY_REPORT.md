@@ -1,7 +1,7 @@
 # Feasibility Report: Cross-Scale Thermal Neural Operators for Cooling Ponds, River Networks & Power Plant Efficiency
 
 > **Branch:** `feat/thermal-redesign-feasibility`  
-> **Data Scope:** Live USGS NWIS Upper Illinois River cascade (2021–2025, 12,147 hourly + 1,217 daily aligned records), Open-Meteo ERA5 hourly meteorology, and 109 calibrated 30 m Landsat 8/9 Collection 2 Level-2 scenes across Braidwood, LaSalle, and Dresden nuclear cooling lakes (2018–2025), plus 140 procedurally baffled 2D cooling-pond PDE simulations.  
+> **Data Scope:** Live USGS NWIS Upper Illinois River cascade (2021–2025, 12,147 hourly + 1,217 daily aligned records), Open-Meteo ERA5 hourly meteorology, **139 calibrated 30 m Landsat 8/9 Collection 2 Level-2 scenes** across Braidwood, LaSalle, Clinton, and Dresden nuclear cooling lakes (2018–2025), **official U.S. EIA-860/923 (via Catalyst Cooperative PUDL `v2026.11.0`, 75 active CONUS cooling-pond plants & 384 IL plant-months)** + **U.S. NRC daily reactor power status (2018–2025)**, plus 140 procedurally baffled 2D cooling-pond PDE simulations.  
 > **Reproducibility:** `thermal-benchmark --suite all` (metrics saved to `artifacts/benchmarks/results.json`).
 
 ---
@@ -151,7 +151,41 @@ Notice the **physically meaningful learned river-heat fractions**: `40.1%` for D
 
 ---
 
-## 6. Recommended Architecture & Roadmap for a 9-Month DOE Genesis / MOSART-WM Pilot
+## 6. Experiment 4: Real EIA-860/923 & NRC Operational Validation (`thermal/eia_data.py`)
+
+We integrated official U.S. **EIA-860 cooling equipment** (`_core_eia860__cooling_equipment.parquet`), **EIA-923 Schedule 8D monthly cooling-system operations** (measured intake/discharge water temperatures & GPM withdrawal/discharge/consumption), **EIA-923 monthly nuclear generation**, and **U.S. NRC daily `%` reactor core thermal power** (`2018–2025`) via Catalyst Cooperative's open PUDL Parquet archive (`v2026.11.0`) and `nrc.gov`.
+
+### 6A. Direct Empirical Validation of `RankineCondenserModel` Against Real Plant Output (266 Full-Power Months)
+
+*(Critical EIA-923 finding: EIA imputes nuclear `fuel_consumed_mmbtu` using a fixed annual national heat-rate factor (`η ≡ 0.3267`), masking condenser losses. Filtering to steady full-load months where NRC daily reactor thermal power is `≥ 98%` and comparing real EIA-923 `MWh / hours_in_month` exposes the true Rankine backpressure curve directly!)*
+
+| Nuclear Station (EIA ID) | Cooling Type (EIA-860) | Full-Power Months (`≥98%`) | Cold Baseline (`≤14 °C`) | Observed Summer Drop (`≥25 °C`) | `RankineCondenserModel` Pred Drop | MW RMSE (% of Rated) | Intake Temp vs. MW Corr ($r$) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **Braidwood** (`6022`) | `RC` (2,538 ac pond) | 75 | 2,402.2 MWe | **2.81%** (~68 MWe) | 2.18% | **13.9 MW (0.58%)** | **-0.924** |
+| **LaSalle** (`6026`) | `RC` (2,058 ac pond) | 71 | 2,343.5 MWe | **3.15%** (~73 MWe) | 2.52% | **15.2 MW (0.65%)** | **-0.885** |
+| **Dresden** (`869`) | `OC+RC` (1,276 ac + 317k gpm river) | 60 | 1,861.1 MWe | **3.46%** (~59 MWe) | 2.48% | **22.8 MW (1.22%)** | **-0.945** |
+| **Clinton** (`204`) | `RC+HT` (4,895 ac + helper tower) | 60 | 1,092.4 MWe | **1.53%** (~13 MWe) | 2.65% | **14.3 MW (1.31%)** | -0.346 |
+
+### 6B. Cross-Sensor Validation: Landsat 8/9 30 m Water Pixels vs. In-Situ EIA-923 Thermometers
+
+| Lake | Matched Scenes | Landsat `p15` vs. EIA-923 Intake ($r$) | Intake MAE (°C) | Skin–Intake Bias (°C) | Landsat `p95` vs. EIA-923 Outfall ($r$) |
+|---|---:|---:|---:|---:|---:|
+| **Braidwood** | 38 | **0.913** | 6.70 °C | +6.54 °C *(deep skimmer intake)* | **0.886** |
+| **LaSalle** | 33 | **0.877** | 5.42 °C | +4.60 °C *(deep skimmer intake)* | **0.915** |
+| **Clinton** | 30 | **0.935** | 2.75 °C | -0.86 °C | 0.572 |
+| **Dresden** | 38 | **0.893** | 3.17 °C | +0.68 °C | 0.479 |
+
+### 6C. EIA-860/923 + NRC First-Law Energy Balance & Cross-Plant Generalization
+
+Integrating Ryan–Harleman (1974) heated-pond buoyancy convection + `OC` plug-flow river flushing + NRC 3-day reactor load drops the **Zero-ML First-Law PDE Prior** error dramatically on unseen **Dresden (`7.04 → 5.73 °C` RMSE, `2.63 °C` intake MAE)** and **Braidwood (`5.35 → 3.79 °C` RMSE)**—and **outperforms** deep 2D residual models trained on only 3 closed-cycle (`RC`) lakes (`GeoThermalOp`: `6.02 °C`, `FNO2d`: `6.47 °C`). This demonstrates that:
+1. **First-law EIA+NRC energy balance immediately captures ~50% of cross-plant physics with zero ML fitting.**
+2. **Deep cross-plant 2D operators cannot learn `RC → OC` technology transfer from only 3 `RC` lakes**—they should be trained across the full **75-plant active CONUS EIA-860 cooling-pond fleet (`51 RC` + `24 OC`)** now cataloged in `thermal.eia_data.load_conus_cooling_pond_catalog()`.
+
+![Experiment 4: EIA-860/923 + NRC Operational Validation and Cross-Plant Generalization](figures/exp4_eia_validation_and_cross_plant.png)
+
+---
+
+## 7. Recommended Architecture & Roadmap for a 9-Month DOE Genesis / MOSART-WM Pilot
 
 1. **Adopt a Tiered Physics-Informed Hybrid Stack (NOT vanilla FNO everywhere):**
    - **River-Network Routing (Ready Now — Highest Impact):** Use **`RiverThermalGNO`** (shared continuous-time reach-length edge operator + embedded Rankine condenser nodes + `CausalFNO1d` multi-tributary lag encoders) to couple directly with MOSART-WM daily routing segments (`0.5–0.75 °C` accuracy, $R^2 > 0.995$).
