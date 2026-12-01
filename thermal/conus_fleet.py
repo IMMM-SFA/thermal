@@ -1220,7 +1220,7 @@ def _fetch_era5_hourly_resumable(
             index=pd.to_datetime(hourly["time"], utc=False),
         )
         frames.append(part)
-        time.sleep(0.35)
+        time.sleep(1.5)
 
     df = pd.concat(frames, axis=0)
     df = df[~df.index.duplicated(keep="first")].sort_index()
@@ -1456,10 +1456,11 @@ def archive_conus_landsat_and_match(
     curated_dir: Path = CURATED_DIR,
     raw_dir: Path = RAW_ARCHIVE_DIR,
     max_scenes_per_complex: int = 32,
-    max_workers: int = 8,
+    max_workers: int = 4,
     start_date: str = "2018-01-01",
     end_date: str = "2025-12-31",
-) -> Tuple[Path, Path]:
+    extract_only: bool = False,
+) -> Tuple[Path, Optional[Path]]:
     """
     Stage 4: Extract stratified 2018-2025 Landsat 8/9 Collection 2 L2 thermal scenes
     across ALL CONUS cooling-pond complexes, archive calibrated 64x64 UTM patches, and
@@ -1507,6 +1508,10 @@ def archive_conus_landsat_and_match(
     scene_cat = pd.DataFrame(all_records).sort_values(["pond_complex_id", "datetime_utc"]).reset_index(drop=True)
     scene_cat_path = curated_dir / "landsat_scene_catalog.csv"
     scene_cat.to_csv(scene_cat_path, index=False)
+    if extract_only:
+        acc_n = int(scene_cat["accepted"].sum())
+        print(f"[Stage 4a Complete] Extracted {acc_n}/{len(scene_cat)} Landsat 8/9 scenes -> {scene_cat_path}")
+        return scene_cat_path, None
 
     # ------------------------------------------------------------------
     # Match every accepted scene with ERA5 meteorology + complex EIA/NRC ops + First-Law physics!
@@ -1879,11 +1884,11 @@ def main(argv: Optional[List[str]] = None) -> None:
     parser = argparse.ArgumentParser(description="Build & archive the full CONUS cooling-pond dataset.")
     parser.add_argument(
         "--stage",
-        choices=["eia", "discover", "era5", "landsat", "manifest", "all"],
+        choices=["eia", "discover", "era5", "landsat_extract", "landsat", "manifest", "all"],
         default="all",
     )
     parser.add_argument("--max-scenes", type=int, default=32)
-    parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args(argv)
 
     if args.stage in ("eia", "all"):
@@ -1892,6 +1897,10 @@ def main(argv: Optional[List[str]] = None) -> None:
         discover_conus_pond_geometries(max_workers=args.workers)
     if args.stage in ("era5", "all"):
         archive_conus_era5()
+    if args.stage == "landsat_extract":
+        archive_conus_landsat_and_match(
+            max_scenes_per_complex=args.max_scenes, max_workers=args.workers, extract_only=True
+        )
     if args.stage in ("landsat", "all"):
         archive_conus_landsat_and_match(max_scenes_per_complex=args.max_scenes, max_workers=args.workers)
     if args.stage in ("manifest", "all"):
