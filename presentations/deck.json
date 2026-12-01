@@ -1,0 +1,460 @@
+{
+  "presentation_type": "scientific_publication",
+  "title": "Predicting Water Temperature for Power Grid Resilience",
+  "subtitle": "Physics-Informed AI Across Cooling Ponds, River Networks & Real Plant Operations",
+  "author": "thermal Research Package · Feasibility & Architecture Study",
+  "organization": "IM3 · Multi-Scale Water-for-Energy Modeling",
+  "date": "November 2026",
+  "footer": "thermal | Physics-Informed Cross-Scale Water-for-Energy Modeling",
+  "theme": {
+    "primary": "#247896",
+    "accent": "#E25D3C",
+    "palette": [
+      "#247896",
+      "#E25D3C",
+      "#2393D6",
+      "#7BA79D",
+      "#7F805E",
+      "#585753"
+    ]
+  },
+  "options": {
+    "image_generation": false,
+    "animation": true,
+    "layout_checks": true,
+    "slide_numbers": true,
+    "footer": true,
+    "min_image_dpi": 150
+  },
+  "slides": [
+    {
+      "type": "statement",
+      "title": "IM3 · WATER FOR ENERGY · FEASIBILITY & ARCHITECTURE STUDY",
+      "text": "Predicting Water Temperature for Power Grid Resilience",
+      "subtext": [
+        "Physics-Informed AI Across Cooling Ponds, River Networks & Real U.S. Plant Operations",
+        "thermal Research Package · November 2026"
+      ],
+      "notes": "Welcome everyone. Today I will walk through the purpose of the thermal software package, why water temperature quietly matters for power grid reliability, what we built and fixed, and our honest empirical verdict on what works today versus what remains out of reach. Plan for about 15–18 minutes plus discussion."
+    },
+    {
+      "type": "statement",
+      "title": "The Bottom Line",
+      "text": "Physics-guided AI predicts multi-plant river temperatures to within 0.5–0.7 °C today—while unforced satellite forecasting hits hard physical limits.",
+      "subtext": [
+        "Validated on 12,147 hourly & 1,217 daily USGS gauge records, 139 Landsat 8/9 lake images, and 384 EIA-923 / NRC plant-months (2018–2025)",
+        "Vanilla Fourier Neural Operators (FNO) work well for causal rivers, but hybrid geometry-aware physics models cut 2D pond coarse-grid error nearly in half"
+      ],
+      "notes": "Lead with the honest bottom line. We tested whether neural operators can bridge local cooling-pond physics and coarse national river models like E3SM/MOSART-WM. The short answer is yes—when we respect first-law thermodynamics and causality, river-network prediction already hits 0.52–0.74 C RMSE across 83 km of real Illinois river, while naive unforced satellite-to-satellite forecasting fails because ponds forget their temperature every few days."
+    },
+    {
+      "type": "two_column",
+      "title": "Why this matters: Warm water drains power right when grids peak",
+      "columns": [
+        {
+          "heading": "The physics in plain terms",
+          "bullets": [
+            "Steam plants turn heat into electricity via the **temperature gap** between boiler and cooling water (η_max = 1 − T_c / T_h)",
+            "Warmer intake water raises **condenser backpressure**, pushing back against the steam turbine",
+            "During heat waves, this triggers a **vicious loop**: lower efficiency means more waste heat dumped into an already warm pond"
+          ]
+        },
+        {
+          "heading": "Why existing models miss it",
+          "bullets": [
+            "3D fluid simulations resolve local hot plumes but are **far too slow** for national multi-decade scenarios",
+            "Coarse regional river models (**MOSART-WM**) run fast across the U.S. but miss local pond recirculation",
+            "**Goal of thermal:** train on fine local physics, infer fast on coarse grids, and chain plants along river networks"
+          ]
+        }
+      ],
+      "takeaway": "Bridging local cooling plumes and national river routing turns water temperature into actionable grid-risk insight.",
+      "notes": "Pause on the 'why' here. Every nuclear, coal, and combined-cycle steam turbine relies on cold water to condense steam into a near-vacuum behind the turbine blades. When intake water warms from 15 C to 30 C, condenser pressure rises from ~1.1 to ~2.5 inHg, robbing 1–3% of output—tens of megawatts per plant—on the exact summer afternoons when air-conditioning demand peaks. The software goal is a fast AI surrogate that learns fine-scale cooling physics once and runs cheaply inside coarse national hydrological models."
+    },
+    {
+      "type": "image",
+      "title": "Real U.S. plant data confirms warm water cuts nuclear output 2.8–3.5%",
+      "image": "figures/fig_01_rankine_real_eia.png",
+      "image_side": "left",
+      "image_width": 0.54,
+      "animation": "together",
+      "bullets": [
+        "**266 full-power months** (NRC ≥98% core power + EIA-923 MWh) isolate pure water-temperature losses",
+        "Summer output drops **68 MW** at Braidwood (−2.8%), **73 MW** at LaSalle (−3.2%), and **59 MW** at Dresden (−3.5%)",
+        "Our first-principles **RankineCondenserModel** matches real output to **0.58–1.22% RMSE** with zero curve-fitting",
+        "Clinton loses only **1.5%** thanks to a 4,895-acre lake and helper cooling towers"
+      ],
+      "source": "U.S. EIA-923 (via PUDL v2026.11.0) & U.S. NRC Daily Power Reactor Status, 2018–2025",
+      "notes": "Before building AI, we checked whether this efficiency loss shows up in real utility operations. One subtle data trap: EIA-923 imputes nuclear fuel heat input using a fixed national factor (efficiency = 0.3267), hiding condenser losses. By filtering to months where U.S. NRC daily logs confirm reactors ran at >=98% licensed thermal power, the real Rankine curve leaps off the page: r = -0.92 at Braidwood, -0.89 at LaSalle, and -0.95 at Dresden. Our Magnus-Tetens steam saturation condenser model tracks real MWe within 14–23 MW (~0.6–1.2%)."
+    },
+    {
+      "type": "process",
+      "title": "Our approach: Fix the data, embed physics, and test beyond FNO",
+      "steps": [
+        {
+          "title": "Audit & Repair",
+          "text": "Fixed 15 silent bugs across satellite scaling, USGS gauges, leakage, and trip physics"
+        },
+        {
+          "title": "Unify Real Data",
+          "text": "Linked USGS river gauges, ERA5 weather, Landsat 8/9 plumes, and EIA-860/923 + NRC"
+        },
+        {
+          "title": "Test Beyond FNO",
+          "text": "Benchmarked repaired FNO against hybrid spectral-local operators, ODEs, and a River GNO"
+        },
+        {
+          "title": "Stress-Test Truth",
+          "text": "Enforced future-year holdouts, 8× coarse transfer, and unseen-plant tests"
+        }
+      ],
+      "takeaway": "We chose whatever physics-informed architecture won on held-out reality—not FNO by default.",
+      "notes": "Walk through our four-step scientific discipline. First we audited every line of the legacy prototype and found 15 critical errors. Second we unified four live public data streams (USGS NWIS, Open-Meteo ERA5 reanalysis, Microsoft Planetary Computer Landsat 8/9, and PUDL EIA-860/923 + NRC). Third we didn't assume Fourier Neural Operators were best—we built fair head-to-head shootouts against U-Nets, DeepONets, continuous-time ODEs, GRUs, and a River Graph Neural Operator. Fourth we evaluated strictly on unseen future years and unseen geometries."
+    },
+    {
+      "type": "comparison",
+      "title": "First finding: Silent data and physics bugs hid the true thermal signal",
+      "columns": [
+        {
+          "heading": "Before (Legacy Prototype)",
+          "tone": "neutral",
+          "bullets": [
+            "**−123.1 °C & 87% land:** Double-scaled Landsat Kelvin + no water mask averaged parking lots as intake water (MSE 12,091)",
+            "**Silent USGS crash:** Default Marseilles gauge lacked temperature, silently falling back to sine waves",
+            "**Total leakage & copies:** Acausal 1D FFT read future targets; 2D demo repeated 1 frame 50×",
+            "**10-terawatt trip bug:** Clamping zero efficiency on safety trip exploded rejected heat"
+          ]
+        },
+        {
+          "heading": "After (Verified Foundation)",
+          "tone": "primary",
+          "bullets": [
+            "**Calibrated 5–43 °C water:** Single-scaled UTM 30 m Landsat 8/9 + QA/MNDWI water masks across 139 scenes",
+            "**5-gauge Illinois cascade:** Kankakee + Des Plaines → Channahon → Seneca → Starved Rock + ERA5 weather",
+            "**Zero-leakage splits:** Strictly causal inputs, gap-buffered holdouts, and diverse M-matrix 2D PDE solver",
+            "**23 automated tests:** Regression checks enforce causality, conservation, and 0 MWth on safety trip"
+          ]
+        }
+      ],
+      "takeaway": "Honest feasibility testing starts with trustworthy data—fixing these bugs transformed nonsense into physical signal.",
+      "notes": "This slide explains why revisiting the code first was essential. Every earlier headline metric was an artifact: stackstac already returned Kelvin (~303 K) before the code rescaled it a second time to -123 C; Marseilles (05543500) has flow only, not temperature; and the 1D FFT was copying x[k+1] into y[k]. All 15 defects are now permanently guarded by 23 automated unit and physics-invariant tests."
+    },
+    {
+      "type": "section",
+      "number": 1,
+      "title": "Local Cooling Ponds in 2D",
+      "subtitle": "Learning fine-scale thermal plumes and transferring zero-shot to coarse grids",
+      "notes": "Transition into Act 1: 2D cooling ponds—first on controlled physics simulations with unseen baffle dikes, then on 139 real 30-meter Landsat 8/9 satellite images."
+    },
+    {
+      "type": "image",
+      "title": "Why pure FNO struggles on ponds: Global waves blur sharp baffle dikes",
+      "image": "figures/fig_02_baffled_pond_comparison.png",
+      "animation": "together",
+      "caption": "2D cooling-pond physics: ∂T/∂t + u·∇T = D∇²T − λ(T − T_e) + S (flow carries heat, mixing spreads it, evaporation cools it). Pure Fourier waves ring across solid dikes (middle); GeoThermalOperator pairs factorized spectral waves with water-mask-gated local layers (right).",
+      "source": "CoolingPondSimulator2D (M-matrix Red-Black Gauss-Seidel solver, 140 unseen baffled ponds, 64×64 @ 45 m)",
+      "notes": "Here is the intuition in one picture. Real nuclear cooling lakes like Braidwood and LaSalle use earthen baffle dikes so hot discharge water travels a multi-kilometer U-loop before reaching the intake. Our stable 2D PDE solver models incompressible flow around those dikes with Edinger surface cooling. A pure FNO uses global sine waves that oscillate across solid barriers (middle). GeoThermalOperator separates global transport from mask-gated local shoreline physics and modulates cooling rates via weather FiLM layers (right)."
+    },
+    {
+      "type": "chart",
+      "title": "GeoThermalOperator cuts 2D coarse-grid error nearly in half vs. FNO & UNet",
+      "chart_type": "column",
+      "categories": [
+        "64×64 (45 m)",
+        "32×32 (90 m)",
+        "16×16 (180 m)",
+        "8×8 (360 m)"
+      ],
+      "series": [
+        {
+          "name": "UNet2d (Spatial CNN)",
+          "values": [
+            3.85,
+            4.18,
+            5.24,
+            8.14
+          ],
+          "color": "#E25D3C"
+        },
+        {
+          "name": "Repaired FNO2d",
+          "values": [
+            3.85,
+            4.06,
+            6.51,
+            7.31
+          ],
+          "color": "#2393D6"
+        },
+        {
+          "name": "GeoThermalOp (Multi-Res PINO)",
+          "values": [
+            2.5,
+            2.59,
+            3.01,
+            3.78
+          ],
+          "color": "#247896"
+        }
+      ],
+      "number_format": "0.00",
+      "y_label": "Held-Out Water RMSE (°C)",
+      "y_min": 0,
+      "y_max": 9,
+      "bullets": [
+        "**Train fine, infer coarse:** Models trained on 64×64 ponds and evaluated zero-shot down to 8×8",
+        "**UNet collapses at 8×8** (8.14 °C) because fixed 3×3 kernels lose physical reach on coarse cells",
+        "**GeoThermalOp** cuts 8×8 error ~50% vs. FNO2d & UNet while keeping intake efficiency error at **0.12–0.15 pp** through 16×16"
+      ],
+      "source": "Exp 1 synthetic benchmark (98 train / 21 val / 21 unseen baffled ponds); SingleRes GeoOp hits 2.24 °C at 64×64",
+      "takeaway": "Hybrid spectral + mask-gated physics operators make fine-to-coarse 2D transfer genuinely viable.",
+      "notes": "Walk through the three series on click. First UNet2d: decent at native 64x64 (3.85 C), but explodes to 8.14 C at 8x8 because CNN kernels are tied to pixel spacing. Second Repaired FNO2d: avoids crashing via adaptive mode clamping, yet still degrades to 7.31 C because of dike ringing. Third GeoThermalOperator with multi-resolution PINO loss: stays low from 2.50 C (64x64) to 3.01 C (16x16) and 3.78 C (8x8)—nearly 2x better than both baselines."
+    },
+    {
+      "type": "image",
+      "title": "On real Landsat lakes, weather forcing works—unforced forecasting fails",
+      "image": "figures/fig_03_real_landsat_braidwood.png",
+      "animation": "together",
+      "caption": "Unforced T(t)→T(t+16d) fails (3.64 °C FNO2d, 5.40 °C persistence) because pond memory is 2–4 days. Weather forcing drops Braidwood holdout RMSE to 1.16 °C (ERA5 Ridge+Template, 0.52 °C intake MAE), while GeoThermalOp holds flat (1.71→1.67 °C) across 8× coarsening.",
+      "source": "Exp 2: 38 clear Braidwood Landsat 8/9 scenes (2018–2023 train → 2024–2025 holdout) + Open-Meteo ERA5",
+      "notes": "This slide gives the brutally honest real-satellite story. On the left is a real calibrated Braidwood Landsat image from August 23, 2023 showing a vivid 38 C discharge plume looping around the peninsula to ~34 C intake water. Trying to predict the next Landsat frame 8–16 days later from the previous frame alone is physically impossible—the pond equilibrates to weather in ~3 days. Once we reframe around rolling ERA5 weather, every clear scene becomes a supervised sample: a simple ERA5 Ridge + spatial template model hits 1.16 C RMSE on held-out 2024–2025 scenes (beating deep nets on just 28 training images!), while GeoThermalOperator shines on zero-shot 8x coarsening (right panel), staying completely flat at 1.67 C down to 240 m."
+    },
+    {
+      "type": "section",
+      "number": 2,
+      "title": "River Networks & Plant Cascades",
+      "subtitle": "Routing real thermal plumes across 83 km of the Upper Illinois River",
+      "notes": "Transition to Act 2: moving from a single cooling pond to an interconnected river network linking tributaries, nuclear stations, and downstream gauges."
+    },
+    {
+      "type": "chart",
+      "title": "Causal 1D models transfer zero-shot from hourly gauges to daily MOSART-WM",
+      "chart_type": "column",
+      "categories": [
+        "Mix (No Plant)",
+        "Physics (6p)",
+        "DiffRiverODE",
+        "CausalGRU",
+        "CausalFNO1d"
+      ],
+      "series": [
+        {
+          "name": "1h (Native Train)",
+          "values": [
+            2.13,
+            1.09,
+            0.92,
+            0.89,
+            0.66
+          ],
+          "color": "#2393D6"
+        },
+        {
+          "name": "6h (Zero-Shot)",
+          "values": [
+            2.12,
+            1.14,
+            0.91,
+            0.89,
+            0.61
+          ],
+          "color": "#7BA79D"
+        },
+        {
+          "name": "24h MOSART-WM (Zero-Shot)",
+          "values": [
+            2.07,
+            1.07,
+            0.9,
+            0.72,
+            0.57
+          ],
+          "color": "#247896"
+        }
+      ],
+      "number_format": "0.00",
+      "y_label": "Held-Out Summer 2024 RMSE (°C)",
+      "y_min": 0,
+      "y_max": 2.4,
+      "bullets": [
+        "**Trained on 1h only** (12,147 USGS + ERA5 hours, 72h split gap, zero target leakage), tested zero-shot on 6h & 24h",
+        "**Surprise win for repaired CausalFNO1d (0.57 °C at 24h, 0.47 °C hot-day MAE):** spectral filters learn distinct tributary travel-time lags (Kankakee 9 km vs. Des Plaines 24 km)",
+        "**DiffRiverODE (0.90 °C)** guarantees continuous-time energy conservation under unseen climate extremes"
+      ],
+      "source": "Exp 3A: USGS 05527500 + 05537980 → 05543010 (Seneca, post-Dresden), May 2023–Oct 2024",
+      "takeaway": "Ignoring Dresden leaves 2.1 °C error; causal physics-anchored 1D operators cut it by 73% zero-shot at daily resolution.",
+      "notes": "Here was a genuine scientific surprise. We expected our continuous-time ODE to beat 1D FNO everywhere. Instead, once we fixed temporal leakage and anchored CausalFNO1d on flow-weighted upstream mixing, CausalFNO1d achieved 0.66 C at 1h, 0.61 C at 6h, and 0.57 C at 24h (0.47 C on hot days >25 C)—because its spectral convolution naturally captures two different travel-time delays from the Kankakee and Des Plaines tributaries. Meanwhile, our 6-parameter physics ODE alone independently recovered ~1,108 MWth of Dresden river heat load and gives rock-solid 0.92 -> 0.90 C conservation for climate extrapolation."
+    },
+    {
+      "type": "image",
+      "title": "RiverThermalGNO tracks an 83 km multi-plant cascade to 0.52–0.74 °C",
+      "image": "figures/fig_04_river_gno_cascade.png",
+      "image_side": "right",
+      "image_width": 0.62,
+      "animation": "together",
+      "bullets": [
+        "**Real 3-reach graph:** Des Plaines → Channahon (**0.52 °C**) + Kankakee → Dresden Plant → Seneca (**0.63 °C**) → LaSalle → Starved Rock (**0.74 °C**)",
+        "**Zero teacher forcing:** Predicted Seneca water temp becomes the boundary condition for Starved Rock (R² = **0.995–0.997**)",
+        "**Interpretable physics:** One shared reach-length edge operator recovers Dresden's **40%** helper-cycle river heat vs. LaSalle's **11%** closed-lake blowdown"
+      ],
+      "source": "Exp 3B: 1,217 daily aligned USGS + ERA5 records (Oct 2021–Mar 2025; held-out 2024–2025 full seasonal cycle)",
+      "takeaway": "The long-term Graph Neural Operator (GNO) river-network roadmap already works at sub-1 °C accuracy on real gauges.",
+      "notes": "This is the centerpiece operational result. Instead of waiting for a future phase, we built a working Physics-Informed River Graph Neural Operator (RiverThermalGNO) on the real Upper Illinois River. A single shared edge operator—parameterized by physical reach length L, flow Q, and Edinger surface cooling—propagates temperature strictly downstream, with differentiable Rankine power-plant nodes injecting waste heat along the way. Across a full unseen year from 30 C summer peaks down to 0 C winter ice, error stays 0.52–0.74 C with no teacher forcing."
+    },
+    {
+      "type": "chart",
+      "title": "Compound heat waves and drought double Dresden's peak power derating",
+      "chart_type": "column",
+      "categories": [
+        "2024 Baseline",
+        "+2 °C / −20% Q",
+        "+4 °C / −40% Q",
+        "+6 °C / −50% Q"
+      ],
+      "series": [
+        {
+          "name": "Dresden Peak Derate (MWe)",
+          "values": [
+            28.4,
+            37.1,
+            47.7,
+            59.8
+          ],
+          "color": "#E25D3C"
+        },
+        {
+          "name": "Mean Summer Derate (MWe)",
+          "values": [
+            14.2,
+            19.9,
+            26.7,
+            31.0
+          ],
+          "color": "#247896"
+        }
+      ],
+      "number_format": "0.0",
+      "y_label": "Electrical Capacity Lost (MWe)",
+      "y_min": 0,
+      "y_max": 70,
+      "bullets": [
+        "**Coupled stress test:** RiverThermalGNO routes counterfactual heat waves + low river flow directly into Dresden's condenser",
+        "**Peak Seneca temp** climbs from **30.2 °C** (0 days >32 °C) to **33.9 °C** (17 days) and **35.6 °C** (**55 days** >32 °C)",
+        "**Condenser pressure** rises **2.36 → 3.07 inHg**, doubling peak lost capacity (**28.4 → 59.8 MWe**, 3.24% of station output)"
+      ],
+      "source": "Exp 3B coupled scenario analysis on held-out 2024–2025 Illinois River hydrology (Dresden 1,845 MWe)",
+      "takeaway": "Coupling river routing to condenser physics quantifies both regulatory thermal exceedances and lost grid megawatts.",
+      "notes": "Why does sub-1 C river accuracy matter to energy planners? Because it unlocks fast counterfactual stress testing. Under +4 C air warming and -40% drought flow, Seneca crosses 32 C on 17 days and Dresden loses nearly 48 MWe at peak; under extreme +6 C / -50% flow, thermal exceedances hit 55 days and peak derating reaches 60 MWe—all evaluated in milliseconds."
+    },
+    {
+      "type": "image",
+      "title": "EIA-860/923 validates satellite tracking and maps 75 U.S. lakes for scaling",
+      "image": "figures/fig_05_eia_cross_sensor_conus.png",
+      "animation": "together",
+      "caption": "Landsat 30 m tracks EIA-923 intake probes at r = 0.88–0.94 (+4.6–6.5 °C warm skin bias over deep skimmer walls). First-law EIA+NRC balance (K_s·A·ΔT + ρc_pQ_flush·ΔT = Q_reject) cuts unseen Dresden RMSE 7.04 → 5.73 °C, beating nets trained on only 3 closed lakes—pointing to 75-lake CONUS training.",
+      "source": "Exp 4: PUDL v2026.11.0 EIA-860/923 + NRC daily power + 139 Landsat 8/9 scenes (Braidwood, LaSalle, Clinton, Dresden)",
+      "notes": "This slide shows our honest boundary on cross-plant 2D transfer—and how to cross it. On the left, Landsat 30 m temperatures track plant intake thermometers with r = 0.88 to 0.94, though closed high-load ponds pull cold water below a skimmer wall so the satellite skin reads ~5–6 C warmer. On the right, EIA-860 identifies 75 active U.S. cooling-pond plants (51 closed RC, 24 once-through OC). Our zero-ML Ryan-Harleman first-law energy balance cut unseen Dresden error from 7.04 to 5.73 C, outperforming neural nets trained on only 3 closed lakes—because 3 RC lakes cannot teach an AI the difference between RC and OC systems. The 75-plant CONUS catalog gives us the training diversity needed."
+    },
+    {
+      "type": "table",
+      "title": "Feasibility verdict: What works today vs. what needs more data",
+      "animation": false,
+      "columns": [
+        "Capability",
+        "Best Proven Method",
+        "Held-Out Accuracy",
+        "Status"
+      ],
+      "col_widths": [
+        3.2,
+        2.9,
+        2.7,
+        1.7
+      ],
+      "status_column": "Status",
+      "rows": [
+        [
+          "Multi-reach river cascade (83 km)",
+          "RiverThermalGNO (shared edge + Rankine)",
+          "0.52–0.74 °C (R² > 0.995)",
+          "done"
+        ],
+        [
+          "Hourly → daily river transfer",
+          "CausalFNO1d & DiffRiverODE",
+          "0.57–0.90 °C zero-shot 24h",
+          "done"
+        ],
+        [
+          "Plant efficiency & derating",
+          "RankineCondenserModel (first-principles)",
+          "0.58–1.22% MW vs. EIA-923",
+          "done"
+        ],
+        [
+          "2D pond fine → coarse surrogate",
+          "GeoThermalOperator (spectral + mask)",
+          "2.24→3.78 °C PDE; 1.67 °C real",
+          "on_track"
+        ],
+        [
+          "Zero-shot cross-plant 2D transfer",
+          "1st-law EIA+NRC + 75-lake CONUS train",
+          "5.73 °C unseen Dresden (3 lakes)",
+          "at_risk"
+        ],
+        [
+          "Unforced Landsat T(t)→T(t+16d)",
+          "Replace with weather-forced framing",
+          "3.64–5.40 °C (ill-posed)",
+          "blocked"
+        ]
+      ],
+      "takeaway": "River-network GNO, 1D cross-scale routing, and Rankine efficiency are pilot-ready today; 2D CONUS transfer needs multi-lake training.",
+      "notes": "Keep this table calm and un-animated so decision-makers can scan the full truth at once. Three pillars are already validated and pilot-ready today (green Done). Local 2D fine-to-coarse transfer works well with GeoThermalOperator (On Track). Zero-shot unseen-plant 2D transfer is At Risk from 3 lakes alone and needs the 75-plant CONUS corpus. Unforced multi-week Landsat autoregression is Blocked by physics and should be retired in favor of weather-forced + Sim-to-Real modeling."
+    },
+    {
+      "type": "cards",
+      "title": "Actionable roadmap to couple thermal into national MOSART-WM planning",
+      "cards": [
+        {
+          "tag": "0–3 MO",
+          "heading": "Couple GNO to MOSART-WM",
+          "highlight": true,
+          "bullets": [
+            "Plug shared edge operator and Rankine plant nodes into daily MOSART-WM river reaches",
+            "Run regional heat-wave and drought screening across multi-plant basins"
+          ]
+        },
+        {
+          "tag": "3–6 MO",
+          "heading": "Train on 75 CONUS Lakes",
+          "bullets": [
+            "Pretrain GeoThermalOperator on 2D PDE plumes across all 51 RC and 24 OC real pond masks",
+            "Add geodesic outfall-to-intake flow distance and EIA-860 skimmer-wall depth"
+          ]
+        },
+        {
+          "tag": "6–9 MO",
+          "heading": "Fuse Diurnal IR & Dispatch",
+          "bullets": [
+            "Combine Landsat 8/9 with ECOSTRESS (~70 m diurnal thermal IR) to remove 10:30 AM bias",
+            "Assimilate NRC nuclear status and EPA CEMS fossil heat input for live outage tracking"
+          ]
+        }
+      ],
+      "takeaway": "A tiered physics-informed stack—not one-size-fits-all FNO—delivers a credible 9-month DOE Water-for-Energy pilot.",
+      "notes": "Close with a concrete, credible 9-month execution plan. Start immediately where accuracy is already sub-1 C (RiverThermalGNO + MOSART-WM coupling), expand 2D GeoThermalOperator from 4 Illinois lakes to the 75-plant CONUS EIA-860 catalog we already extracted, and add ECOSTRESS diurnal thermal IR plus EPA CEMS fossil heat input to close the remaining operational data gaps."
+    },
+    {
+      "type": "statement",
+      "title": "QUESTIONS & DISCUSSION",
+      "text": "Grounding AI in first-law physics turns water-for-energy modeling into a verified, cross-scale capability.",
+      "subtext": [
+        "Code & Reproducible Benchmarks: thermal (branch feat/thermal-redesign-feasibility)",
+        "Full Empirical Report: docs/FEASIBILITY_REPORT.md · 23/23 automated tests passing"
+      ],
+      "notes": "Thank the audience and open for questions. Remind them that every chart and number in this deck is reproducible via `thermal-benchmark --suite all` and documented in docs/FEASIBILITY_REPORT.md."
+    }
+  ]
+}
