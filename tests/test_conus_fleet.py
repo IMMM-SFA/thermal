@@ -10,6 +10,12 @@ import numpy as np
 import pandas as pd
 import torch
 
+from thermal.conus_dataset import (
+    bfs_shore_distance,
+    downsample_batch_masked,
+    evaluate_predictions_np,
+    powerhouse_proximity_map,
+)
 from thermal.conus_fleet import (
     cluster_pond_complexes,
     haversine_km,
@@ -131,6 +137,78 @@ class TestCONUSFleetAndArchive(unittest.TestCase):
                 fp = cur / entry["filename"]
                 self.assertTrue(fp.exists(), f"Missing curated dataset {fp}")
                 self.assertEqual(sha256_file(fp), entry["sha256"], f"SHA-256 mismatch for {fp}")
+
+    def test_geometry_channels_and_land_free_coarse_downsampling(self):
+        mask = np.zeros((64, 64), dtype=bool)
+        mask[16:48, 16:48] = True
+        sd = bfs_shore_distance(mask)
+        self.assertEqual(float(sd[~mask].max()), 0.0)
+        self.assertAlmostEqual(float(sd[mask].max()), 1.0, places=5)
+        self.assertGreater(float(sd[32, 32]), float(sd[16, 16]))
+
+        prox = powerhouse_proximity_map(41.24, -88.23, 41.24, -88.23, utm_epsg=32616, dx_m=60.0, size=64)
+        self.assertEqual(prox.shape, (64, 64))
+        self.assertGreater(float(prox[31:33, 31:33].mean()), 0.95)
+        self.assertLess(float(prox[0, 0]), 0.4)
+
+        # Masked coarsening must NEVER leak land temperatures (-999 C) into water (+30 C)
+        target = torch.where(torch.from_numpy(mask), torch.tensor(30.0), torch.tensor(-999.0))[None, None]
+        wmask = torch.from_numpy(mask.astype(np.float32))[None, None]
+        anchor = torch.full_like(target, 28.0)
+        spatial = torch.cat([wmask, torch.from_numpy(sd)[None, None]], dim=1)
+        for sz in (32, 16, 8):
+            sc, tc, wc, ac = downsample_batch_masked(spatial, target, wmask, anchor, sz)
+            self.assertEqual(tuple(tc.shape), (1, 1, sz, sz))
+            water_vals = tc[wc > 0.5]
+            self.assertGreater(water_vals.numel(), 0)
+            self.assertTrue(torch.allclose(water_vals, torch.full_like(water_vals, 30.0), atol=1e-4))
+
+        m_perf = evaluate_predictions_np(target.numpy(), target.numpy(), wmask.numpy())
+        self.assertAlmostEqual(m_perf["water_rmse_c"], 0.0, places=5)
+        self.assertAlmostEqual(m_perf["intake_p15_mae_c"], 0.0, places=5)
+
+    def test_conus_study_results_and_figures_integrity(self):
+        res_p = Path("data/conus_cooling_ponds/conus_study_results.json")
+        if not res_p.exists():
+            self.skipTest("CONUS study results JSON not generated yet.")
+        res = json.loads(res_p.read_text())
+        for key in (
+            "exp_a_rankine_fleet",
+            "exp_b_cross_sensor",
+            "exp_c_first_law_and_retirements",
+            "exp_d_cross_plant_zero_shot",
+            "exp_e_chronological_and_resolution",
+            "exp_f_climate_vulnerability",
+        ):
+            self.assertIn(key, res)
+
+        # All 6 paired Tier 3 retired complexes must cool post-retirement
+        ret = res["exp_c_first_law_and_retirements"]["tier3_retirement_experiments"]
+        self.assertEqual(ret["n_paired_retired_complexes"], 6)
+        self.assertGreater(ret["pooled_delta_excess_med_c"], 1.5)
+        self.assertTrue(all(r["delta_excess_med_c"] > 0.0 for r in ret["complexes"]))
+
+        # GeoThermalOperator beats First-Law, Ridge, UNet, and FNO on unseen-plant CV and 8x8 coarse transfer
+        ov_d = res["exp_d_cross_plant_zero_shot"]["overall_zero_shot"]
+        self.assertLess(ov_d["GeoThermalOperator_CONUS_ZeroShot"]["water_rmse_c"], ov_d["EIA_FirstLaw_ZeroML"]["water_rmse_c"])
+        self.assertLess(ov_d["GeoThermalOperator_CONUS_ZeroShot"]["water_rmse_c"], ov_d["GlobalMetadataWeatherRidge"]["water_rmse_c"])
+
+        m_e = res["exp_e_chronological_and_resolution"]["models"]
+        geo_8 = m_e["GeoThermalOperator_CONUS_SimToReal"]["metrics_by_res"]["8x8"]["water_rmse_c"]
+        unet_8 = m_e["UNet2d_CONUS_SimToReal"]["metrics_by_res"]["8x8"]["water_rmse_c"]
+        fno_8 = m_e["FNO2d_CONUS_SimToReal"]["metrics_by_res"]["8x8"]["water_rmse_c"]
+        self.assertLess(geo_8, unet_8)
+        self.assertLess(geo_8, fno_8)
+
+        for fig_name in (
+            "conus_01_fleet_atlas_and_area_audit.png",
+            "conus_02_rankine_nuclear_and_fossil_validation.png",
+            "conus_03_cross_sensor_landsat_vs_eia923.png",
+            "conus_04_first_law_and_retirement_experiments.png",
+            "conus_05_cross_plant_and_resolution_shootout.png",
+            "conus_06_climate_heatwave_fleet_vulnerability.png",
+        ):
+            self.assertTrue((Path("docs/figures") / fig_name).exists(), f"Missing figure {fig_name}")
 
 
 if __name__ == "__main__":

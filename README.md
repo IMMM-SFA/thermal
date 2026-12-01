@@ -2,7 +2,9 @@
 
 `thermal` is a physics-informed scientific ML package for learning **cross-scale cooling-pond and river-network thermal dynamics** and quantifying how thermal variation impacts **power plant condenser backpressure, efficiency, and derating**—aligned with future E3SM / MOSART-WM coupling.
 
-- **Empirical Feasibility Verdict & Full Benchmarks:** [docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md)
+- **CONUS Full-Fleet Study & Climate Stress Test (99 Plants / 94 Ponds / 2,603 Scenes):** [docs/CONUS_COOLING_POND_STUDY.md](docs/CONUS_COOLING_POND_STUDY.md)
+- **FAIR Data Archive & Cryptographic Provenance:** [data/conus_cooling_ponds/README.md](data/conus_cooling_ponds/README.md) · [DATA_DICTIONARY.md](data/conus_cooling_ponds/DATA_DICTIONARY.md)
+- **Empirical Feasibility Verdict & Illinois River GNO Benchmarks:** [docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md)
 - **Living Engineering Plan & Task Tracker:** [PLAN.md](PLAN.md)
 
 ---
@@ -36,10 +38,14 @@ Empirical testing on synthetic baffled ponds, 109 real Landsat 8/9 cooling-lake 
 # Editable install in your Python >=3.10 environment
 pip install -e .
 
-# Run full unit & physics-invariant test suite (21 tests)
+# Run full unit & physics-invariant test suite
 python -m unittest discover -s tests -v
 
-# Run full empirical feasibility benchmark suite (Exp 1, 2, 3)
+# Run full CONUS cooling-pond archival pipeline & continental study
+thermal-conus-fleet --stage all
+thermal-conus-study --stage all
+
+# Run Illinois empirical feasibility benchmark suite (Exp 1, 2, 3, 4)
 thermal-benchmark --suite all
 
 # Run individual repaired CLIs (set THERMAL_NO_PLOT=1 for headless execution)
@@ -58,7 +64,10 @@ THERMAL_NO_PLOT=1 thermal-river2d
 | 2D Baffled Ponds (`64×64 → 8×8` zero-shot) | `GeoThermalOp`: `2.24 → 3.78 °C` vs `FNO2d`: `3.85 → 7.31 °C` | **Hybrid spectral + mask-gated operator beats vanilla FNO & UNet by ~42–50%** |
 | Real Illinois River `1h → 24h` Zero-Shot | `CausalFNO1d`: `0.57 °C` (`0.47 °C` hot-day MAE) | **Works strongly** once leakage is fixed and physical `T_mix` anchor is used |
 | Real 83 km Multi-Reach `RiverThermalGNO` | `0.52 / 0.63 / 0.74 °C` RMSE ($R^2 > 0.995$) | **Ready for MOSART-WM pilot**; Dresden derating scales `28 → 60 MWe` under extreme heat/drought |
-| Real EIA-923 + NRC Rankine Validation (266 mos) | `0.58–1.22%` MW RMSE ($r = -0.89$ to $-0.95$) | **Direct real-world proof** of 2.8–3.5% (~60–73 MWe/plant) summer condenser backpressure derating |
-| Landsat 8/9 vs. EIA-923 In-Situ Thermometers | $r = 0.88\text{–}0.94$ across all 4 lakes | Strong tracking; closed lakes show `+4.6–6.5 °C` surface-skin vs. deep skimmer-wall intake bias |
+| Real EIA-923 + NRC Rankine Validation (All 10 U.S. Nuclear Ponds, 677 mos) | **`404.1` vs `462.8 MWe` obs** ($r = 0.83\text{–}0.97$ on 7/10) | **Zero-fit First-Law fills EIA-923 intake gaps** (Comanche Peak, Turkey Point) & river-makeup bias (Braidwood, LaSalle) |
+| CONUS Cross-Sensor Landsat 8/9 vs. EIA-923 (67 Complexes, 1,654 scenes) | Pooled $r = 0.841$, **median per-lake $r = 0.924$**, bias `+0.28 °C` | `p15` skin temp is a near-unbiased national proxy for plant intake temp; 6/6 retired plants cool by `−2.69 °C` ($t=5.24$) |
+| CONUS 5-Fold Unseen-Plant Zero-Shot Transfer (92 Complexes, 2,598 scenes) | **`GeoThermalOp`: `3.09 °C` RMSE / `1.67 °C` intake MAE** ($r = 0.967$) | Wins across **6/6 climate regions & 5/5 fuels**; cuts ambient `6.84 °C` RMSE in more than half with zero thermal history |
+| CONUS 2024–25 Holdout & `64→8` Resolution Transfer (91 Lakes, 674 scenes) | **`GeoThermalOp` (27.7k): flat `1.79 → 1.79 °C`** vs `UNet 3.22 °C`, `FNO 2.72 °C` | Pooling 91 lakes beats per-lake Ridge (`2.36 °C`) by 24% & achieves **0.00 °C drift** down to MOSART-WM `8×8` scale |
+| CONUS Compound Heatwave Stress Test (88 Active Plants, 97.8 GW) | **`3.1 → 4.8 → 15.3 → 36.6 GW`** lost (`Baseline → +2/+4/+6 °C`) | Closed `RC` ponds (`21.7%` lost at `+4 °C`) suffer **6× higher fractional risk** than once-through `OC` ponds (`3.6%`) |
 
-See [docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md) for complete tables, diagnostic figures, and data-gap recommendations (EIA-860/923, ECOSTRESS).
+See [docs/CONUS_COOLING_POND_STUDY.md](docs/CONUS_COOLING_POND_STUDY.md) for the full continental study and [docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md) for the Illinois pilot & river-network GNO benchmarks.

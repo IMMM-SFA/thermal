@@ -1,6 +1,7 @@
 # Feasibility Report: Cross-Scale Thermal Neural Operators for Cooling Ponds, River Networks & Power Plant Efficiency
 
 > **Branch:** `feat/thermal-redesign-feasibility`  
+> **Continental Scale-Up:** This feasibility pilot has now been scaled to the **entire CONUS cooling-pond fleet (99 plants / 94 complexes / 104.6 GW / 2,603 Landsat scenes / FAIR SHA-256 archive)** — see **[docs/CONUS_COOLING_POND_STUDY.md](CONUS_COOLING_POND_STUDY.md)**.  
 > **Data Scope:** Live USGS NWIS Upper Illinois River cascade (2021–2025, 12,147 hourly + 1,217 daily aligned records), Open-Meteo ERA5 hourly meteorology, **139 calibrated 30 m Landsat 8/9 Collection 2 Level-2 scenes** across Braidwood, LaSalle, Clinton, and Dresden nuclear cooling lakes (2018–2025), **official U.S. EIA-860/923 (via Catalyst Cooperative PUDL `v2026.11.0`, 75 active CONUS cooling-pond plants & 384 IL plant-months)** + **U.S. NRC daily reactor power status (2018–2025)**, plus 140 procedurally baffled 2D cooling-pond PDE simulations.  
 > **Reproducibility:** `thermal-benchmark --suite all` (metrics saved to `artifacts/benchmarks/results.json`).
 

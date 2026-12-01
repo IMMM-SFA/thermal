@@ -20,6 +20,9 @@ from thermal.conus_fleet import (
     solve_first_law_pond_equilibrium_general,
     write_provenance_and_dictionary,
 )
+from thermal.conus_figures_ops import generate_all_conus_figures
+from thermal.conus_observational import run_all_observational
+from thermal.conus_operators import run_all_operators
 from thermal.operators_2d import (
     FNO2dSurrogate,
     GeoThermalOperator,
