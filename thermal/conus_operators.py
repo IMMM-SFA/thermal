@@ -32,6 +32,8 @@ from thermal.operators_2d import (
 EXAMPLES_NPZ_PATH = Path("artifacts/benchmarks/conus_plume_examples.npz")
 DIURNAL_CKPT_PATH = Path("thermal/checkpoints/thermal_pond_conus_diurnal_v2.pt")
 ZEROSHOT_DIURNAL_CKPT_PATH = Path("thermal/checkpoints/thermal_pond_conus_zeroshot_diurnal_v2.pt")
+DIURNAL_CEMS_CKPT_PATH = Path("thermal/checkpoints/thermal_pond_conus_diurnal_v2_cems.pt")
+ZEROSHOT_DIURNAL_CEMS_CKPT_PATH = Path("thermal/checkpoints/thermal_pond_conus_zeroshot_diurnal_v2_cems.pt")
 
 
 def _zscore(X_tr: np.ndarray, X_te: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
@@ -1161,11 +1163,14 @@ def run_exp_h_cems_operators(
             {64: arr}, {64: ds_cems["temps"]}, {64: ds_cems["water_masks"]}, df
         )
 
-    # Optionally update packaged 40-dim v2 checkpoints if requested
+    # Export SHA-256-verified 40-dim CEMS-upgraded checkpoints (`*_v2_cems.pt`, preserving byte-identical
+    # Exp G `*_v2.pt` checkpoints unless `update_v2_checkpoints=True` is explicitly requested)
     ckpt_info: Dict[str, Any] = {}
-    if update_v2_checkpoints and best_cems_sd is not None:
+    if best_cems_sd is not None:
         now_utc = datetime.now(timezone.utc).isoformat()
-        DIURNAL_CKPT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        dst_7ch = DIURNAL_CKPT_PATH if update_v2_checkpoints else DIURNAL_CEMS_CKPT_PATH
+        dst_4ch = ZEROSHOT_DIURNAL_CKPT_PATH if update_v2_checkpoints else ZEROSHOT_DIURNAL_CEMS_CKPT_PATH
+        dst_7ch.parent.mkdir(parents=True, exist_ok=True)
         torch.save(
             {
                 "model_class": "ThermalPondOperator",
@@ -1192,12 +1197,12 @@ def run_exp_h_cems_operators(
                 "created_utc": now_utc,
                 "validation_metrics": chron_models["ThermalPondOperator_40f_HourlyCEMS"],
             },
-            DIURNAL_CKPT_PATH,
+            dst_7ch,
         )
-        ckpt_info["diurnal_7ch"] = {
-            "path": str(DIURNAL_CKPT_PATH),
-            "size_bytes": int(DIURNAL_CKPT_PATH.stat().st_size),
-            "sha256": sha256_file(DIURNAL_CKPT_PATH),
+        ckpt_info["diurnal_7ch_cems"] = {
+            "path": str(dst_7ch),
+            "size_bytes": int(dst_7ch.stat().st_size),
+            "sha256": sha256_file(dst_7ch),
             "n_params": int(chron_models["ThermalPondOperator_40f_HourlyCEMS"]["n_params"]),
         }
 
@@ -1232,12 +1237,12 @@ def run_exp_h_cems_operators(
                 "created_utc": now_utc,
                 "cv_zero_shot_metrics": zs_summary["ThermalPondOperator_ZeroShot_40f_HourlyCEMS"],
             },
-            ZEROSHOT_DIURNAL_CKPT_PATH,
+            dst_4ch,
         )
-        ckpt_info["zeroshot_4ch"] = {
-            "path": str(ZEROSHOT_DIURNAL_CKPT_PATH),
-            "size_bytes": int(ZEROSHOT_DIURNAL_CKPT_PATH.stat().st_size),
-            "sha256": sha256_file(ZEROSHOT_DIURNAL_CKPT_PATH),
+        ckpt_info["zeroshot_4ch_cems"] = {
+            "path": str(dst_4ch),
+            "size_bytes": int(dst_4ch.stat().st_size),
+            "sha256": sha256_file(dst_4ch),
             "n_params": int(res_zs4["n_params"]),
         }
 

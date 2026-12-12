@@ -284,8 +284,11 @@ def load_pretrained_thermal_pond_operator(
     Load a packaged pretrained CONUS `ThermalPondOperator` checkpoint from `thermal/checkpoints/`.
 
     Args:
-        variant: `"diurnal_v2"` (7-ch, 40-dim diurnal Landsat+ECOSTRESS, 28,064 params) or
-                 `"zeroshot_diurnal_v2"` (4-ch static geometry for unseen ponds, 28,004 params).
+        variant:
+          - `"diurnal_v2"` (7-ch, 40-dim diurnal Landsat+ECOSTRESS, 28,064 params; monthly EIA fossil)
+          - `"zeroshot_diurnal_v2"` (4-ch static geometry for unseen ponds, 28,004 params; monthly EIA fossil)
+          - `"diurnal_v2_cems"` (7-ch, 40-dim diurnal Landsat+ECOSTRESS + EPA CAMD hourly CEMS `hybrid_tau`, 28,064 params; drop-in `mosartwmpy`-compatible)
+          - `"zeroshot_diurnal_v2_cems"` (4-ch static geometry + EPA CAMD hourly CEMS `hybrid_tau`, 28,004 params)
         map_location: PyTorch device mapping for `torch.load`.
 
     Returns:
@@ -297,6 +300,8 @@ def load_pretrained_thermal_pond_operator(
     ckpt_map = {
         "diurnal_v2": "thermal_pond_conus_diurnal_v2.pt",
         "zeroshot_diurnal_v2": "thermal_pond_conus_zeroshot_diurnal_v2.pt",
+        "diurnal_v2_cems": "thermal_pond_conus_diurnal_v2_cems.pt",
+        "zeroshot_diurnal_v2_cems": "thermal_pond_conus_zeroshot_diurnal_v2_cems.pt",
     }
     if variant not in ckpt_map:
         raise ValueError(f"Unknown checkpoint variant {variant!r}; expected one of {sorted(ckpt_map)}")
