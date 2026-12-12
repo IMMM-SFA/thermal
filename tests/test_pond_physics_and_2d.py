@@ -8,6 +8,7 @@ from thermal.operators_2d import (
     FNO2dSurrogate,
     GeoThermalOperator,
     SpectralDeepONet2d,
+    ThermalPondOperator,
     UNet2dSurrogate,
     evaluate_2d_plume_metrics,
     pde_steady_residual_loss,
@@ -65,10 +66,11 @@ class TestPondPhysicsAnd2DOperators(unittest.TestCase):
 
     def test_zero_shot_cross_resolution_inference_all_models(self):
         """All 2D operators (including repaired FNO2d) must run cleanly at 64, 32, 16, and 8."""
+        self.assertIs(GeoThermalOperator, ThermalPondOperator)
         models = {
             "FNO2d_legacy": FNO2d(in_channels=6, modes1=12, modes2=12, width=16),
             "FNO2dSurrogate": FNO2dSurrogate(in_channels=6, forcing_dim=5, modes=12, width=16, n_layers=2),
-            "GeoThermalOperator": GeoThermalOperator(in_channels=6, forcing_dim=5, modes=12, width=16, n_layers=2),
+            "ThermalPondOperator": ThermalPondOperator(in_channels=6, forcing_dim=5, modes=12, width=16, n_layers=2),
             "UNet2dSurrogate": UNet2dSurrogate(in_channels=6, forcing_dim=5, base_ch=12),
             "SpectralDeepONet2d": SpectralDeepONet2d(in_channels=6, forcing_dim=5, basis_dim=24),
         }

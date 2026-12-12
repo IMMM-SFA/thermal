@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import time
 from concurrent.futures import ProcessPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -18,16 +19,19 @@ from thermal.conus_dataset import (
     evaluate_predictions_np,
     load_conus_scene_dataset,
 )
-from thermal.conus_observational import DEFAULT_RESULTS_PATH, merge_study_results
+from thermal.conus_fleet import sha256_file
+from thermal.conus_observational import DEFAULT_RESULTS_PATH, _reg_metrics, merge_study_results
 from thermal.operators_2d import (
     FNO2dSurrogate,
-    GeoThermalOperator,
+    ThermalPondOperator,
     UNet2dSurrogate,
     masked_water_huber,
     masked_water_mse,
 )
 
 EXAMPLES_NPZ_PATH = Path("artifacts/benchmarks/conus_plume_examples.npz")
+DIURNAL_CKPT_PATH = Path("thermal/checkpoints/thermal_pond_conus_diurnal_v2.pt")
+ZEROSHOT_DIURNAL_CKPT_PATH = Path("thermal/checkpoints/thermal_pond_conus_zeroshot_diurnal_v2.pt")
 
 
 def _zscore(X_tr: np.ndarray, X_te: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
@@ -51,7 +55,7 @@ def _make_model(arch: str, in_ch: int, f_dim: int) -> nn.Module:
     if arch == "fno":
         return FNO2dSurrogate(in_channels=in_ch, forcing_dim=f_dim, modes=8, width=20, n_layers=3)
     if arch == "geo":
-        return GeoThermalOperator(in_channels=in_ch, forcing_dim=f_dim, modes=8, width=20, n_layers=3)
+        return ThermalPondOperator(in_channels=in_ch, forcing_dim=f_dim, modes=8, width=20, n_layers=3)
     raise ValueError(f"Unknown architecture: {arch}")
 
 
@@ -66,6 +70,8 @@ def _train_and_predict_model(
     eval_resolutions: Tuple[int, ...] = (64,),
     seed: int = 42,
     num_threads: int = 3,
+    return_all_preds: bool = False,
+    return_state_dict: bool = False,
 ) -> Dict[str, Any]:
     torch.set_num_threads(num_threads)
     torch.manual_seed(seed)
@@ -121,11 +127,16 @@ def _train_and_predict_model(
             preds_by_res[sz] = p_c
             metrics_by_res[f"{sz}x{sz}"] = evaluate_predictions_np(p_c, yc.numpy(), mc.numpy())
 
-    return {
+    out: Dict[str, Any] = {
         "n_params": int(sum(p.numel() for p in model.parameters())),
         "pred_64": preds_by_res.get(64),
         "metrics_by_res": metrics_by_res,
     }
+    if return_all_preds:
+        out["preds_by_res"] = preds_by_res
+    if return_state_dict:
+        out["state_dict"] = {k: v.detach().cpu() for k, v in model.state_dict().items()}
+    return out
 
 
 def _make_stratified_complex_folds(df: pd.DataFrame, n_folds: int = 5) -> np.ndarray:
@@ -154,7 +165,7 @@ def _worker_fold_exp_d(payload: Tuple[Any, ...]) -> Tuple[int, Dict[str, np.ndar
     specs = [
         ("UNet2d_CONUS_ZeroShot", "unet", False),
         ("FNO2d_CONUS_ZeroShot", "fno", False),
-        ("GeoThermalOperator_CONUS_ZeroShot", "geo", True),
+        ("ThermalPondOperator_CONUS_ZeroShot", "geo", True),
     ]
     for name, arch, mres in specs:
         res = _train_and_predict_model(
@@ -183,7 +194,7 @@ def run_exp_d_cross_plant_cv(
         "GlobalMetadataWeatherRidge": np.zeros_like(ds["temps"]),
         "UNet2d_CONUS_ZeroShot": np.zeros_like(ds["temps"]),
         "FNO2d_CONUS_ZeroShot": np.zeros_like(ds["temps"]),
-        "GeoThermalOperator_CONUS_ZeroShot": np.zeros_like(ds["temps"]),
+        "ThermalPondOperator_CONUS_ZeroShot": np.zeros_like(ds["temps"]),
     }
 
     payloads = []
@@ -212,7 +223,7 @@ def run_exp_d_cross_plant_cv(
         if name in param_counts:
             m["n_params"] = param_counts[name]
 
-    # Stratified zero-shot breakdowns for GeoThermalOperator vs FirstLaw vs Ridge
+    # Stratified zero-shot breakdowns for ThermalPondOperator vs FirstLaw vs Ridge
     df_meta = df.copy()
     df_meta["cooling_mode"] = np.where(df_meta["is_once_through_pond"], "OC_once_through", "RC_recirculating")
 
@@ -225,7 +236,7 @@ def run_exp_d_cross_plant_cv(
                 "n_scenes": int(len(idx)),
                 "EIA_FirstLaw_ZeroML": evaluate_predictions_np(oof["EIA_FirstLaw_ZeroML"][idx], ds["temps"][idx], ds["water_masks"][idx]),
                 "GlobalMetadataWeatherRidge": evaluate_predictions_np(oof["GlobalMetadataWeatherRidge"][idx], ds["temps"][idx], ds["water_masks"][idx]),
-                "GeoThermalOperator_CONUS_ZeroShot": evaluate_predictions_np(oof["GeoThermalOperator_CONUS_ZeroShot"][idx], ds["temps"][idx], ds["water_masks"][idx]),
+                "ThermalPondOperator_CONUS_ZeroShot": evaluate_predictions_np(oof["ThermalPondOperator_CONUS_ZeroShot"][idx], ds["temps"][idx], ds["water_masks"][idx]),
             }
         return out
 
@@ -242,7 +253,7 @@ def run_exp_d_cross_plant_cv(
                 "EIA_FirstLaw_ZeroML": evaluate_predictions_np(oof["EIA_FirstLaw_ZeroML"][idx], ds["temps"][idx], ds["water_masks"][idx]),
                 "UNet2d_CONUS_ZeroShot": evaluate_predictions_np(oof["UNet2d_CONUS_ZeroShot"][idx], ds["temps"][idx], ds["water_masks"][idx]),
                 "FNO2d_CONUS_ZeroShot": evaluate_predictions_np(oof["FNO2d_CONUS_ZeroShot"][idx], ds["temps"][idx], ds["water_masks"][idx]),
-                "GeoThermalOperator_CONUS_ZeroShot": evaluate_predictions_np(oof["GeoThermalOperator_CONUS_ZeroShot"][idx], ds["temps"][idx], ds["water_masks"][idx]),
+                "ThermalPondOperator_CONUS_ZeroShot": evaluate_predictions_np(oof["ThermalPondOperator_CONUS_ZeroShot"][idx], ds["temps"][idx], ds["water_masks"][idx]),
             }
 
     return {
@@ -325,14 +336,14 @@ def run_exp_e_chronological_and_resolution(
     payloads = [
         ("UNet2d_CONUS_SimToReal", "unet", False, spatial7[tr_all], f_tr_z, y_tr, m_tr, a_tr, spatial7[te_all], f_te_z, y_te, m_te, a_te, epochs, 201),
         ("FNO2d_CONUS_SimToReal", "fno", False, spatial7[tr_all], f_tr_z, y_tr, m_tr, a_tr, spatial7[te_all], f_te_z, y_te, m_te, a_te, epochs, 202),
-        ("GeoThermalOperator_NoPhi", "geo", True, spatial7_nophi[tr_all], f_tr_z, y_tr, m_tr, a_tr, spatial7_nophi[te_all], f_te_z, y_te, m_te, a_te, epochs, 203),
-        ("GeoThermalOperator_CONUS_SimToReal", "geo", True, spatial7[tr_all], f_tr_z, y_tr, m_tr, a_tr, spatial7[te_all], f_te_z, y_te, m_te, a_te, epochs, 204),
+        ("ThermalPondOperator_NoPhi", "geo", True, spatial7_nophi[tr_all], f_tr_z, y_tr, m_tr, a_tr, spatial7_nophi[te_all], f_te_z, y_te, m_te, a_te, epochs, 203),
+        ("ThermalPondOperator_CONUS_SimToReal", "geo", True, spatial7[tr_all], f_tr_z, y_tr, m_tr, a_tr, spatial7[te_all], f_te_z, y_te, m_te, a_te, epochs, 204),
     ]
     geo_pred_64 = None
     with ProcessPoolExecutor(max_workers=min(max_workers, 4)) as ex:
         for name, res in ex.map(_worker_model_exp_e, payloads):
             results_models[name] = {"n_params": res["n_params"], "metrics_by_res": res["metrics_by_res"]}
-            if name == "GeoThermalOperator_CONUS_SimToReal":
+            if name == "ThermalPondOperator_CONUS_SimToReal":
                 geo_pred_64 = res["pred_64"]
 
     # Save 4 diverse iconic U.S. lake 2024-2025 plume examples for Figure 5
@@ -365,20 +376,440 @@ def run_exp_e_chronological_and_resolution(
     }
 
 
+def _compute_observational_diurnal_validation(df: pd.DataFrame) -> Dict[str, Any]:
+    """Cross-sensor observational audit of ECOSTRESS vs. EIA-923 intake and near-coincident Landsat."""
+    ls = df[df["sensor"] == "landsat"].copy()
+    eco = df[df["sensor"] == "ecostress"].copy()
+    diurnal_bins = ("night_00_06", "morning_06_12", "afternoon_12_18", "evening_18_24")
+
+    # 1. Diurnal skin warming & plume spread across all 4 bins
+    diurnal_cycle: Dict[str, Any] = {}
+    for b in diurnal_bins:
+        sub = eco[eco["diurnal_bin"] == b]
+        if len(sub) == 0:
+            continue
+        excess_med = sub["water_median_c"] - sub["T_eq_72h_C"]
+        excess_p15 = sub["water_p15_c"] - sub["T_eq_72h_C"]
+        spread = sub["water_p95_c"] - sub["water_p15_c"]
+        diurnal_cycle[b] = {
+            "n_scenes": int(len(sub)),
+            "n_complexes": int(sub["pond_complex_id"].nunique()),
+            "median_excess_over_teq72_c": float(excess_med.median()),
+            "median_p15_excess_over_teq72_c": float(excess_p15.median()),
+            "median_plume_spread_c": float(spread.median()),
+            "median_lst_err_k": float(sub["lst_err_med_k"].median()) if "lst_err_med_k" in sub.columns else None,
+        }
+
+    # 2. ECOSTRESS vs EIA-923 monthly intake thermometers (overall + by diurnal bin)
+    eco_in = eco[eco["eia_intake_avg_c"].notna()].copy()
+    ls_in = ls[ls["eia_intake_avg_c"].notna()].copy()
+    eia_by_bin: Dict[str, Any] = {}
+    for b in diurnal_bins:
+        sub = eco_in[eco_in["diurnal_bin"] == b]
+        if len(sub) >= 5:
+            m = _reg_metrics(sub["eia_intake_avg_c"].to_numpy(), sub["water_p15_c"].to_numpy())
+            m["n_complexes"] = int(sub["pond_complex_id"].nunique())
+            eia_by_bin[b] = m
+
+    # 3. Near-coincident cross-calibration: morning ECOSTRESS vs Landsat within +/- 48h at same complex
+    ls_dt = pd.to_datetime(ls["datetime_utc"], format="ISO8601", utc=True)
+    eco_dt = pd.to_datetime(eco["datetime_utc"], format="ISO8601", utc=True)
+    ls = ls.assign(_dt=ls_dt)
+    eco = eco.assign(_dt=eco_dt)
+    pair_ls_p15, pair_eco_p15, pair_ls_med, pair_eco_med = [], [], [], []
+    for cid, g_ls in ls.groupby("pond_complex_id"):
+        g_eco = eco[(eco["pond_complex_id"] == cid) & (eco["diurnal_bin"] == "morning_06_12")]
+        if len(g_eco) == 0:
+            continue
+        t_ls = g_ls["_dt"].astype("int64").to_numpy() / 3.6e12  # hours
+        t_eco = g_eco["_dt"].astype("int64").to_numpy() / 3.6e12
+        for i, te_h in enumerate(t_eco):
+            diffs = np.abs(t_ls - te_h)
+            j = int(np.argmin(diffs))
+            if diffs[j] <= 48.0:
+                pair_ls_p15.append(float(g_ls["water_p15_c"].iloc[j]))
+                pair_eco_p15.append(float(g_eco["water_p15_c"].iloc[i]))
+                pair_ls_med.append(float(g_ls["water_median_c"].iloc[j]))
+                pair_eco_med.append(float(g_eco["water_median_c"].iloc[i]))
+
+    return {
+        "counts": {
+            "n_landsat_total": int(len(ls)),
+            "n_ecostress_total": int(len(eco)),
+            "n_ecostress_complexes": int(eco["pond_complex_id"].nunique()) if len(eco) else 0,
+            "n_ecostress_train_le_2023": int((eco["year"] <= 2023).sum()),
+            "n_ecostress_test_ge_2024": int((eco["year"] >= 2024).sum()),
+            "n_combined_total": int(len(df)),
+        },
+        "diurnal_cycle": diurnal_cycle,
+        "eia923_intake_validation": {
+            "landsat_all": _reg_metrics(ls_in["eia_intake_avg_c"].to_numpy(), ls_in["water_p15_c"].to_numpy()),
+            "ecostress_all": _reg_metrics(eco_in["eia_intake_avg_c"].to_numpy(), eco_in["water_p15_c"].to_numpy()),
+            "ecostress_by_diurnal_bin": eia_by_bin,
+        },
+        "near_coincident_morning_48h_cross_cal": {
+            "n_pairs": int(len(pair_ls_med)),
+            "water_median": _reg_metrics(np.array(pair_ls_med), np.array(pair_eco_med)),
+            "water_p15": _reg_metrics(np.array(pair_ls_p15), np.array(pair_eco_p15)),
+        },
+    }
+
+
+def _worker_model_exp_g(payload: Tuple[Any, ...]) -> Tuple[str, Dict[str, Any]]:
+    name, arch, mres, s_tr, f_tr, y_tr, m_tr, a_tr, s_te, f_te, y_te, m_te, a_te, epochs, seed, ret_sd = payload
+    res = _train_and_predict_model(
+        arch, s_tr, f_tr, y_tr, m_tr, a_tr, s_te, f_te, y_te, m_te, a_te,
+        epochs=epochs, batch_size=64, lr=3e-3, multires=mres,
+        eval_resolutions=(64, 32, 16, 8), seed=seed, num_threads=3,
+        return_all_preds=True, return_state_dict=ret_sd,
+    )
+    return name, res
+
+
+def _worker_fold_exp_g_zeroshot(payload: Tuple[Any, ...]) -> Tuple[int, Dict[str, np.ndarray]]:
+    fold_id, s_tr, f_tr, y_tr, m_tr, a_tr, is_eco_tr, s_te, f_te, y_te, m_te, a_te, epochs = payload
+    f_tr_z, f_te_z = _zscore(f_tr, f_te)
+    # 1. Strictly Landsat-only 34-feature zero-shot model (zero ECOSTRESS info anywhere)
+    ls_tr = ~is_eco_tr
+    f_ls_tr_z, f_te_ls_z = _zscore(f_tr[ls_tr, :34], f_te[:, :34])
+    res_ls = _train_and_predict_model(
+        "geo", s_tr[ls_tr], f_ls_tr_z, y_tr[ls_tr], m_tr[ls_tr], a_tr[ls_tr],
+        s_te, f_te_ls_z, y_te, m_te, a_te,
+        epochs=epochs, batch_size=64, lr=3e-3, multires=True,
+        eval_resolutions=(64,), seed=300 + fold_id, num_threads=3,
+    )
+    # 2. Fused 40-feature Landsat + ECOSTRESS diurnal zero-shot model
+    res_fused = _train_and_predict_model(
+        "geo", s_tr, f_tr_z, y_tr, m_tr, a_tr,
+        s_te, f_te_z, y_te, m_te, a_te,
+        epochs=epochs, batch_size=64, lr=3e-3, multires=True,
+        eval_resolutions=(64,), seed=400 + fold_id, num_threads=3,
+    )
+    return fold_id, {
+        "ThermalPondOperator_ZeroShot_LandsatOnly": res_ls["pred_64"],
+        "ThermalPondOperator_ZeroShot_Fused": res_fused["pred_64"],
+    }
+
+
+def _eval_pred_slices(
+    preds_by_res: Dict[int, np.ndarray],
+    y_by_res: Dict[int, np.ndarray],
+    m_by_res: Dict[int, np.ndarray],
+    te_df: pd.DataFrame,
+) -> Dict[str, Any]:
+    """Evaluate predictions across resolutions, sensors, diurnal bins, and EIA-923 intake thermometers."""
+    is_eco = (te_df["sensor"] == "ecostress").to_numpy()
+    is_ls = ~is_eco
+    diurnal_bins = ("night_00_06", "morning_06_12", "afternoon_12_18", "evening_18_24")
+
+    out: Dict[str, Any] = {
+        "combined_by_res": {},
+        "landsat_by_res": {},
+        "ecostress_by_res": {},
+        "ecostress_by_diurnal_64": {},
+        "ecostress_by_diurnal_8": {},
+        "eia923_intake_p15": {},
+    }
+    for sz in (64, 32, 16, 8):
+        p, y, m = preds_by_res[sz], y_by_res[sz], m_by_res[sz]
+        out["combined_by_res"][f"{sz}x{sz}"] = evaluate_predictions_np(p, y, m)
+        if is_ls.any():
+            out["landsat_by_res"][f"{sz}x{sz}"] = evaluate_predictions_np(p[is_ls], y[is_ls], m[is_ls])
+        if is_eco.any():
+            out["ecostress_by_res"][f"{sz}x{sz}"] = evaluate_predictions_np(p[is_eco], y[is_eco], m[is_eco])
+
+    for b in diurnal_bins:
+        bm = is_eco & (te_df["diurnal_bin"].to_numpy() == b)
+        if bm.sum() >= 3:
+            out["ecostress_by_diurnal_64"][b] = evaluate_predictions_np(
+                preds_by_res[64][bm], y_by_res[64][bm], m_by_res[64][bm]
+            )
+            out["ecostress_by_diurnal_8"][b] = evaluate_predictions_np(
+                preds_by_res[8][bm], y_by_res[8][bm], m_by_res[8][bm]
+            )
+
+    # Validate predicted p15 against in-situ EIA-923 monthly intake temperatures
+    has_eia = te_df["eia_intake_avg_c"].notna().to_numpy()
+    if has_eia.sum() >= 10:
+        eia_obs = te_df.loc[has_eia, "eia_intake_avg_c"].to_numpy(dtype=np.float64)
+        for sz in (64, 8):
+            p_arr, m_arr = preds_by_res[sz][has_eia, 0], m_by_res[sz][has_eia, 0] > 0.5
+            p15_pred = np.array(
+                [float(np.percentile(p_arr[i][m_arr[i]], 15)) if m_arr[i].sum() >= 4 else np.nan for i in range(len(p_arr))],
+                dtype=np.float64,
+            )
+            out["eia923_intake_p15"][f"{sz}x{sz}_all"] = _reg_metrics(eia_obs, p15_pred)
+            eco_sub = is_eco[has_eia]
+            if eco_sub.sum() >= 10:
+                out["eia923_intake_p15"][f"{sz}x{sz}_ecostress"] = _reg_metrics(eia_obs[eco_sub], p15_pred[eco_sub])
+            night_sub = is_eco[has_eia] & (te_df.loc[has_eia, "diurnal_bin"].to_numpy() == "night_00_06")
+            if night_sub.sum() >= 5:
+                out["eia923_intake_p15"][f"{sz}x{sz}_ecostress_night"] = _reg_metrics(eia_obs[night_sub], p15_pred[night_sub])
+    return out
+
+
+def run_exp_g_ecostress_diurnal_fusion(
+    data_dir: Path = DEFAULT_DATA_DIR,
+    raw_dir: Path = DEFAULT_RAW_DIR,
+    epochs: int = 36,
+    epochs_cv: int = 28,
+    max_workers: int = 4,
+    save_checkpoints: bool = True,
+) -> Dict[str, Any]:
+    """
+    Exp G: Multi-Sensor Diurnal Fusion (Landsat 8/9 + ECOSTRESS Collection 2).
+      1. Observational diurnal skin-cycle & EIA-923 intake validation across 4 solar-time windows.
+      2. Paired 2024-2025 chronological holdout + 64->32->16->8 resolution shootout comparing
+         Landsat-only ThermalPondOperator vs. fused Landsat+ECOSTRESS (ThermalPond, FNO2d, UNet2d).
+      3. 5-fold complex-grouped zero-shot cross-plant CV (unseen lakes) on combined diurnal archive.
+      4. Exports SHA-256-verified pretrained ThermalPondOperator checkpoints.
+    """
+    t0 = time.time()
+    ds = load_conus_scene_dataset(
+        data_dir=data_dir, raw_dir=raw_dir, min_scenes=8, include_ecostress=True, include_diurnal_features=True
+    )
+    df = ds["df"]
+    obs_diag = _compute_observational_diurnal_validation(df)
+
+    # Chronological split: keep complexes with >=2 train scenes (<=2023) and >=1 test scene (>=2024)
+    qual_cids = {
+        cid for cid, g in df.groupby("pond_complex_id")
+        if (g["year"] <= 2023).sum() >= 2 and (g["year"] >= 2024).sum() >= 1
+    }
+    keep = df["pond_complex_id"].isin(qual_cids).to_numpy()
+    tr_all = (df["year"] <= 2023).to_numpy() & keep
+    te_all = (df["year"] >= 2024).to_numpy() & keep
+    is_eco = ds["is_ecostress"]
+    tr_ls_only = tr_all & (~is_eco)
+
+    extra3, _pde_a, cal_pde_a, _tpl_raw = build_chronological_physics_channels(ds, tr_all)
+    spatial7 = np.concatenate([ds["spatial4"], extra3], axis=1).astype(np.float32)
+
+    # Strictly Landsat-only physics channels & 34-dim z-score (zero ECOSTRESS info anywhere)
+    extra3_ls, _pde_ls, cal_pde_a_ls, _tpl_ls = build_chronological_physics_channels(ds, tr_ls_only)
+    spatial7_ls = np.concatenate([ds["spatial4"], extra3_ls], axis=1).astype(np.float32)
+
+    # Fused 40-dim z-score stats (strictly train <= 2023)
+    f_tr_raw = ds["forcing"][tr_all]
+    f_mu = f_tr_raw.mean(axis=0, keepdims=True)
+    f_sd = np.where(f_tr_raw.std(axis=0, keepdims=True) < 1e-6, 1.0, f_tr_raw.std(axis=0, keepdims=True))
+    f_tr_z = ((f_tr_raw - f_mu) / f_sd).astype(np.float32)
+    f_te_z = ((ds["forcing"][te_all] - f_mu) / f_sd).astype(np.float32)
+
+    # Landsat-only 34-dim z-score stats (exact Exp E / geothermal_conus_27k.pt formulation)
+    f_ls_tr_z, f_te_ls_z = _zscore(ds["forcing"][tr_ls_only, :34], ds["forcing"][te_all, :34])
+
+    y_tr, m_tr, a_tr = ds["temps"][tr_all], ds["water_masks"][tr_all], cal_pde_a[tr_all]
+    y_te, m_te, a_te = ds["temps"][te_all], ds["water_masks"][te_all], cal_pde_a[te_all]
+    te_df = df.loc[te_all].reset_index(drop=True)
+
+    # Precompute coarsened test targets/masks/anchors across (64, 32, 16, 8)
+    S_te_t = torch.from_numpy(spatial7[te_all])
+    Y_te_t, M_te_t, A_te_t = torch.from_numpy(y_te), torch.from_numpy(m_te), torch.from_numpy(a_te)
+    y_by_res: Dict[int, np.ndarray] = {}
+    m_by_res: Dict[int, np.ndarray] = {}
+    a_by_res: Dict[int, np.ndarray] = {}
+    for sz in (64, 32, 16, 8):
+        _, yc, mc, ac = downsample_batch_masked(S_te_t, Y_te_t, M_te_t, A_te_t, sz)
+        y_by_res[sz] = yc.numpy()
+        m_by_res[sz] = mc.numpy()
+        a_by_res[sz] = ac.numpy()
+
+    models_out: Dict[str, Any] = {
+        "EIA_FirstLaw_PDE_Prior": {
+            "n_params": 0,
+            **_eval_pred_slices(a_by_res, y_by_res, m_by_res, te_df),
+        }
+    }
+
+    payloads = [
+        (
+            "ThermalPondOperator_LandsatOnly", "geo", True,
+            spatial7_ls[tr_ls_only], f_ls_tr_z, ds["temps"][tr_ls_only], ds["water_masks"][tr_ls_only], cal_pde_a_ls[tr_ls_only],
+            spatial7_ls[te_all], f_te_ls_z, y_te, m_te, cal_pde_a_ls[te_all], epochs, 501, False,
+        ),
+        (
+            "UNet2d_Landsat+ECOSTRESS", "unet", False,
+            spatial7[tr_all], f_tr_z, y_tr, m_tr, a_tr,
+            spatial7[te_all], f_te_z, y_te, m_te, a_te, epochs, 502, False,
+        ),
+        (
+            "FNO2d_Landsat+ECOSTRESS", "fno", False,
+            spatial7[tr_all], f_tr_z, y_tr, m_tr, a_tr,
+            spatial7[te_all], f_te_z, y_te, m_te, a_te, epochs, 503, False,
+        ),
+        (
+            "ThermalPondOperator_Landsat+ECOSTRESS", "geo", True,
+            spatial7[tr_all], f_tr_z, y_tr, m_tr, a_tr,
+            spatial7[te_all], f_te_z, y_te, m_te, a_te, epochs, 504, True,
+        ),
+    ]
+
+    best_state_dict = None
+    with ProcessPoolExecutor(max_workers=min(max_workers, 4)) as ex:
+        for name, res in ex.map(_worker_model_exp_g, payloads):
+            models_out[name] = {
+                "n_params": res["n_params"],
+                **_eval_pred_slices(res["preds_by_res"], y_by_res, m_by_res, te_df),
+            }
+            if name == "ThermalPondOperator_Landsat+ECOSTRESS":
+                best_state_dict = res.get("state_dict")
+
+    # Part 3: 5-Fold Complex-Grouped Zero-Shot Cross-Plant CV on Combined Diurnal Archive
+    folds = _make_stratified_complex_folds(df, n_folds=5)
+    oof_zs: Dict[str, np.ndarray] = {
+        "ThermalPondOperator_ZeroShot_LandsatOnly": np.zeros_like(ds["temps"]),
+        "ThermalPondOperator_ZeroShot_Fused": np.zeros_like(ds["temps"]),
+    }
+    cv_payloads = []
+    for k in range(5):
+        te_k = folds == k
+        tr_k = ~te_k
+        assert set(df.loc[tr_k, "pond_complex_id"]).isdisjoint(set(df.loc[te_k, "pond_complex_id"]))
+        cv_payloads.append((
+            k,
+            ds["spatial4"][tr_k], ds["forcing"][tr_k], ds["temps"][tr_k], ds["water_masks"][tr_k], ds["fl_anchor"][tr_k], is_eco[tr_k],
+            ds["spatial4"][te_k], ds["forcing"][te_k], ds["temps"][te_k], ds["water_masks"][te_k], ds["fl_anchor"][te_k],
+            epochs_cv,
+        ))
+    with ProcessPoolExecutor(max_workers=min(max_workers, 5)) as ex:
+        for fold_id, fpreds in ex.map(_worker_fold_exp_g_zeroshot, cv_payloads):
+            te_k = folds == fold_id
+            for name, arr in fpreds.items():
+                oof_zs[name][te_k] = arr
+
+    zs_summary: Dict[str, Any] = {}
+    is_ls_all = ~is_eco
+    for name, arr in oof_zs.items():
+        by_bin = {}
+        for b in ("night_00_06", "morning_06_12", "afternoon_12_18", "evening_18_24"):
+            bm = is_eco & (df["diurnal_bin"].to_numpy() == b)
+            if bm.sum() >= 5:
+                by_bin[b] = evaluate_predictions_np(arr[bm], ds["temps"][bm], ds["water_masks"][bm])
+        zs_summary[name] = {
+            "combined": evaluate_predictions_np(arr, ds["temps"], ds["water_masks"]),
+            "landsat": evaluate_predictions_np(arr[is_ls_all], ds["temps"][is_ls_all], ds["water_masks"][is_ls_all]),
+            "ecostress": evaluate_predictions_np(arr[is_eco], ds["temps"][is_eco], ds["water_masks"][is_eco]),
+            "ecostress_by_diurnal": by_bin,
+        }
+
+    # Part 4: Export SHA-256-verified pretrained ThermalPondOperator checkpoints
+    ckpt_info: Dict[str, Any] = {}
+    if save_checkpoints and best_state_dict is not None:
+        now_utc = datetime.now(timezone.utc).isoformat()
+        DIURNAL_CKPT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(
+            {
+                "model_class": "ThermalPondOperator",
+                "state_dict": best_state_dict,
+                "config": {
+                    "in_channels": 7,
+                    "forcing_dim": int(f_tr_z.shape[1]),
+                    "modes": 8,
+                    "width": 20,
+                    "n_layers": 3,
+                },
+                "forcing_mean": f_mu.squeeze(0).astype(np.float32),
+                "forcing_std": f_sd.squeeze(0).astype(np.float32),
+                "forcing_names": ds["forcing_names"],
+                "spatial_channels": [
+                    "water_mask", "bfs_shore_distance", "powerhouse_proximity",
+                    "log2_dx_ratio", "tpl_norm", "pde_anom_norm", "flow_potential_phi",
+                ],
+                "sensors": ["landsat-8", "landsat-9", "ecostress-c2"],
+                "n_train_scenes": int(tr_all.sum()),
+                "n_test_scenes": int(te_all.sum()),
+                "seed": 504,
+                "created_utc": now_utc,
+                "validation_metrics": models_out["ThermalPondOperator_Landsat+ECOSTRESS"],
+            },
+            DIURNAL_CKPT_PATH,
+        )
+        ckpt_info["diurnal_7ch"] = {
+            "path": str(DIURNAL_CKPT_PATH),
+            "size_bytes": int(DIURNAL_CKPT_PATH.stat().st_size),
+            "sha256": sha256_file(DIURNAL_CKPT_PATH),
+            "n_params": int(models_out["ThermalPondOperator_Landsat+ECOSTRESS"]["n_params"]),
+        }
+
+        # Also train & export 4-channel unseen-plant zero-shot diurnal checkpoint on all 2018-2023 scenes
+        res_zs4 = _train_and_predict_model(
+            "geo",
+            ds["spatial4"][tr_all], f_tr_z, y_tr, m_tr, ds["fl_anchor"][tr_all],
+            ds["spatial4"][te_all], f_te_z, y_te, m_te, ds["fl_anchor"][te_all],
+            epochs=epochs, batch_size=64, lr=3e-3, multires=True,
+            eval_resolutions=(64, 8), seed=505, num_threads=4, return_state_dict=True,
+        )
+        torch.save(
+            {
+                "model_class": "ThermalPondOperator",
+                "state_dict": res_zs4["state_dict"],
+                "config": {
+                    "in_channels": 4,
+                    "forcing_dim": int(f_tr_z.shape[1]),
+                    "modes": 8,
+                    "width": 20,
+                    "n_layers": 3,
+                },
+                "forcing_mean": f_mu.squeeze(0).astype(np.float32),
+                "forcing_std": f_sd.squeeze(0).astype(np.float32),
+                "forcing_names": ds["forcing_names"],
+                "spatial_channels": [
+                    "water_mask", "bfs_shore_distance", "powerhouse_proximity", "log2_dx_ratio",
+                ],
+                "sensors": ["landsat-8", "landsat-9", "ecostress-c2"],
+                "n_train_scenes": int(tr_all.sum()),
+                "seed": 505,
+                "created_utc": now_utc,
+                "cv_zero_shot_metrics": zs_summary["ThermalPondOperator_ZeroShot_Fused"],
+            },
+            ZEROSHOT_DIURNAL_CKPT_PATH,
+        )
+        ckpt_info["zeroshot_4ch"] = {
+            "path": str(ZEROSHOT_DIURNAL_CKPT_PATH),
+            "size_bytes": int(ZEROSHOT_DIURNAL_CKPT_PATH.stat().st_size),
+            "sha256": sha256_file(ZEROSHOT_DIURNAL_CKPT_PATH),
+            "n_params": int(res_zs4["n_params"]),
+        }
+
+    return {
+        "n_complexes_chronological": int(len(qual_cids)),
+        "n_train_total": int(tr_all.sum()),
+        "n_train_landsat": int(tr_ls_only.sum()),
+        "n_train_ecostress": int((tr_all & is_eco).sum()),
+        "n_test_total": int(te_all.sum()),
+        "n_test_landsat": int((te_all & (~is_eco)).sum()),
+        "n_test_ecostress": int((te_all & is_eco).sum()),
+        "forcing_dim": int(f_tr_z.shape[1]),
+        "epochs": epochs,
+        "elapsed_s": float(time.time() - t0),
+        "observational_diurnal": obs_diag,
+        "chronological_2024_2025": models_out,
+        "cross_plant_zero_shot_fused": zs_summary,
+        "checkpoints": ckpt_info,
+    }
+
+
 def run_all_operators(
     data_dir: Path = DEFAULT_DATA_DIR,
     raw_dir: Path = DEFAULT_RAW_DIR,
     out_path: Path = DEFAULT_RESULTS_PATH,
     epochs_d: int = 28,
     epochs_e: int = 32,
+    include_ecostress: bool = True,
 ) -> Dict[str, Any]:
     ds = load_conus_scene_dataset(data_dir=data_dir, raw_dir=raw_dir, min_scenes=8)
     exp_d = run_exp_d_cross_plant_cv(ds, n_folds=5, epochs=epochs_d, max_workers=5)
     exp_e = run_exp_e_chronological_and_resolution(ds, epochs=epochs_e, max_workers=4)
-    return merge_study_results(
-        {"exp_d_cross_plant_zero_shot": exp_d, "exp_e_chronological_and_resolution": exp_e},
-        out_path=out_path,
-    )
+    patch: Dict[str, Any] = {
+        "exp_d_cross_plant_zero_shot": exp_d,
+        "exp_e_chronological_and_resolution": exp_e,
+    }
+    if include_ecostress and (data_dir / "ecostress_overpass_matched.csv").exists():
+        patch["exp_g_ecostress_diurnal_fusion"] = run_exp_g_ecostress_diurnal_fusion(
+            data_dir=data_dir, raw_dir=raw_dir, epochs=max(epochs_e, 36), epochs_cv=epochs_d, max_workers=4
+        )
+    return merge_study_results(patch, out_path=out_path)
 
 
 if __name__ == "__main__":

@@ -16,9 +16,9 @@
 | Capability | Verdict | Best Architecture (Proven Here) | Quantitative Evidence (Held-Out Test) |
 |---|---|---|---|
 | **Unforced 2D Landsat `T(t) → T(t + 8–16d)` FNO** *(original repo)* | **OUT OF REACH** | None — physically ill-posed (pond memory is 2–4 days; revisit is 8–16 days; missing weather & plant load) | Persistence `5.40 °C` RMSE; Unforced FNO2d `3.64 °C` RMSE on only 13 valid pairs in 7 years |
-| **Weather-Forced Real Landsat 2D Cooling-Pond Mapping** *(reframed)* | **WORKS TODAY** | **ERA5 Ridge + Spatial Plume Template** (native 30 m, scarce data); **`GeoThermalOperator`** (required for `30m → 240m` coarse transfer) | `WeatherRidge+Template`: **`1.16 °C` RMSE, `0.52 °C` Intake MAE (`0.047 pp` eff. error)**. `GeoThermalOp`: **flat `1.71 → 1.67 °C`** across 8× coarsening vs. FNO2d `1.65 → 2.52 °C` |
-| **2D Cooling-Pond PDE Surrogate & Zero-Shot Fine→Coarse Transfer** *(Sim-to-Real / sub-grid)* | **WORKS WELL** *(with hybrid operator; vanilla FNO/UNet struggle)* | **`GeoThermalOperator`** (Factorized Spectral + Mask-Gated Local Conv + FiLM + Multi-Res PINO) | **`2.24 °C` (`64×64`) → `3.01 °C` (`16×16`) → `3.78 °C` (`8×8`)** vs. Repaired FNO2d (`3.85 → 6.51 → 7.31 °C`) and UNet2d (`3.85 → 5.24 → 8.14 °C`) |
-| **Zero-Shot Cross-Plant 2D Satellite Transfer** *(2 lakes → unseen 3rd lake)* | **NEEDS PLANT METADATA** *(partially out of reach from imagery alone)* | `GeoThermalOperator` outperforms FNO2d (`1.98 °C` vs. `3.12 °C` intake MAE), but needs EIA-860/923 capacity & cooling-type conditioning | `5.95 °C` field RMSE on unseen Dresden (helper-cycle lake runs ~6 °C cooler than closed-cycle Braidwood/LaSalle) |
+| **Weather-Forced Real Landsat 2D Cooling-Pond Mapping** *(reframed)* | **WORKS TODAY** | **ERA5 Ridge + Spatial Plume Template** (native 30 m, scarce data); **`ThermalPondOperator`** (required for `30m → 240m` coarse transfer) | `WeatherRidge+Template`: **`1.16 °C` RMSE, `0.52 °C` Intake MAE (`0.047 pp` eff. error)**. `ThermalPondOp`: **flat `1.71 → 1.67 °C`** across 8× coarsening vs. FNO2d `1.65 → 2.52 °C` |
+| **2D Cooling-Pond PDE Surrogate & Zero-Shot Fine→Coarse Transfer** *(Sim-to-Real / sub-grid)* | **WORKS WELL** *(with hybrid operator; vanilla FNO/UNet struggle)* | **`ThermalPondOperator`** (Factorized Spectral + Mask-Gated Local Conv + FiLM + Multi-Res PINO) | **`2.24 °C` (`64×64`) → `3.01 °C` (`16×16`) → `3.78 °C` (`8×8`)** vs. Repaired FNO2d (`3.85 → 6.51 → 7.31 °C`) and UNet2d (`3.85 → 5.24 → 8.14 °C`) |
+| **Zero-Shot Cross-Plant 2D Satellite Transfer** *(2 lakes → unseen 3rd lake)* | **NEEDS PLANT METADATA** *(partially out of reach from imagery alone)* | `ThermalPondOperator` outperforms FNO2d (`1.98 °C` vs. `3.12 °C` intake MAE), but needs EIA-860/923 capacity & cooling-type conditioning | `5.95 °C` field RMSE on unseen Dresden (helper-cycle lake runs ~6 °C cooler than closed-cycle Braidwood/LaSalle) |
 | **Real River Reach 1D Cross-Scale (`1h → 6h → 24h` MOSART-WM)** | **WORKS STRONGLY TODAY** | **Repaired `CausalFNO1d`** for multi-tributary phase lags; **`DifferentiableRiverODE`** for guaranteed energy conservation under climate extremes | **`0.66 °C` (`1h`) → `0.61 °C` (`6h`) → `0.57 °C` (`24h`, `0.47 °C` hot-day MAE)** vs. `2.13 °C` no-plant mixing baseline (-73% error!) |
 | **Multi-Reach River-Network GNO + Coupled Plant Efficiency** | **WORKS EXCEPTIONALLY WELL TODAY** | **`RiverThermalGNO`** (Physics-Informed Shared-Edge Message Passing + Rankine Condenser Coupling) | 83 km real cascade (zero teacher forcing, 2024–2025 holdout): Channahon **`0.52 °C`**, Seneca **`0.63 °C`**, Starved Rock **`0.74 °C`** ($R^2 = 0.995\text{–}0.997$) |
 
@@ -50,10 +50,10 @@ All models were trained at `64×64` (45 m) and evaluated **zero-shot** on conser
 | `SpectralDeepONet2d` | 7.03 °C | 6.67 °C | 7.15 °C | 6.28 °C | 5.93 °C | 5.26 °C | 3.55 pp |
 | `UNet2d_Spatial` | 3.85 °C | 4.18 °C | 5.24 °C | 8.14 °C | **2.00 °C** | 3.74 °C | **0.06 pp** |
 | `FNO2d_Repaired` | 3.85 °C | 4.06 °C | 6.51 °C | 7.31 °C | 2.36 °C | 4.19 °C | 0.12 pp |
-| `GeoThermalOp_SingleRes` | **2.24 °C** | **2.43 °C** | 3.11 °C | 4.33 °C | 2.13 °C | 2.82 °C | 1.70 pp* |
-| **`GeoThermalOp_MultiRes_PINO`** | 2.50 °C | 2.59 °C | **3.01 °C** | **3.78 °C** | 2.06 °C | **2.41 °C** | 0.12 pp |
+| `ThermalPondOp_SingleRes` | **2.24 °C** | **2.43 °C** | 3.11 °C | 4.33 °C | 2.13 °C | 2.82 °C | 1.70 pp* |
+| **`ThermalPondOp_MultiRes_PINO`** | 2.50 °C | 2.59 °C | **3.01 °C** | **3.78 °C** | 2.06 °C | **2.41 °C** | 0.12 pp |
 
-*\*`GeoThermalOp_SingleRes` had a single test pond near the 40 °C trip cliff where a small intake error flipped the hard binary trip threshold; adding the intake-focused PINO loss in `GeoThermalOp_MultiRes_PINO` eliminated that cliff error (`0.12 pp` at `64×64`, `0.15 pp` at `16×16`).*
+*\*`ThermalPondOp_SingleRes` had a single test pond near the 40 °C trip cliff where a small intake error flipped the hard binary trip threshold; adding the intake-focused PINO loss in `ThermalPondOp_MultiRes_PINO` eliminated that cliff error (`0.12 pp` at `64×64`, `0.15 pp` at `16×16`).*
 
 ![Experiment 1: 2D Cooling-Pond Cross-Resolution Shootout](figures/exp1_2d_cross_resolution.png)
 
@@ -61,7 +61,7 @@ All models were trained at `64×64` (45 m) and evaluated **zero-shot** on conser
 - **Vanilla `FNO2d` is NOT the best 2D architecture for cooling ponds.** Global 2D periodic FFTs suffer Gibbs ringing across sharp baffle dikes and shorelines (`3.85 °C` at `64×64`, degrading to `7.31 °C` at `8×8`).
 - **Pure spatial `UNet2d` collapses on coarse grids.** Its fixed 3×3 convolutional receptive field breaks down under 8× grid coarsening (`3.85 → 8.14 °C` RMSE; intake MAE explodes `2.00 → 6.16 °C`).
 - **`SpectralDeepONet2d` is truly resolution-invariant (`7.03 → 6.28 °C`)**, but its purely point-wise trunk cannot resolve long-range advective flow paths around unseen baffle dikes without an explicit geodesic flow-distance feature.
-- **`GeoThermalOperator` (Factorized Spectral + Water-Mask-Gated Local Conv + FiLM + Multi-Res PINO) wins decisively:** **42% lower native RMSE** (`2.24 °C` vs. `3.85 °C`) and **nearly 2× lower error at `16×16` and `8×8`** (`3.01 / 3.78 °C` vs. `6.51 / 7.31 °C` for FNO2d and `5.24 / 8.14 °C` for UNet2d).
+- **`ThermalPondOperator` (Factorized Spectral + Water-Mask-Gated Local Conv + FiLM + Multi-Res PINO) wins decisively:** **42% lower native RMSE** (`2.24 °C` vs. `3.85 °C`) and **nearly 2× lower error at `16×16` and `8×8`** (`3.01 / 3.78 °C` vs. `6.51 / 7.31 °C` for FNO2d and `5.24 / 8.14 °C` for UNet2d).
 
 ---
 
@@ -82,7 +82,7 @@ After fixing single-scaling, Landsat 8/9 platform filtering, local UTM (`EPSG:32
 | 2D PDE Physics Prior (Zero ML, Real Mask + ERA5) | 5.35 °C | 4.17 °C | 6.82 °C | 1.65 °C | 0.37 pp |
 | **`WeatherRidge + TrainTemplate` (Low-DOF Physics/Stat)** | **1.16 °C** | **0.74 °C** | **0.52 °C** | **0.54 °C** | **0.047 pp** |
 | `FNO2d_SimToReal` (Residual on PDE Prior) | 1.65 °C | 1.24 °C | 0.95 °C | 1.08 °C | 0.050 pp |
-| `GeoThermalOp_SimToReal` (Residual on PDE Prior) | 1.71 °C | 1.44 °C | 1.48 °C | 1.47 °C | 0.114 pp |
+| `ThermalPondOp_SimToReal` (Residual on PDE Prior) | 1.71 °C | 1.44 °C | 1.48 °C | 1.47 °C | 0.114 pp |
 | `UNet2d_SimToReal` (Residual on PDE Prior) | 1.95 °C | 1.55 °C | 1.88 °C | 1.32 °C | 0.148 pp |
 
 ### 4B. Real-Data Fine-to-Coarse Transfer (`30 m → 240 m`) & Zero-Shot Cross-Plant Transfer
@@ -91,21 +91,21 @@ After fixing single-scaling, Landsat 8/9 platform filtering, local UTM (`EPSG:32
 |---|---:|---:|---:|---:|---:|
 | `UNet2d_SimToReal` | 1.95 °C | 2.04 °C | 2.31 °C | 2.89 °C | **+48%** |
 | `FNO2d_SimToReal` | **1.65 °C** | 1.70 °C | 1.86 °C | 2.52 °C | **+53%** |
-| **`GeoThermalOp_SimToReal`** | 1.71 °C | **1.68 °C** | **1.64 °C** | **1.67 °C** | **-2% (flat!)** |
+| **`ThermalPondOp_SimToReal`** | 1.71 °C | **1.68 °C** | **1.64 °C** | **1.67 °C** | **-2% (flat!)** |
 
 | Zero-Shot Cross-Plant Transfer (`Train: Braidwood + LaSalle → Unseen Dresden`) | Water RMSE | Water MAE | Intake MAE | Eff. Error |
 |---|---:|---:|---:|---:|
 | `Dresden_PDE_PhysicsPrior_ZeroShot` | 7.04 °C | 5.51 °C | 3.03 °C | 0.079 pp |
 | `Dresden_FNO2d_ZeroShot` | 6.98 °C | 5.05 °C | 3.12 °C | 0.125 pp |
-| **`Dresden_GeoThermalOp_ZeroShot`** | **5.95 °C** | **4.23 °C** | **1.98 °C** | **0.063 pp** |
+| **`Dresden_ThermalPondOp_ZeroShot`** | **5.95 °C** | **4.23 °C** | **1.98 °C** | **0.063 pp** |
 
 ![Experiment 2: Real Landsat 8/9 Cooling-Lake Plumes](figures/exp2_real_landsat_plumes.png)
 
 ### Honest Scientific Findings (Real Satellite Imagery)
 1. **Unforced multi-week Landsat autoregression is out of reach (`3.64–5.40 °C` RMSE).** Reframing to weather-forced prediction cuts error by **3×–4×** and unlocks all 38 scenes per lake instead of 2–13 sparse pairs.
 2. **In the low-data single-lake regime (~28 training scenes), `WeatherRidge + TrainTemplate` (`1.16 °C` RMSE, `0.52 °C` intake MAE) beats deep 2D neural operators (`1.65–1.95 °C`) at native 30 m resolution.** Why? A single cooling lake's spatial plume pattern is largely pinned by its dikes, while bulk temperature tracks 72–168h meteorology plus unmeasured nuclear refueling outages. With only ~28 satellite scenes, high-capacity 2D neural nets slightly overfit unless pretrained on PDE simulations.
-3. **When zero-shot coarse-grid transfer (`30 m → 240 m`) is required, `GeoThermalOperator` is dramatically superior:** its RMSE stays completely flat (`1.71 → 1.67 °C`) across 8× coarsening while both `FNO2d` (+53%) and `UNet2d` (+48%) degrade sharply.
-4. **Zero-shot cross-plant transfer requires plant operational metadata:** `GeoThermalOperator` cuts unseen-plant intake MAE by 37% vs. `FNO2d` (`1.98 °C` vs. `3.12 °C`), but `5.95 °C` field RMSE shows that transferring from closed cooling lakes (Braidwood/LaSalle, ~2,350 MWe) to a helper-cycle lake with river blowdown (Dresden, ~1,845 MWe) requires conditioning on **EIA-860/923 plant capacity, cooling-system type, and flow rate**.
+3. **When zero-shot coarse-grid transfer (`30 m → 240 m`) is required, `ThermalPondOperator` is dramatically superior:** its RMSE stays completely flat (`1.71 → 1.67 °C`) across 8× coarsening while both `FNO2d` (+53%) and `UNet2d` (+48%) degrade sharply.
+4. **Zero-shot cross-plant transfer requires plant operational metadata:** `ThermalPondOperator` cuts unseen-plant intake MAE by 37% vs. `FNO2d` (`1.98 °C` vs. `3.12 °C`), but `5.95 °C` field RMSE shows that transferring from closed cooling lakes (Braidwood/LaSalle, ~2,350 MWe) to a helper-cycle lake with river blowdown (Dresden, ~1,845 MWe) requires conditioning on **EIA-860/923 plant capacity, cooling-system type, and flow rate**.
 
 ---
 
@@ -178,7 +178,7 @@ We integrated official U.S. **EIA-860 cooling equipment** (`_core_eia860__coolin
 
 ### 6C. EIA-860/923 + NRC First-Law Energy Balance & Cross-Plant Generalization
 
-Integrating Ryan–Harleman (1974) heated-pond buoyancy convection + `OC` plug-flow river flushing + NRC 3-day reactor load drops the **Zero-ML First-Law PDE Prior** error dramatically on unseen **Dresden (`7.04 → 5.73 °C` RMSE, `2.63 °C` intake MAE)** and **Braidwood (`5.35 → 3.79 °C` RMSE)**—and **outperforms** deep 2D residual models trained on only 3 closed-cycle (`RC`) lakes (`GeoThermalOp`: `6.02 °C`, `FNO2d`: `6.47 °C`). This demonstrates that:
+Integrating Ryan–Harleman (1974) heated-pond buoyancy convection + `OC` plug-flow river flushing + NRC 3-day reactor load drops the **Zero-ML First-Law PDE Prior** error dramatically on unseen **Dresden (`7.04 → 5.73 °C` RMSE, `2.63 °C` intake MAE)** and **Braidwood (`5.35 → 3.79 °C` RMSE)**—and **outperforms** deep 2D residual models trained on only 3 closed-cycle (`RC`) lakes (`ThermalPondOp`: `6.02 °C`, `FNO2d`: `6.47 °C`). This demonstrates that:
 1. **First-law EIA+NRC energy balance immediately captures ~50% of cross-plant physics with zero ML fitting.**
 2. **Deep cross-plant 2D operators cannot learn `RC → OC` technology transfer from only 3 `RC` lakes**—they should be trained across the full **75-plant active CONUS EIA-860 cooling-pond fleet (`51 RC` + `24 OC`)** now cataloged in `thermal.eia_data.load_conus_cooling_pond_catalog()`.
 
@@ -190,7 +190,7 @@ Integrating Ryan–Harleman (1974) heated-pond buoyancy convection + `OC` plug-f
 
 1. **Adopt a Tiered Physics-Informed Hybrid Stack (NOT vanilla FNO everywhere):**
    - **River-Network Routing (Ready Now — Highest Impact):** Use **`RiverThermalGNO`** (shared continuous-time reach-length edge operator + embedded Rankine condenser nodes + `CausalFNO1d` multi-tributary lag encoders) to couple directly with MOSART-WM daily routing segments (`0.5–0.75 °C` accuracy, $R^2 > 0.995$).
-   - **Local 2D Cooling-Pond Sub-Grid Parameterization:** Use **`GeoThermalOperator`** (factorized spectral + mask-gated local conv + FiLM forcing + multi-res PINO loss), **pretrained on a large 2D PDE simulation corpus** (`CoolingPondSimulator2D` across hundreds of real CONUS pond masks from NHDPlus/Landsat) and fine-tuned on real Landsat 8/9 + ECOSTRESS imagery.
+   - **Local 2D Cooling-Pond Sub-Grid Parameterization:** Use **`ThermalPondOperator`** (factorized spectral + mask-gated local conv + FiLM forcing + multi-res PINO loss), **pretrained on a large 2D PDE simulation corpus** (`CoolingPondSimulator2D` across hundreds of real CONUS pond masks from NHDPlus/Landsat) and fine-tuned on real Landsat 8/9 + ECOSTRESS imagery.
    - **Single-Site Fast Screening Baseline:** Keep `WeatherRidge + Spatial Plume Template` as a mandatory sanity-check baseline (`1.16 °C` RMSE on Braidwood with 28 scenes).
 2. **Close the Remaining Data Gaps (Required for CONUS Generalization):**
    - **EIA-860 / EIA-923 & EPA CEMS plant operational data:** Needed to supply rated capacity, cooling technology (once-through vs. closed pond vs. helper), condenser flow rate, and monthly/hourly unit outages so cross-plant 2D transfer overcomes the `5.95 °C` unseen-plant gap.

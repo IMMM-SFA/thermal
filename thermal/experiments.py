@@ -27,7 +27,7 @@ from thermal.eia_data import (
 )
 from thermal.operators_2d import (
     FNO2dSurrogate,
-    GeoThermalOperator,
+    ThermalPondOperator,
     SpectralDeepONet2d,
     UNet2dSurrogate,
     evaluate_2d_plume_metrics,
@@ -174,8 +174,8 @@ def run_exp1_2d_synthetic_cross_resolution(
         ("FNO2d_Repaired", lambda: FNO2dSurrogate(in_channels=5, forcing_dim=5, modes=12, width=28, n_layers=3), False, False),
         ("UNet2d_Spatial", lambda: UNet2dSurrogate(in_channels=5, forcing_dim=5, base_ch=20), False, False),
         ("SpectralDeepONet2d", lambda: SpectralDeepONet2d(in_channels=5, forcing_dim=5, basis_dim=48), False, False),
-        ("GeoThermalOp_SingleRes", lambda: GeoThermalOperator(in_channels=5, forcing_dim=5, modes=12, width=28, n_layers=4), False, False),
-        ("GeoThermalOp_MultiRes_PINO", lambda: GeoThermalOperator(in_channels=5, forcing_dim=5, modes=12, width=28, n_layers=4), True, True),
+        ("ThermalPondOp_SingleRes", lambda: ThermalPondOperator(in_channels=5, forcing_dim=5, modes=12, width=28, n_layers=4), False, False),
+        ("ThermalPondOp_MultiRes_PINO", lambda: ThermalPondOperator(in_channels=5, forcing_dim=5, modes=12, width=28, n_layers=4), True, True),
     ]
 
     trained_models: Dict[str, nn.Module] = {}
@@ -289,10 +289,10 @@ def run_exp1_2d_synthetic_cross_resolution(
 
     with torch.no_grad():
         p_fno64 = trained_models["FNO2d_Repaired"](x_64, forcing=fn_te, anchor=anc_64)
-        p_geo64 = trained_models["GeoThermalOp_MultiRes_PINO"](x_64, forcing=fn_te, anchor=anc_64)
+        p_geo64 = trained_models["ThermalPondOp_MultiRes_PINO"](x_64, forcing=fn_te, anchor=anc_64)
         sp_16, tgt_16, w_16, _, _ = _coarsen_pond_batch(sp_te, tgt_te, w_te, out_te, in_te, 16)
         x_16, anc_16 = _prep_spatial(sp_16, fr_te)
-        p_geo16 = trained_models["GeoThermalOp_MultiRes_PINO"](x_16, forcing=fn_te, anchor=anc_16)
+        p_geo16 = trained_models["ThermalPondOp_MultiRes_PINO"](x_16, forcing=fn_te, anchor=anc_16)
 
     w_np = w_te[0, 0].numpy() > 0.5
     gt_np = np.where(w_np, tgt_te[0, 0].numpy(), np.nan)
@@ -305,7 +305,7 @@ def run_exp1_2d_synthetic_cross_resolution(
     panels = [
         (gt_np, "Ground Truth PDE (64×64, 45m)"),
         (fno_np, "Repaired FNO2d (64×64)"),
-        (geo_np, "GeoThermalOperator PINO (64×64)"),
+        (geo_np, "ThermalPondOperator PINO (64×64)"),
         (geo16_np, "Zero-Shot Coarse 16×16 (180m)"),
     ]
     for col, (arr, title) in enumerate(panels):
@@ -319,7 +319,7 @@ def run_exp1_2d_synthetic_cross_resolution(
     ax_rmse = fig.add_subplot(gs[1, :2])
     res_labels = ["64x64", "32x32", "16x16", "8x8"]
     x_pos = np.arange(len(res_labels))
-    for name in ("FNO2d_Repaired", "UNet2d_Spatial", "SpectralDeepONet2d", "GeoThermalOp_SingleRes", "GeoThermalOp_MultiRes_PINO"):
+    for name in ("FNO2d_Repaired", "UNet2d_Spatial", "SpectralDeepONet2d", "ThermalPondOp_SingleRes", "ThermalPondOp_MultiRes_PINO"):
         vals = [results[name][r]["water_rmse_c"] for r in res_labels]
         ax_rmse.plot(x_pos, vals, marker="o", linewidth=2, label=name)
     ax_rmse.set_xticks(x_pos)
@@ -331,7 +331,7 @@ def run_exp1_2d_synthetic_cross_resolution(
 
     # Bottom-right: Intake Temperature MAE & Efficiency Error
     ax_in = fig.add_subplot(gs[1, 2:])
-    for name in ("FNO2d_Repaired", "UNet2d_Spatial", "SpectralDeepONet2d", "GeoThermalOp_SingleRes", "GeoThermalOp_MultiRes_PINO"):
+    for name in ("FNO2d_Repaired", "UNet2d_Spatial", "SpectralDeepONet2d", "ThermalPondOp_SingleRes", "ThermalPondOp_MultiRes_PINO"):
         vals = [results[name][r]["intake_mae_c"] for r in res_labels]
         ax_in.plot(x_pos, vals, marker="s", linewidth=2, label=name)
     ax_in.set_xticks(x_pos)
@@ -605,7 +605,7 @@ def run_exp2_real_landsat_cooling_lakes(
     real_models = {
         "FNO2d_SimToReal": (FNO2dSurrogate(in_channels=4, forcing_dim=met_n.shape[1], modes=10, width=24, n_layers=3), False),
         "UNet2d_SimToReal": (UNet2dSurrogate(in_channels=4, forcing_dim=met_n.shape[1], base_ch=16), False),
-        "GeoThermalOp_SimToReal": (GeoThermalOperator(in_channels=4, forcing_dim=met_n.shape[1], modes=10, width=24, n_layers=3), True),
+        "ThermalPondOp_SimToReal": (ThermalPondOperator(in_channels=4, forcing_dim=met_n.shape[1], modes=10, width=24, n_layers=3), True),
     }
     bw_preds: Dict[str, torch.Tensor] = {}
     for m_name, (m_obj, use_mr) in real_models.items():
@@ -685,7 +685,7 @@ def run_exp2_real_landsat_cooling_lakes(
 
     for cname, ctor, mr in (
         ("Dresden_FNO2d_ZeroShot", lambda: FNO2dSurrogate(in_channels=3, forcing_dim=met_cp_tr.shape[1], modes=10, width=24, n_layers=3), False),
-        ("Dresden_GeoThermalOp_ZeroShot", lambda: GeoThermalOperator(in_channels=3, forcing_dim=met_cp_tr.shape[1], modes=10, width=24, n_layers=3), True),
+        ("Dresden_ThermalPondOp_ZeroShot", lambda: ThermalPondOperator(in_channels=3, forcing_dim=met_cp_tr.shape[1], modes=10, width=24, n_layers=3), True),
     ):
         _set_seed(seed)
         m_cp = _train_real_2d_model(
@@ -702,7 +702,7 @@ def run_exp2_real_landsat_cooling_lakes(
             f"IntakeMAE={exp2c_cross_plant[cname]['intake_mae_c']:.2f}C"
         )
 
-    # Diagnostic Figure 2: Real Landsat Braidwood Plume vs PDE Prior vs GeoThermalOperator + Bar Chart
+    # Diagnostic Figure 2: Real Landsat Braidwood Plume vs PDE Prior vs ThermalPondOperator + Bar Chart
     # Pick warmest held-out summer Braidwood test scene for vivid thermal plume visualization
     te_meds = [
         float(bw_t["target"][int(i), 0][bw_t["water_mask"][int(i), 0] > 0.5].median().item())
@@ -715,7 +715,7 @@ def run_exp2_real_landsat_cooling_lakes(
     w_vis = bw_t["water_mask"][global_idx, 0].numpy() > 0.5
     obs_vis = np.where(w_vis, bw_t["target"][global_idx, 0].numpy(), np.nan)
     pde_vis = np.where(w_vis, bw_t["phys_prior"][global_idx, 0].numpy(), np.nan)
-    geo_vis = np.where(w_vis, bw_preds["GeoThermalOp_SimToReal"][best_te_local, 0].numpy(), np.nan)
+    geo_vis = np.where(w_vis, bw_preds["ThermalPondOp_SimToReal"][best_te_local, 0].numpy(), np.nan)
     err_vis = np.where(w_vis, geo_vis - obs_vis, np.nan)
 
     fig = plt.figure(figsize=(16, 8.5))
@@ -727,7 +727,7 @@ def run_exp2_real_landsat_cooling_lakes(
         [
             (obs_vis, f"Landsat 8/9 Observed ({dt_str})", "inferno", vmin, vmax),
             (pde_vis, "2D PDE Physics Prior (ERA5)", "inferno", vmin, vmax),
-            (geo_vis, "GeoThermalOperator Sim-to-Real", "inferno", vmin, vmax),
+            (geo_vis, "ThermalPondOperator Sim-to-Real", "inferno", vmin, vmax),
             (err_vis, "Residual Error (Pred - Obs)", "coolwarm", -4.0, 4.0),
         ]
     ):
@@ -752,7 +752,7 @@ def run_exp2_real_landsat_cooling_lakes(
         ("WeatherRidge+TrainTemplate", "ERA5 Ridge +\nTemplate", "tab:orange"),
         ("FNO2d_SimToReal", "FNO2d\nSim-to-Real", "tab:blue"),
         ("UNet2d_SimToReal", "UNet2d\nSim-to-Real", "tab:cyan"),
-        ("GeoThermalOp_SimToReal", "GeoThermalOp\nSim-to-Real", "tab:green"),
+        ("ThermalPondOp_SimToReal", "ThermalPondOp\nSim-to-Real", "tab:green"),
     ]:
         labels_b.append(lbl)
         rmses_b.append(exp2b[k]["water_rmse_c"])
@@ -770,7 +770,7 @@ def run_exp2_real_landsat_cooling_lakes(
     ax_cr = fig.add_subplot(gs[1, 2:])
     r_keys = ["64x64", "32x32", "16x16", "8x8"]
     xp = np.arange(len(r_keys))
-    for m_name in ("FNO2d_SimToReal", "UNet2d_SimToReal", "GeoThermalOp_SimToReal"):
+    for m_name in ("FNO2d_SimToReal", "UNet2d_SimToReal", "ThermalPondOp_SimToReal"):
         ax_cr.plot(xp, [exp2c_res[m_name][r]["water_rmse_c"] for r in r_keys], marker="o", linewidth=2, label=m_name)
     ax_cr.set_xticks(xp)
     ax_cr.set_xticklabels(["64×64 (30m)", "32×32 (60m)", "16×16 (120m)", "8×8 (240m)"])
@@ -1483,7 +1483,7 @@ def run_exp4_eia_validation_and_cross_plant(
 
     for m_name, ctor, use_mr in (
         ("Dresden_FNO2d_EIA_NRC_ZeroShot", lambda: FNO2dSurrogate(in_channels=3, forcing_dim=f_tr.shape[1], modes=10, width=24, n_layers=3), False),
-        ("Dresden_GeoThermalOp_EIA_NRC_ZeroShot", lambda: GeoThermalOperator(in_channels=3, forcing_dim=f_tr.shape[1], modes=10, width=24, n_layers=3), True),
+        ("Dresden_ThermalPondOp_EIA_NRC_ZeroShot", lambda: ThermalPondOperator(in_channels=3, forcing_dim=f_tr.shape[1], modes=10, width=24, n_layers=3), True),
     ):
         _set_seed(seed)
         m = _train_real_2d_model(
@@ -1567,7 +1567,7 @@ def run_exp4_eia_validation_and_cross_plant(
         5.95,
         exp4c_dresden["Dresden_EIA_FirstLaw_PDE_Prior_ZeroML"]["water_rmse_c"],
         exp4c_dresden["Dresden_FNO2d_EIA_NRC_ZeroShot"]["water_rmse_c"],
-        exp4c_dresden["Dresden_GeoThermalOp_EIA_NRC_ZeroShot"]["water_rmse_c"],
+        exp4c_dresden["Dresden_ThermalPondOp_EIA_NRC_ZeroShot"]["water_rmse_c"],
     ]
     cols_c = ["lightgray", "lightcoral", "salmon", "tab:purple", "tab:blue", "tab:green"]
     bars_c = ax_c.bar(np.arange(len(labels_c)), vals_c, color=cols_c, alpha=0.9)

@@ -40,7 +40,7 @@ def plot_fig05_operators_and_plumes(results: Dict[str, Any], fig_dir: Path, exam
         ("GlobalMetadataWeatherRidge", "Global Weather+EIA Ridge", "#56B4E9"),
         ("UNet2d_CONUS_ZeroShot", "U-Net 2D (CONUS Zero-Shot)", "#CC79A7"),
         ("FNO2d_CONUS_ZeroShot", "FNO 2D (CONUS Zero-Shot)", "#009E73"),
-        ("GeoThermalOperator_CONUS_ZeroShot", "GeoThermalOp (CONUS Zero-Shot)", "#0072B2"),
+        ("ThermalPondOperator_CONUS_ZeroShot", "ThermalPondOp (CONUS Zero-Shot)", "#0072B2"),
     ]
     names_d = [lbl for k, lbl, _ in order_d if k in ov_d]
     rmses_d = [ov_d[k]["water_rmse_c"] for k, _, _ in order_d if k in ov_d]
@@ -70,14 +70,14 @@ def plot_fig05_operators_and_plumes(results: Dict[str, Any], fig_dir: Path, exam
         ("PerComplex_WeatherRidge+Template", "Per-Complex Ridge + Template", "#56B4E9", ":", "^"),
         ("UNet2d_CONUS_SimToReal", "U-Net 2D (64×64 trained)", "#CC79A7", "-.", "d"),
         ("FNO2d_CONUS_SimToReal", "FNO 2D (64×64 trained)", "#009E73", "-", "o"),
-        ("GeoThermalOperator_NoPhi", "GeoThermalOp (No Geodesic φ)", "#D55E00", "--", "v"),
-        ("GeoThermalOperator_CONUS_SimToReal", "GeoThermalOp (+φ, Multi-Res)", "#0072B2", "-", "o"),
+        ("ThermalPondOperator_NoPhi", "ThermalPondOp (No Geodesic φ)", "#D55E00", "--", "v"),
+        ("ThermalPondOperator_CONUS_SimToReal", "ThermalPondOp (+φ, Multi-Res)", "#0072B2", "-", "o"),
     ]
     for k, lbl, col, ls, mk in styles_e:
         if k not in models_e:
             continue
         vals = [models_e[k]["metrics_by_res"][rk]["water_rmse_c"] for rk in res_keys]
-        lw = 2.6 if k == "GeoThermalOperator_CONUS_SimToReal" else 1.7
+        lw = 2.6 if k == "ThermalPondOperator_CONUS_SimToReal" else 1.7
         ax_e.plot(res_x, vals, color=col, ls=ls, marker=mk, lw=lw, ms=5.5, label=lbl)
     ax_e.set_xticks(res_x)
     ax_e.set_xticklabels(["64×64\n(Native)", "32×32\n(2× Coarse)", "16×16\n(4× Coarse)", "8×8\n(MOSART-WM)"])
@@ -86,7 +86,7 @@ def plot_fig05_operators_and_plumes(results: Dict[str, Any], fig_dir: Path, exam
     ax_e.set_title(f"(b) Exp E: 2024–2025 Resolution Transfer ({exp_e['n_test_scenes_2024_2025']} Scenes / {exp_e['n_complexes']} Lakes)", fontsize=9.8)
     ax_e.legend(loc="upper center", fontsize=7.2, ncol=2, frameon=True, framealpha=0.95)
 
-    # Bottom 2 rows: 4 Iconic Held-Out 2024-2025 CONUS Lake Plumes (Obs on row 1, GeoThermalOp Pred on row 2)
+    # Bottom 2 rows: 4 Iconic Held-Out 2024-2025 CONUS Lake Plumes (Obs on row 1, ThermalPondOp Pred on row 2)
     if examples_npz.exists():
         ex = np.load(examples_npz, allow_pickle=False)
         for slot in range(4):
@@ -115,7 +115,7 @@ def plot_fig05_operators_and_plumes(results: Dict[str, Any], fig_dir: Path, exam
 
             ax2 = fig.add_subplot(gs[2, slot])
             im2 = ax2.imshow(pred_m, cmap=cmap, vmin=vmin, vmax=vmax)
-            ax2.set_title(f"GeoThermalOp Pred (RMSE={rmse:.2f} °C)", fontsize=8.4)
+            ax2.set_title(f"ThermalPondOp Pred (RMSE={rmse:.2f} °C)", fontsize=8.4)
             ax2.set_xticks([]); ax2.set_yticks([])
             cb2 = fig.colorbar(im2, ax=ax2, fraction=0.046, pad=0.03)
             cb2.ax.tick_params(labelsize=7)
@@ -202,6 +202,95 @@ def plot_fig06_climate_vulnerability(results: Dict[str, Any], fig_dir: Path) -> 
     return out
 
 
+def plot_fig07_ecostress_diurnal_fusion(results: Dict[str, Any], fig_dir: Path) -> Path:
+    exp_g = results["exp_g_ecostress_diurnal_fusion"]
+    obs = exp_g["observational_diurnal"]
+    models = exp_g["chronological_2024_2025"]
+
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.7))
+    bins = ["night_00_06", "morning_06_12", "afternoon_12_18", "evening_18_24"]
+    bin_lbls = ["Night\n00–06h", "Morning\n06–12h", "Afternoon\n12–18h", "Evening\n18–24h"]
+    x = np.arange(len(bins))
+
+    # (a) Diurnal skin warming & EIA-923 intake bias across local solar hours
+    ax = axes[0]
+    dc = obs["diurnal_cycle"]
+    eia_b = obs["eia923_intake_validation"]["ecostress_by_diurnal_bin"]
+    exc = [dc[b]["median_excess_over_teq72_c"] if b in dc else np.nan for b in bins]
+    bias = [eia_b[b]["bias"] if b in eia_b else np.nan for b in bins]
+    w = 0.36
+    ax.bar(x - w / 2, exc, width=w, color="#D55E00", alpha=0.88, label="Pond Med − $T_{eq,72h}$ (°C)")
+    ax.bar(x + w / 2, bias, width=w, color="#0072B2", alpha=0.88, label="ECOSTRESS $p_{15}$ − EIA Intake (°C)")
+    ls_bias = obs["eia923_intake_validation"]["landsat_all"]["bias"]
+    ax.axhline(ls_bias, color="#444444", ls="--", lw=1.2, label=f"Landsat 10:30 AM bias ({ls_bias:+.2f} °C)")
+    ax.axhline(0.0, color="#999999", lw=0.8)
+    for i, (e_v, b_v) in enumerate(zip(exc, bias)):
+        if np.isfinite(e_v):
+            ax.text(i - w / 2, e_v + 0.15, f"{e_v:+.1f}", ha="center", va="bottom", fontsize=7.5)
+        if np.isfinite(b_v):
+            va = "bottom" if b_v >= 0 else "top"
+            off = 0.15 if b_v >= 0 else -0.15
+            ax.text(i + w / 2, b_v + off, f"{b_v:+.2f}", ha="center", va=va, fontsize=7.5)
+    ax.set_xticks(x)
+    ax.set_xticklabels(bin_lbls, fontsize=8.3)
+    ax.set_ylim(-6.2, 7.2)
+    ax.set_ylabel("Temperature Offset (°C)")
+    ax.set_title(f"(a) Diurnal Cycle & Intake Bias\n({obs['counts']['n_ecostress_total']} ECOSTRESS scenes across {obs['counts']['n_ecostress_complexes']} lakes)")
+    ax.legend(fontsize=7.3, loc="upper left", framealpha=0.92)
+
+    # (b) Held-out 2024-2025 ECOSTRESS RMSE by diurnal bin (Landsat-Only vs Fused)
+    ax = axes[1]
+    ls_only = models["ThermalPondOperator_LandsatOnly"]["ecostress_by_diurnal_64"]
+    fused_64 = models["ThermalPondOperator_Landsat+ECOSTRESS"]["ecostress_by_diurnal_64"]
+    fused_8 = models["ThermalPondOperator_Landsat+ECOSTRESS"]["ecostress_by_diurnal_8"]
+    v_ls = [ls_only[b]["water_rmse_c"] if b in ls_only else np.nan for b in bins]
+    v_f64 = [fused_64[b]["water_rmse_c"] if b in fused_64 else np.nan for b in bins]
+    v_f8 = [fused_8[b]["water_rmse_c"] if b in fused_8 else np.nan for b in bins]
+    bw = 0.26
+    ax.bar(x - bw, v_ls, width=bw, color="#7F7F7F", alpha=0.85, label="ThermalPondOp (Landsat-only)")
+    ax.bar(x, v_f64, width=bw, color="#009E73", alpha=0.90, label="ThermalPondOp (Fused, 64×64)")
+    ax.bar(x + bw, v_f8, width=bw, color="#0072B2", alpha=0.90, label="ThermalPondOp (Fused, 8×8)")
+    for i, (a_v, b_v) in enumerate(zip(v_ls, v_f64)):
+        if np.isfinite(a_v):
+            ax.text(i - bw, a_v + 0.06, f"{a_v:.2f}", ha="center", va="bottom", fontsize=7.2)
+        if np.isfinite(b_v):
+            ax.text(i, b_v + 0.06, f"{b_v:.2f}", ha="center", va="bottom", fontsize=7.2, fontweight="bold")
+    ax.set_xticks(x)
+    ax.set_xticklabels(bin_lbls, fontsize=8.3)
+    ax.set_ylim(0.0, 5.85)
+    ax.set_ylabel("Held-Out 2024–25 Water RMSE (°C)")
+    ax.set_title("(b) Diurnal Holdout Accuracy\nFused ThermalPondOp Slashes Non-10:30 AM Error")
+    ax.legend(fontsize=7.3, loc="upper right", framealpha=0.92)
+
+    # (c) Zero-shot 64 -> 32 -> 16 -> 8 coarse transfer on combined multi-sensor holdout
+    ax = axes[2]
+    res_keys = ["64x64", "32x32", "16x16", "8x8"]
+    rx = np.arange(len(res_keys))
+    styles = [
+        ("UNet2d_Landsat+ECOSTRESS", "UNet2d (Fused)", "#56B4E9", "s--"),
+        ("FNO2d_Landsat+ECOSTRESS", "FNO2d (Fused)", "#E69F00", "^--"),
+        ("ThermalPondOperator_LandsatOnly", "ThermalPondOp (Landsat-only)", "#7F7F7F", "o:"),
+        ("ThermalPondOperator_Landsat+ECOSTRESS", "ThermalPondOp (Fused, 28k)", "#009E73", "D-"),
+    ]
+    for mkey, lbl, col, sty in styles:
+        if mkey not in models:
+            continue
+        vals = [models[mkey]["combined_by_res"][rk]["water_rmse_c"] for rk in res_keys]
+        lw = 2.6 if mkey == "ThermalPondOperator_Landsat+ECOSTRESS" else 1.7
+        ax.plot(rx, vals, sty, color=col, lw=lw, markersize=6, label=f"{lbl} (8×8: {vals[-1]:.2f}°C)")
+    ax.set_xticks(rx)
+    ax.set_xticklabels(["64×64\n(Native)", "32×32", "16×16", "8×8\n(MOSART)"], fontsize=8.3)
+    ax.set_ylabel("Combined Landsat+ECOSTRESS RMSE (°C)")
+    ax.set_title("(c) Zero-Shot 64→8 Coarsening\n(Combined 2024–25 Multi-Sensor Holdout)")
+    ax.legend(fontsize=7.3, loc="upper left")
+
+    fig.tight_layout()
+    out = fig_dir / "conus_07_ecostress_diurnal_fusion.png"
+    fig.savefig(out, dpi=200)
+    plt.close(fig)
+    return out
+
+
 def generate_all_conus_figures(
     data_dir: Path = DEFAULT_DATA_DIR,
     results_path: Path = DEFAULT_RESULTS_PATH,
@@ -221,6 +310,8 @@ def generate_all_conus_figures(
         outs.append(plot_fig05_operators_and_plumes(results, fig_dir, examples_npz=examples_npz))
     if "exp_f_climate_vulnerability" in results:
         outs.append(plot_fig06_climate_vulnerability(results, fig_dir))
+    if "exp_g_ecostress_diurnal_fusion" in results:
+        outs.append(plot_fig07_ecostress_diurnal_fusion(results, fig_dir))
     return outs
 
 

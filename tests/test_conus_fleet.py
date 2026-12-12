@@ -188,13 +188,13 @@ class TestCONUSFleetAndArchive(unittest.TestCase):
         self.assertGreater(ret["pooled_delta_excess_med_c"], 1.5)
         self.assertTrue(all(r["delta_excess_med_c"] > 0.0 for r in ret["complexes"]))
 
-        # GeoThermalOperator beats First-Law, Ridge, UNet, and FNO on unseen-plant CV and 8x8 coarse transfer
+        # ThermalPondOperator beats First-Law, Ridge, UNet, and FNO on unseen-plant CV and 8x8 coarse transfer
         ov_d = res["exp_d_cross_plant_zero_shot"]["overall_zero_shot"]
-        self.assertLess(ov_d["GeoThermalOperator_CONUS_ZeroShot"]["water_rmse_c"], ov_d["EIA_FirstLaw_ZeroML"]["water_rmse_c"])
-        self.assertLess(ov_d["GeoThermalOperator_CONUS_ZeroShot"]["water_rmse_c"], ov_d["GlobalMetadataWeatherRidge"]["water_rmse_c"])
+        self.assertLess(ov_d["ThermalPondOperator_CONUS_ZeroShot"]["water_rmse_c"], ov_d["EIA_FirstLaw_ZeroML"]["water_rmse_c"])
+        self.assertLess(ov_d["ThermalPondOperator_CONUS_ZeroShot"]["water_rmse_c"], ov_d["GlobalMetadataWeatherRidge"]["water_rmse_c"])
 
         m_e = res["exp_e_chronological_and_resolution"]["models"]
-        geo_8 = m_e["GeoThermalOperator_CONUS_SimToReal"]["metrics_by_res"]["8x8"]["water_rmse_c"]
+        geo_8 = m_e["ThermalPondOperator_CONUS_SimToReal"]["metrics_by_res"]["8x8"]["water_rmse_c"]
         unet_8 = m_e["UNet2d_CONUS_SimToReal"]["metrics_by_res"]["8x8"]["water_rmse_c"]
         fno_8 = m_e["FNO2d_CONUS_SimToReal"]["metrics_by_res"]["8x8"]["water_rmse_c"]
         self.assertLess(geo_8, unet_8)

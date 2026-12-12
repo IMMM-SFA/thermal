@@ -22,12 +22,16 @@ from thermal.conus_fleet import (
 )
 from thermal.conus_figures_ops import generate_all_conus_figures
 from thermal.conus_observational import run_all_observational
-from thermal.conus_operators import run_all_operators
+from thermal.conus_operators import run_all_operators, run_exp_g_ecostress_diurnal_fusion
+from thermal.ecostress import archive_conus_ecostress_and_match
 from thermal.operators_2d import (
     FNO2dSurrogate,
     GeoThermalOperator,
     SpectralDeepONet2d,
+    ThermalPondBlock,
+    ThermalPondOperator,
     UNet2dSurrogate,
+    load_pretrained_thermal_pond_operator,
 )
 from thermal.pond_physics import CoolingPondSimulator2D, PondConfig2D
 from thermal.river_data import ILLINOIS_RIVER_SITES, build_illinois_cascade_dataset
@@ -58,7 +62,10 @@ __all__ = [
     "CoolingPondSimulator2D",
     "PondConfig2D",
     "FNO2dSurrogate",
+    "ThermalPondBlock",
+    "ThermalPondOperator",
     "GeoThermalOperator",
+    "load_pretrained_thermal_pond_operator",
     "SpectralDeepONet2d",
     "UNet2dSurrogate",
     "ILLINOIS_COOLING_LAKES",

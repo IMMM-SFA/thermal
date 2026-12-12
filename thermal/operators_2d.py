@@ -181,7 +181,7 @@ class FNO2dSurrogate(nn.Module):
         return (anchor + delta) if anchor is not None else delta
 
 
-class GeoThermalBlock(nn.Module):
+class ThermalPondBlock(nn.Module):
     """
     Hybrid resolution-invariant block combining:
       1. Factorized spectral convolution (long-range plume transport across grids)
@@ -222,13 +222,13 @@ class GeoThermalBlock(nn.Module):
         return x + F.gelu(h)
 
 
-class GeoThermalOperator(nn.Module):
+class ThermalPondOperator(nn.Module):
     """
-    Primary creative 2D architecture: Physics-Informed Geometry-Aware Multi-Scale
-    Factorized Spectral Neural Operator.
+    Primary 2D cooling-pond architecture: Physics-Informed Geometry-Aware Multi-Scale
+    Factorized Spectral Neural Operator (formerly `GeoThermalOperator`).
 
     Explicitly tailored for cooling ponds with irregular shorelines, baffle dikes,
-    meteorological forcing, and fine-to-coarse MOSART-WM transfer:
+    meteorological/diurnal forcing, and fine-to-coarse MOSART-WM transfer:
       - Factorized spectral transport + mask-gated local dike/shoreline branch
       - FiLM conditioning on physical forcing scalars
       - Anchor-residual output (centered on T_eq or PDE physics prior for OOD stability)
@@ -246,7 +246,7 @@ class GeoThermalOperator(nn.Module):
         self.forcing_dim = forcing_dim
         self.lift = nn.Conv2d(in_channels + 2, width, kernel_size=1)
         self.blocks = nn.ModuleList(
-            [GeoThermalBlock(width, forcing_dim=forcing_dim, modes=modes) for _ in range(n_layers)]
+            [ThermalPondBlock(width, forcing_dim=forcing_dim, modes=modes) for _ in range(n_layers)]
         )
         self.head = nn.Sequential(
             nn.Conv2d(width, width, kernel_size=1),
@@ -269,6 +269,45 @@ class GeoThermalOperator(nn.Module):
             x = blk(x, w_mask, forcing)
         delta = self.head(x)
         return (anchor + delta) if anchor is not None else delta
+
+
+# Backward-compatible aliases for downstream callers (e.g., mosartwmpy export scripts)
+GeoThermalBlock = ThermalPondBlock
+GeoThermalOperator = ThermalPondOperator
+
+
+def load_pretrained_thermal_pond_operator(
+    variant: str = "diurnal_v2",
+    map_location: str = "cpu",
+) -> Tuple[ThermalPondOperator, Dict[str, object]]:
+    """
+    Load a packaged pretrained CONUS `ThermalPondOperator` checkpoint from `thermal/checkpoints/`.
+
+    Args:
+        variant: `"diurnal_v2"` (7-ch, 40-dim diurnal Landsat+ECOSTRESS, 28,064 params) or
+                 `"zeroshot_diurnal_v2"` (4-ch static geometry for unseen ponds, 28,004 params).
+        map_location: PyTorch device mapping for `torch.load`.
+
+    Returns:
+        `(model, metadata_dict)` with `model.eval()` ready for inference and normalization stats
+        (`forcing_mean`, `forcing_std`, `forcing_names`, `config`, etc.) in `metadata_dict`.
+    """
+    from pathlib import Path
+
+    ckpt_map = {
+        "diurnal_v2": "thermal_pond_conus_diurnal_v2.pt",
+        "zeroshot_diurnal_v2": "thermal_pond_conus_zeroshot_diurnal_v2.pt",
+    }
+    if variant not in ckpt_map:
+        raise ValueError(f"Unknown checkpoint variant {variant!r}; expected one of {sorted(ckpt_map)}")
+    ckpt_path = Path(__file__).resolve().parent / "checkpoints" / ckpt_map[variant]
+    ckpt = torch.load(ckpt_path, map_location=map_location, weights_only=False)
+    model = ThermalPondOperator(**ckpt["config"])
+    model.load_state_dict(ckpt["state_dict"])
+    model.eval()
+    meta = {k: v for k, v in ckpt.items() if k != "state_dict"}
+    meta["checkpoint_path"] = str(ckpt_path)
+    return model, meta
 
 
 class UNet2dSurrogate(nn.Module):

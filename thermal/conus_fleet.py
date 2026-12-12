@@ -1714,10 +1714,15 @@ def write_provenance_and_dictionary(
             "files": entries,
         }
 
-    # Discovery & Landsat patches: record counts, bytes, and per-complex aggregate SHA-256 of scene hashes
-    for sub_name in ("landsat_discovery", "landsat_scenes"):
+    # Discovery, Landsat, & ECOSTRESS patches: record counts, bytes, and aggregate SHA-256 of scene hashes
+    patch_dirs = ["landsat_discovery", "landsat_scenes"]
+    if (raw_dir / "ecostress_scenes").exists():
+        patch_dirs.append("ecostress_scenes")
+    for sub_name in patch_dirs:
         sub_p = raw_dir / sub_name
-        all_files = sorted(fp for fp in sub_p.rglob("*") if fp.is_file()) if sub_p.exists() else []
+        all_files = sorted(
+            fp for fp in sub_p.rglob("*") if fp.is_file() and not fp.name.endswith(".tmp")
+        ) if sub_p.exists() else []
         total_b = sum(fp.stat().st_size for fp in all_files)
         # Deterministic tree hash across every archived patch
         tree_h = hashlib.sha256()
@@ -1733,60 +1738,85 @@ def write_provenance_and_dictionary(
     cat_df = pd.read_csv(curated_dir / "plant_catalog.csv") if (curated_dir / "plant_catalog.csv").exists() else pd.DataFrame()
     cplx_df = pd.read_csv(curated_dir / "pond_complexes.csv") if (curated_dir / "pond_complexes.csv").exists() else pd.DataFrame()
     sc_df = pd.read_csv(curated_dir / "landsat_scene_catalog.csv") if (curated_dir / "landsat_scene_catalog.csv").exists() else pd.DataFrame()
+    eco_sc_df = pd.read_csv(curated_dir / "ecostress_scene_catalog.csv") if (curated_dir / "ecostress_scene_catalog.csv").exists() else pd.DataFrame()
+
+    primary_sources: List[Dict[str, object]] = [
+        {
+            "id": "eia860_eia923_pudl",
+            "name": "U.S. EIA Form 860 & Form 923 via Catalyst Cooperative PUDL Archive",
+            "version": "v2026.11.0",
+            "base_url": PUDL_BASE_URL,
+            "tables": list(PUDL_EIA_TABLES),
+            "license": "CC-BY-4.0 (PUDL) / U.S. Public Domain (EIA)",
+        },
+        {
+            "id": "nrc_reactor_status",
+            "name": "U.S. Nuclear Regulatory Commission Daily Power Reactor Status Reports",
+            "years": list(range(2018, 2026)),
+            "url_template": NRC_STATUS_URL_TMPL,
+            "license": "U.S. Public Domain (NRC)",
+        },
+        {
+            "id": "landsat_c2_l2_mpc",
+            "name": "USGS/NASA Landsat 8 & 9 Collection 2 Level-2 Surface Temperature & Optical Bands",
+            "stac_api": "https://planetarycomputer.microsoft.com/api/stac/v1",
+            "collection": "landsat-c2-l2",
+            "platforms": ["landsat-8", "landsat-9"],
+            "assets": ["lwir11", "qa_pixel", "green", "swir16"],
+            "calibration": "Single-scaled Collection 2 ST_B10 DN * 0.00341802 + 149.0 - 273.15 (rescale=False)",
+            "qa_rules": "QA_PIXEL Bits 0-5 excluded; water = QA Bit 7 OR MNDWI > 0.05; clear_frac >= 0.70; water_frac >= 0.03; T_water in [-5, 65] degC",
+            "projection": "Auto-selected WGS84 UTM zone EPSG per complex; 64x64 patches at complex-adaptive dx_m in {30,45,60,90,120,150,180} m",
+            "sampling": "Stratified across (year, quarter) buckets (2018-2025), cloud_cover < 20%, lowest cloud first",
+        },
+        {
+            "id": "open_meteo_era5",
+            "name": "ECMWF ERA5 Reanalysis Hourly Meteorology via Open-Meteo Historical Archive API",
+            "api_url": OPEN_METEO_ARCHIVE_URL,
+            "variables": list(HOURLY_VARS),
+            "derived_physics": ["WetBulb_C (Stull 2011)", "K_s_W_m2_K & T_eq_C (Edinger/Brady 1968-69)"],
+            "license": "CC-BY-4.0 / Copernicus C3S ERA5",
+        },
+    ]
+    if len(eco_sc_df) > 0:
+        primary_sources.append(
+            {
+                "id": "ecostress_c2_l2t_lpdaac",
+                "name": "NASA/JPL ECOSTRESS Collection 2 Level-2 Tiled Land Surface Temperature & Emissivity (ECO_L2T_LSTE v002)",
+                "cmr_api": "https://cmr.earthdata.nasa.gov/search/granules.umm_json",
+                "short_name": "ECO_L2T_LSTE",
+                "version": "002",
+                "doi": "10.5067/ECOSTRESS/ECO_L2T_LSTE.002",
+                "assets": ["LST", "cloud", "QC", "LST_err"],
+                "calibration": "Collection 2 TES LST float32 Kelvin - 273.15 (native 70 m UTM COG)",
+                "qa_rules": "cloud == 0; mandatory QC bits 0-1 <= 1; LST_err <= 4.0 K; consensus Landsat water coverage >= 0.70; T_water in [-5, 65] degC; T_med >= 0.5 C; std <= 12 C; cirrus cold floor T_med >= T_eq_72h - 4.0 C",
+                "projection": "Reprojected onto exact per-complex Landsat 64x64 UTM grid (same EPSG, dx_m, and pixel origin)",
+                "sampling": "Diurnal-stratified across 4 local-solar-time bins (00-06, 06-12, 12-18, 18-24h), 4 quarters, and 2018-2023 train / 2024-2025 holdout splits",
+                "license": "NASA Open Data / Earthdata Login",
+            }
+        )
+
+    fleet_summary: Dict[str, object] = {
+        "total_plants": int(len(cat_df)),
+        "tier1_primary_active": int((cat_df["fleet_tier"] == "tier1_primary_active").sum()) if len(cat_df) else 0,
+        "tier2_extended_active": int((cat_df["fleet_tier"] == "tier2_extended_active").sum()) if len(cat_df) else 0,
+        "tier3_retired_2018_2025": int((cat_df["fleet_tier"] == "tier3_retired_2018_2025").sum()) if len(cat_df) else 0,
+        "unique_pond_complexes": int(len(cplx_df)),
+        "states_covered": sorted(cat_df["state"].dropna().unique().tolist()) if len(cat_df) else [],
+        "accepted_landsat_scenes": int(sc_df["accepted"].sum()) if len(sc_df) else 0,
+        "queried_landsat_scenes": int(len(sc_df)),
+    }
+    if len(eco_sc_df) > 0:
+        fleet_summary["accepted_ecostress_scenes"] = int(eco_sc_df["accepted"].sum())
+        fleet_summary["queried_ecostress_scenes"] = int(len(eco_sc_df))
 
     provenance = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0" if len(eco_sc_df) > 0 else "1.0.0",
         "created_utc": now_utc,
         "study_title": "CONUS Thermoelectric Power Plant Cooling-Pond Thermal Dynamics & Condenser Efficiency Archive",
         "spatial_coverage": "Contiguous United States (CONUS)",
         "temporal_coverage": {"start_date": "2018-01-01", "end_date": "2025-12-31"},
-        "fleet_summary": {
-            "total_plants": int(len(cat_df)),
-            "tier1_primary_active": int((cat_df["fleet_tier"] == "tier1_primary_active").sum()) if len(cat_df) else 0,
-            "tier2_extended_active": int((cat_df["fleet_tier"] == "tier2_extended_active").sum()) if len(cat_df) else 0,
-            "tier3_retired_2018_2025": int((cat_df["fleet_tier"] == "tier3_retired_2018_2025").sum()) if len(cat_df) else 0,
-            "unique_pond_complexes": int(len(cplx_df)),
-            "states_covered": sorted(cat_df["state"].dropna().unique().tolist()) if len(cat_df) else [],
-            "accepted_landsat_scenes": int(sc_df["accepted"].sum()) if len(sc_df) else 0,
-            "queried_landsat_scenes": int(len(sc_df)),
-        },
-        "primary_data_sources": [
-            {
-                "id": "eia860_eia923_pudl",
-                "name": "U.S. EIA Form 860 & Form 923 via Catalyst Cooperative PUDL Archive",
-                "version": "v2026.11.0",
-                "base_url": PUDL_BASE_URL,
-                "tables": list(PUDL_EIA_TABLES),
-                "license": "CC-BY-4.0 (PUDL) / U.S. Public Domain (EIA)",
-            },
-            {
-                "id": "nrc_reactor_status",
-                "name": "U.S. Nuclear Regulatory Commission Daily Power Reactor Status Reports",
-                "years": list(range(2018, 2026)),
-                "url_template": NRC_STATUS_URL_TMPL,
-                "license": "U.S. Public Domain (NRC)",
-            },
-            {
-                "id": "landsat_c2_l2_mpc",
-                "name": "USGS/NASA Landsat 8 & 9 Collection 2 Level-2 Surface Temperature & Optical Bands",
-                "stac_api": "https://planetarycomputer.microsoft.com/api/stac/v1",
-                "collection": "landsat-c2-l2",
-                "platforms": ["landsat-8", "landsat-9"],
-                "assets": ["lwir11", "qa_pixel", "green", "swir16"],
-                "calibration": "Single-scaled Collection 2 ST_B10 DN * 0.00341802 + 149.0 - 273.15 (rescale=False)",
-                "qa_rules": "QA_PIXEL Bits 0-5 excluded; water = QA Bit 7 OR MNDWI > 0.05; clear_frac >= 0.70; water_frac >= 0.03; T_water in [-5, 65] degC",
-                "projection": "Auto-selected WGS84 UTM zone EPSG per complex; 64x64 patches at complex-adaptive dx_m in {30,45,60,90,120,150,180} m",
-                "sampling": "Stratified across (year, quarter) buckets (2018-2025), cloud_cover < 20%, lowest cloud first",
-            },
-            {
-                "id": "open_meteo_era5",
-                "name": "ECMWF ERA5 Reanalysis Hourly Meteorology via Open-Meteo Historical Archive API",
-                "api_url": OPEN_METEO_ARCHIVE_URL,
-                "variables": list(HOURLY_VARS),
-                "derived_physics": ["WetBulb_C (Stull 2011)", "K_s_W_m2_K & T_eq_C (Edinger/Brady 1968-69)"],
-                "license": "CC-BY-4.0 / Copernicus C3S ERA5",
-            },
-        ],
+        "fleet_summary": fleet_summary,
+        "primary_data_sources": primary_sources,
         "curated_datasets": curated_files,
         "raw_archive_inventory": raw_inventory,
     }
@@ -1845,6 +1875,12 @@ Analysis-ready scene-level table pairing every accepted Landsat 8/9 thermal scen
 - Complex-aggregated operational heat rejection (`q_reject_effective_mwth`, using NRC 3-day daily power for nuclear complexes and EIA-923 prime-mover heat balance for fossil/CCGT complexes)
 - Zero-ML First-Law Ryan–Harleman equilibrium water temperature (`first_law_t_lake_c`)
 - Monthly EIA-923 Schedule 8D in-situ intake & discharge temperatures (`eia_intake_avg_c`, `eia_disch_avg_c`) strictly for cross-sensor validation.
+
+## 8. `ecostress_scene_catalog.csv` & `ecostress_overpass_matched.csv`
+Diurnal 70 m NASA/JPL ECOSTRESS Collection 2 (`ECO_L2T_LSTE` v002) archive co-registered pixel-for-pixel onto each complex's exact Landsat `64×64` UTM grid (`2018–2025`):
+- `local_solar_hour` (`[0, 24)`) and `diurnal_bin` (`night_00_06`, `morning_06_12`, `afternoon_12_18`, `evening_18_24`)
+- `qa_water_coverage` (fraction of Landsat consensus lake pixels passing ECOSTRESS clear-sky `cloud == 0`, mandatory `QC` bits `0–1 <= 1`, and `LST_err <= 4.0 K`) and `lst_err_med_k`
+- Identical ERA5, EIA-860/923, NRC, and First-Law Ryan–Harleman columns as `overpass_matched_dataset.csv` for seamless multi-sensor diurnal fusion in `ThermalPondOperator`.
 """
     dict_path = curated_dir / "DATA_DICTIONARY.md"
     dict_path.write_text(dict_md)
@@ -1854,12 +1890,18 @@ Analysis-ready scene-level table pairing every accepted Landsat 8/9 thermal scen
     total_raw_mb = sum(
         v.get("total_bytes", 0) for v in raw_inventory.values() if isinstance(v, dict)
     ) / 1.0e6
+    eco_line = ""
+    if fs.get("accepted_ecostress_scenes", 0):
+        eco_line = (
+            f"\n- **ECOSTRESS Diurnal Thermal Imagery:** **{fs['accepted_ecostress_scenes']} calibrated 70 m UTM diurnal scenes** "
+            f"accepted (from {fs['queried_ecostress_scenes']} diurnal-stratified `ECO_L2T_LSTE` v002 candidates across all 4 local-solar-time windows)."
+        )
     readme_md = f"""# CONUS Power Plant Cooling-Pond Thermal Archive
 
 - **Created (UTC):** `{now_utc}`
 - **Coverage:** {fs['total_plants']} CONUS thermoelectric plants ({fs['tier1_primary_active']} Tier 1 primary active, {fs['tier2_extended_active']} Tier 2 extended active, {fs['tier3_retired_2018_2025']} Tier 3 retired during 2018–2025) across **{fs['unique_pond_complexes']} physical cooling-pond complexes** in **{len(fs['states_covered'])} U.S. states** (`2018–2025`).
-- **Landsat 8/9 Thermal Imagery:** **{fs['accepted_landsat_scenes']} calibrated UTM thermal scenes** accepted (from {fs['queried_landsat_scenes']} stratified low-cloud queries).
-- **Local Raw Source Archive:** `data/archive/raw/` ({total_raw_mb:.1f} MB verbatim PUDL Parquet, NRC daily status files, hourly ERA5 Parquet, and calibrated 64×64 Landsat `.npz` patches — git-ignored, cryptographically verified via SHA-256 in [`DATA_PROVENANCE.json`](DATA_PROVENANCE.json)).
+- **Landsat 8/9 Thermal Imagery:** **{fs['accepted_landsat_scenes']} calibrated UTM thermal scenes** accepted (from {fs['queried_landsat_scenes']} stratified low-cloud queries).{eco_line}
+- **Local Raw Source Archive:** `data/archive/raw/` ({total_raw_mb:.1f} MB verbatim PUDL Parquet, NRC daily status files, hourly ERA5 Parquet, and calibrated 64×64 Landsat/ECOSTRESS `.npz` patches — git-ignored, cryptographically verified via SHA-256 in [`DATA_PROVENANCE.json`](DATA_PROVENANCE.json)).
 
 ## Reproducing or Re-Hydrating the Full Archive
 
@@ -1867,7 +1909,7 @@ Analysis-ready scene-level table pairing every accepted Landsat 8/9 thermal scen
 python -m thermal.conus_fleet --stage all
 ```
 
-Individual stages (`eia`, `discover`, `era5`, `landsat`, `manifest`) are crash-safe and resumable.
+Individual stages (`eia`, `discover`, `era5`, `landsat`, `ecostress`, `manifest`) are crash-safe and resumable.
 See [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) for schema details and [`DATA_PROVENANCE.json`](DATA_PROVENANCE.json) for full source URLs, versions, QA thresholds, and SHA-256 checksums.
 """
     readme_path = curated_dir / "README.md"
@@ -1884,7 +1926,7 @@ def main(argv: Optional[List[str]] = None) -> None:
     parser = argparse.ArgumentParser(description="Build & archive the full CONUS cooling-pond dataset.")
     parser.add_argument(
         "--stage",
-        choices=["eia", "discover", "era5", "landsat_extract", "landsat", "manifest", "all"],
+        choices=["eia", "discover", "era5", "landsat_extract", "landsat", "ecostress", "manifest", "all"],
         default="all",
     )
     parser.add_argument("--max-scenes", type=int, default=32)
@@ -1903,6 +1945,10 @@ def main(argv: Optional[List[str]] = None) -> None:
         )
     if args.stage in ("landsat", "all"):
         archive_conus_landsat_and_match(max_scenes_per_complex=args.max_scenes, max_workers=args.workers)
+    if args.stage == "ecostress":
+        from thermal.ecostress import archive_conus_ecostress_and_match
+
+        archive_conus_ecostress_and_match(max_workers=max(args.workers, 8))
     if args.stage in ("manifest", "all"):
         write_provenance_and_dictionary()
 

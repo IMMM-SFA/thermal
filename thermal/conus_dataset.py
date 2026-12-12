@@ -64,8 +64,34 @@ def powerhouse_proximity_map(
     return np.exp(-dist_m / scale_m).astype(np.float32)
 
 
-def _extract_forcing_matrix(df: pd.DataFrame) -> Tuple[np.ndarray, List[str]]:
-    """Build 30-dim strictly public ERA5 + EIA-860/923 + NRC + First-Law forcing vector."""
+def _compute_solar_hour_series(dt_utc: pd.Series, lon_deg: pd.Series) -> np.ndarray:
+    """Compute local solar hour in [0, 24) from UTC timestamps and longitudes."""
+    ts = pd.to_datetime(dt_utc, format="ISO8601", utc=True)
+    utc_hr = ts.dt.hour.to_numpy(dtype=np.float64) + ts.dt.minute.to_numpy(dtype=np.float64) / 60.0 + ts.dt.second.to_numpy(dtype=np.float64) / 3600.0
+    lon = lon_deg.fillna(-95.0).to_numpy(dtype=np.float64)
+    return ((utc_hr + lon / 15.0) % 24.0).astype(np.float32)
+
+
+def _diurnal_bin_array(solar_hour: np.ndarray) -> np.ndarray:
+    h = np.asarray(solar_hour, dtype=np.float32) % 24.0
+    out = np.full(len(h), "evening_18_24", dtype=object)
+    out[h < 18.0] = "afternoon_12_18"
+    out[h < 12.0] = "morning_06_12"
+    out[h < 6.0] = "night_00_06"
+    return out
+
+
+def _extract_forcing_matrix(
+    df: pd.DataFrame,
+    include_diurnal: bool = False,
+) -> Tuple[np.ndarray, List[str]]:
+    """
+    Build strictly public ERA5 + EIA-860/923 + NRC + First-Law forcing vector:
+      - `include_diurnal=False` (default): 34-dim Landsat-compatible vector.
+      - `include_diurnal=True`: 40-dim multi-sensor diurnal vector adding local solar phase
+        (`solar_hour_sin`, `solar_hour_cos`), `is_daytime`, diurnal warm-layer proxy
+        `log1p(Shortwave_inst / max(Wind_inst, 0.5))`, `diurnal_air_anom_c`, and `is_ecostress`.
+    """
     cols_raw = [
         "AirTemp_inst_C", "WetBulb_inst_C", "T_eq_inst_C", "K_s_inst", "Shortwave_inst_Wm2", "Wind_inst_ms",
         "AirTemp_24h_C", "WetBulb_24h_C", "T_eq_24h_C", "K_s_24h", "Shortwave_24h_Wm2", "Wind_24h_ms",
@@ -89,6 +115,23 @@ def _extract_forcing_matrix(df: pd.DataFrame) -> Tuple[np.ndarray, List[str]]:
         ("fl_k_s_eff", df["first_law_k_s_eff_w_m2_k"].fillna(30.0).to_numpy()),
         ("log2_dx_ratio", np.log2(np.maximum(df["dx_m"].fillna(60.0).to_numpy(), 15.0) / 60.0)),
     ]
+    if include_diurnal:
+        sh = df["local_solar_hour"].fillna(10.5).to_numpy(dtype=np.float32)
+        ang = (2.0 * np.pi * sh / 24.0).astype(np.float32)
+        sw_inst = np.maximum(df["Shortwave_inst_Wm2"].fillna(0.0).to_numpy(dtype=np.float32), 0.0)
+        w_inst = np.maximum(df["Wind_inst_ms"].fillna(2.5).to_numpy(dtype=np.float32), 0.5)
+        air_anom = (df["AirTemp_inst_C"].fillna(0.0) - df["AirTemp_24h_C"].fillna(0.0)).to_numpy(dtype=np.float32)
+        sensor_col = df["sensor"].astype(str).str.lower() if "sensor" in df.columns else pd.Series(["landsat"] * len(df))
+        derived.extend(
+            [
+                ("solar_hour_sin", np.sin(ang)),
+                ("solar_hour_cos", np.cos(ang)),
+                ("is_daytime", (sw_inst > 10.0).astype(np.float32)),
+                ("skin_warm_proxy", np.log1p(sw_inst / w_inst)),
+                ("diurnal_air_anom_c", air_anom),
+                ("is_ecostress", (sensor_col == "ecostress").to_numpy(dtype=np.float32)),
+            ]
+        )
     for name, arr in derived:
         feats.append(np.asarray(arr, dtype=np.float32))
         names.append(name)
@@ -101,10 +144,33 @@ def load_conus_scene_dataset(
     data_dir: Path = DEFAULT_DATA_DIR,
     raw_dir: Path = DEFAULT_RAW_DIR,
     min_scenes: int = 1,
+    include_ecostress: bool = False,
+    include_diurnal_features: bool = False,
 ) -> Dict[str, Any]:
     ov = pd.read_csv(data_dir / "overpass_matched_dataset.csv")
     cx = pd.read_csv(data_dir / "pond_complexes.csv").set_index("pond_complex_id")
-    ov["year"] = pd.to_datetime(ov["datetime_utc"], utc=True).dt.year
+    ov["sensor"] = "landsat"
+    lon_map = cx["pond_center_lon"].fillna(cx["plant_longitude"]).to_dict()
+    ov["local_solar_hour"] = _compute_solar_hour_series(
+        ov["datetime_utc"], ov["pond_complex_id"].map(lon_map)
+    )
+    ov["diurnal_bin"] = _diurnal_bin_array(ov["local_solar_hour"].to_numpy())
+
+    if include_ecostress:
+        eco_path = data_dir / "ecostress_overpass_matched.csv"
+        if eco_path.exists():
+            eco = pd.read_csv(eco_path)
+            if len(eco) > 0:
+                eco["sensor"] = "ecostress"
+                if "local_solar_hour" not in eco.columns:
+                    eco["local_solar_hour"] = _compute_solar_hour_series(
+                        eco["datetime_utc"], eco["pond_complex_id"].map(lon_map)
+                    )
+                if "diurnal_bin" not in eco.columns:
+                    eco["diurnal_bin"] = _diurnal_bin_array(eco["local_solar_hour"].to_numpy())
+                ov = pd.concat([ov, eco], ignore_index=True, sort=False)
+
+    ov["year"] = pd.to_datetime(ov["datetime_utc"], format="ISO8601", utc=True).dt.year
 
     counts = ov.groupby("pond_complex_id")["item_id"].transform("count")
     ov = ov[counts >= int(min_scenes)].reset_index(drop=True)
@@ -121,13 +187,17 @@ def load_conus_scene_dataset(
         wmasks[i] = m.astype(np.float32)
 
     # Static zero-leakage per-complex optical/geographic geometry maps
+    # When fusing Landsat + ECOSTRESS, derive consensus shoreline strictly from Landsat optical masks
+    is_ls = (ov["sensor"] == "landsat").to_numpy()
     spatial4 = np.zeros((n, 4, 64, 64), dtype=np.float32)
     consensus_by_cx: Dict[str, np.ndarray] = {}
     for cid, idxs in ov.groupby("pond_complex_id").groups.items():
         idx_arr = np.asarray(list(idxs), dtype=np.int64)
-        cons = (wmasks[idx_arr].mean(axis=0) >= 0.40)
+        ls_idx = idx_arr[is_ls[idx_arr]]
+        mask_src = ls_idx if len(ls_idx) >= 2 else idx_arr
+        cons = (wmasks[mask_src].mean(axis=0) >= 0.40)
         if cons.sum() < 16:
-            cons = (wmasks[idx_arr].mean(axis=0) > 0.15)
+            cons = (wmasks[mask_src].mean(axis=0) > 0.15)
         consensus_by_cx[str(cid)] = cons
         shore = bfs_shore_distance(cons)
         cmeta = cx.loc[cid]
@@ -145,7 +215,8 @@ def load_conus_scene_dataset(
             spatial4[k, 2] = prox * wm
             spatial4[k, 3] = scale_val * wm
 
-    forcing, forcing_names = _extract_forcing_matrix(ov)
+    use_diurnal = bool(include_diurnal_features or include_ecostress)
+    forcing, forcing_names = _extract_forcing_matrix(ov, include_diurnal=use_diurnal)
     fl_anchor = np.broadcast_to(
         ov["first_law_t_lake_c"].to_numpy(dtype=np.float32)[:, None, None, None], (n, 1, 64, 64)
     ).copy()
@@ -164,6 +235,7 @@ def load_conus_scene_dataset(
         "fl_anchor": fl_anchor,                # (N, 1, 64, 64)
         "teq_anchor": teq_anchor,              # (N, 1, 64, 64)
         "consensus_by_cx": consensus_by_cx,
+        "is_ecostress": (ov["sensor"] == "ecostress").to_numpy(dtype=bool),
     }
 
 

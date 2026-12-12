@@ -4492,7 +4492,7 @@
         "rankine_eff_mae_pct_pts": 0.1723748661170472,
         "n_params": 156681
       },
-      "GeoThermalOperator_CONUS_ZeroShot": {
+      "ThermalPondOperator_CONUS_ZeroShot": {
         "n_scenes": 2598,
         "water_rmse_c": 3.08636792525771,
         "water_mae_c": 2.1742638794621048,
@@ -4531,7 +4531,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 0.10902671437514455
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 665,
           "water_rmse_c": 3.2830021216266116,
           "water_mae_c": 2.293894222084217,
@@ -4568,7 +4568,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 0.25586993720207074
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 1933,
           "water_rmse_c": 3.0384156264574376,
           "water_mae_c": 2.1462104477559847,
@@ -4607,7 +4607,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 0.11336255042637434
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 1157,
           "water_rmse_c": 3.386078937044901,
           "water_mae_c": 2.29973042039488,
@@ -4644,7 +4644,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 0.1447346568667273
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 426,
           "water_rmse_c": 2.722241850193021,
           "water_mae_c": 1.9855866244972091,
@@ -4681,7 +4681,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 0.11915063335332371
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 707,
           "water_rmse_c": 2.431116044996666,
           "water_mae_c": 1.7571073628408218,
@@ -4718,7 +4718,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 0.2646530363103543
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 277,
           "water_rmse_c": 3.5610361925372493,
           "water_mae_c": 2.695900613933561,
@@ -4755,7 +4755,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 6.991404198831128
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 31,
           "water_rmse_c": 5.500075750693088,
           "water_mae_c": 4.824229926556278,
@@ -4794,7 +4794,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 0.17154495685528487
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 156,
           "water_rmse_c": 3.8609019457691125,
           "water_mae_c": 2.714631777775789,
@@ -4831,7 +4831,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 0.08508720665178449
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 571,
           "water_rmse_c": 3.0502286293738257,
           "water_mae_c": 2.2245861570514602,
@@ -4868,7 +4868,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 0.10921616445888173
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 22,
           "water_rmse_c": 3.3249573248911695,
           "water_mae_c": 2.6824477915545457,
@@ -4905,7 +4905,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 0.14579934409902065
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 1185,
           "water_rmse_c": 2.6249201652174716,
           "water_mae_c": 1.825011569486472,
@@ -4942,7 +4942,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 0.14449553170674284
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 426,
           "water_rmse_c": 3.1745919892786563,
           "water_mae_c": 2.3833335253697765,
@@ -4979,7 +4979,7 @@
           "spatial_r2": null,
           "rankine_eff_mae_pct_pts": 1.0715271870629126
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 238,
           "water_rmse_c": 4.335874739166652,
           "water_mae_c": 2.90505304455971,
@@ -5029,7 +5029,7 @@
           "spatial_r2": 0.007983744053908235,
           "rankine_eff_mae_pct_pts": 0.061495815004621236
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 28,
           "water_rmse_c": 6.171023441215999,
           "water_mae_c": 4.89592765965392,
@@ -5077,7 +5077,7 @@
           "spatial_r2": 0.057898742624111814,
           "rankine_eff_mae_pct_pts": 0.08634891774919298
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 27,
           "water_rmse_c": 3.2323883179447823,
           "water_mae_c": 2.5803701392281524,
@@ -5125,7 +5125,7 @@
           "spatial_r2": 0.04409426370965242,
           "rankine_eff_mae_pct_pts": 0.12849823192313867
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 27,
           "water_rmse_c": 4.279293862837143,
           "water_mae_c": 3.556761765891247,
@@ -5173,7 +5173,7 @@
           "spatial_r2": 0.03658025472339869,
           "rankine_eff_mae_pct_pts": 0.03326272964477539
         },
-        "GeoThermalOperator_CONUS_ZeroShot": {
+        "ThermalPondOperator_CONUS_ZeroShot": {
           "n_scenes": 25,
           "water_rmse_c": 3.0784129775066704,
           "water_mae_c": 2.345116104233962,
@@ -5388,7 +5388,7 @@
           }
         }
       },
-      "GeoThermalOperator_NoPhi": {
+      "ThermalPondOperator_NoPhi": {
         "n_params": 27704,
         "metrics_by_res": {
           "64x64": {
@@ -5437,7 +5437,7 @@
           }
         }
       },
-      "GeoThermalOperator_CONUS_SimToReal": {
+      "ThermalPondOperator_CONUS_SimToReal": {
         "n_params": 27704,
         "metrics_by_res": {
           "64x64": {
@@ -5488,5 +5488,1731 @@
       }
     },
     "examples_npz": "artifacts/benchmarks/conus_plume_examples.npz"
+  },
+  "exp_g_ecostress_diurnal_fusion": {
+    "n_complexes_chronological": 93,
+    "n_train_total": 2882,
+    "n_train_landsat": 1927,
+    "n_train_ecostress": 955,
+    "n_test_total": 1090,
+    "n_test_landsat": 676,
+    "n_test_ecostress": 414,
+    "forcing_dim": 40,
+    "epochs": 36,
+    "elapsed_s": 4517.944675207138,
+    "observational_diurnal": {
+      "counts": {
+        "n_landsat_total": 2603,
+        "n_ecostress_total": 1369,
+        "n_ecostress_complexes": 89,
+        "n_ecostress_train_le_2023": 955,
+        "n_ecostress_test_ge_2024": 414,
+        "n_combined_total": 3972
+      },
+      "diurnal_cycle": {
+        "night_00_06": {
+          "n_scenes": 297,
+          "n_complexes": 83,
+          "median_excess_over_teq72_c": 0.6618029077847822,
+          "median_p15_excess_over_teq72_c": -2.41382206810845,
+          "median_plume_spread_c": 4.981376647949222,
+          "median_lst_err_k": 1.440000057220459
+        },
+        "morning_06_12": {
+          "n_scenes": 379,
+          "n_complexes": 89,
+          "median_excess_over_teq72_c": 4.097103398707178,
+          "median_p15_excess_over_teq72_c": 2.3705825143390236,
+          "median_plume_spread_c": 4.665252685546875,
+          "median_lst_err_k": 1.440000057220459
+        },
+        "afternoon_12_18": {
+          "n_scenes": 386,
+          "n_complexes": 88,
+          "median_excess_over_teq72_c": 4.870291219817268,
+          "median_p15_excess_over_teq72_c": 3.486964659558401,
+          "median_plume_spread_c": 4.4651918411254865,
+          "median_lst_err_k": 1.3799999952316284
+        },
+        "evening_18_24": {
+          "n_scenes": 307,
+          "n_complexes": 88,
+          "median_excess_over_teq72_c": 0.8886810673607712,
+          "median_p15_excess_over_teq72_c": -1.302313168843586,
+          "median_plume_spread_c": 4.493741989135746,
+          "median_lst_err_k": 1.559999942779541
+        }
+      },
+      "eia923_intake_validation": {
+        "landsat_all": {
+          "n": 1654,
+          "rmse": 4.73703961162148,
+          "mae": 3.2166550514030345,
+          "bias": 0.28252073703183206,
+          "r": 0.8409692604387385,
+          "r2": 0.6169213961282849
+        },
+        "ecostress_all": {
+          "n": 818,
+          "rmse": 6.420703232691382,
+          "mae": 4.811582526624713,
+          "bias": -2.0863944825190153,
+          "r": 0.760180050092198,
+          "r2": 0.4214993533970085
+        },
+        "ecostress_by_diurnal_bin": {
+          "night_00_06": {
+            "n": 179,
+            "rmse": 7.50291507384482,
+            "mae": 6.229881272598649,
+            "bias": -5.210307846041218,
+            "r": 0.7782240004110739,
+            "r2": 0.17584095115126686,
+            "n_complexes": 51
+          },
+          "morning_06_12": {
+            "n": 227,
+            "rmse": 4.975240553969535,
+            "mae": 3.881968830279832,
+            "bias": -1.0458054042274352,
+            "r": 0.8327677375103194,
+            "r2": 0.6286533901686,
+            "n_complexes": 58
+          },
+          "afternoon_12_18": {
+            "n": 222,
+            "rmse": 6.261206019094553,
+            "mae": 4.03352144455508,
+            "bias": 0.6944873825754759,
+            "r": 0.7346717285053658,
+            "r2": 0.38095346958924925,
+            "n_complexes": 57
+          },
+          "evening_18_24": {
+            "n": 190,
+            "rmse": 7.005219276614722,
+            "mae": 5.495142493784777,
+            "bias": -3.635810286480549,
+            "r": 0.789793179495625,
+            "r2": 0.4431477881790422,
+            "n_complexes": 56
+          }
+        }
+      },
+      "near_coincident_morning_48h_cross_cal": {
+        "n_pairs": 25,
+        "water_median": {
+          "n": 25,
+          "rmse": 3.723599332793498,
+          "mae": 2.87630126953125,
+          "bias": 0.28750122070312484,
+          "r": 0.8687061768367172,
+          "r2": 0.750687832974285
+        },
+        "water_p15": {
+          "n": 25,
+          "rmse": 3.5078040894567075,
+          "mae": 2.6325675201416017,
+          "bias": -0.07525657653808601,
+          "r": 0.879035261232502,
+          "r2": 0.7685995275531635
+        }
+      }
+    },
+    "chronological_2024_2025": {
+      "EIA_FirstLaw_PDE_Prior": {
+        "n_params": 0,
+        "combined_by_res": {
+          "64x64": {
+            "n_scenes": 1090,
+            "water_rmse_c": 4.09378888105424,
+            "water_mae_c": 3.042463408221888,
+            "bulk_mean_mae_c": 2.7670297453210657,
+            "bulk_r": 0.9111819358341453,
+            "intake_p15_mae_c": 3.172437069809765,
+            "hotspot_p95_mae_c": 3.3252737179589924,
+            "spatial_r2": 0.1534401770882195,
+            "rankine_eff_mae_pct_pts": 0.30689099239646844
+          },
+          "32x32": {
+            "n_scenes": 1090,
+            "water_rmse_c": 4.381686692790803,
+            "water_mae_c": 3.2536226877676078,
+            "bulk_mean_mae_c": 2.8823668798457636,
+            "bulk_r": 0.9039550412633104,
+            "intake_p15_mae_c": 3.3520981877563742,
+            "hotspot_p95_mae_c": 3.62051044880797,
+            "spatial_r2": 0.15134233261155633,
+            "rankine_eff_mae_pct_pts": 0.2787791397593437
+          },
+          "16x16": {
+            "n_scenes": 1090,
+            "water_rmse_c": 4.0886173501858085,
+            "water_mae_c": 3.0586430604567374,
+            "bulk_mean_mae_c": 2.8206467774191513,
+            "bulk_r": 0.9090809124218607,
+            "intake_p15_mae_c": 3.1109913798665345,
+            "hotspot_p95_mae_c": 3.2275174582715427,
+            "spatial_r2": 0.20477307223481592,
+            "rankine_eff_mae_pct_pts": 0.3038753364064278
+          },
+          "8x8": {
+            "n_scenes": 1060,
+            "water_rmse_c": 3.8476082935565032,
+            "water_mae_c": 2.892632746499614,
+            "bulk_mean_mae_c": 2.7654373581781595,
+            "bulk_r": 0.9097213792329687,
+            "intake_p15_mae_c": 2.9469761870871736,
+            "hotspot_p95_mae_c": 3.0051943935903735,
+            "spatial_r2": 0.2923427846843144,
+            "rankine_eff_mae_pct_pts": 0.3393154296110261
+          }
+        },
+        "landsat_by_res": {
+          "64x64": {
+            "n_scenes": 676,
+            "water_rmse_c": 3.427264626627777,
+            "water_mae_c": 2.54087257033424,
+            "bulk_mean_mae_c": 2.1677027247182536,
+            "bulk_r": 0.9404460675395026,
+            "intake_p15_mae_c": 2.4577296333552816,
+            "hotspot_p95_mae_c": 3.0690850524507325,
+            "spatial_r2": 0.15062034043350184,
+            "rankine_eff_mae_pct_pts": 0.260391020210537
+          },
+          "32x32": {
+            "n_scenes": 676,
+            "water_rmse_c": 3.7451046904482723,
+            "water_mae_c": 2.741218488964938,
+            "bulk_mean_mae_c": 2.2601079881132575,
+            "bulk_r": 0.9394451751132519,
+            "intake_p15_mae_c": 2.651881320593801,
+            "hotspot_p95_mae_c": 3.4583185694274103,
+            "spatial_r2": 0.14219101158927255,
+            "rankine_eff_mae_pct_pts": 0.26468721896233643
+          },
+          "16x16": {
+            "n_scenes": 676,
+            "water_rmse_c": 3.316700850653932,
+            "water_mae_c": 2.489840083951816,
+            "bulk_mean_mae_c": 2.1953000115746377,
+            "bulk_r": 0.9403377614071764,
+            "intake_p15_mae_c": 2.3686094768246164,
+            "hotspot_p95_mae_c": 2.907534473032288,
+            "spatial_r2": 0.22002450813346675,
+            "rankine_eff_mae_pct_pts": 0.2572591752695614
+          },
+          "8x8": {
+            "n_scenes": 657,
+            "water_rmse_c": 3.0622862081269893,
+            "water_mae_c": 2.3264458643022596,
+            "bulk_mean_mae_c": 2.1687698878645945,
+            "bulk_r": 0.9389254230989196,
+            "intake_p15_mae_c": 2.2352859772050038,
+            "hotspot_p95_mae_c": 2.6486636015877147,
+            "spatial_r2": 0.32650126662330975,
+            "rankine_eff_mae_pct_pts": 0.25655035286733546
+          }
+        },
+        "ecostress_by_res": {
+          "64x64": {
+            "n_scenes": 414,
+            "water_rmse_c": 4.9683222165887075,
+            "water_mae_c": 3.8354406248324833,
+            "bulk_mean_mae_c": 3.745641015677348,
+            "bulk_r": 0.893037766340254,
+            "intake_p15_mae_c": 4.339447280059114,
+            "hotspot_p95_mae_c": 3.743591442315475,
+            "spatial_r2": 0.15804454805099524,
+            "rankine_eff_mae_pct_pts": 0.3828184832121439
+          },
+          "32x32": {
+            "n_scenes": 414,
+            "water_rmse_c": 5.238406605620655,
+            "water_mae_c": 4.069936900085014,
+            "bulk_mean_mae_c": 3.898422461515267,
+            "bulk_r": 0.8850517354712351,
+            "intake_p15_mae_c": 4.49544746843729,
+            "hotspot_p95_mae_c": 3.885345498231298,
+            "spatial_r2": 0.16635760691025492,
+            "rankine_eff_mae_pct_pts": 0.30178913603658264
+          },
+          "16x16": {
+            "n_scenes": 414,
+            "water_rmse_c": 5.080835647111025,
+            "water_mae_c": 3.9639554665424006,
+            "bulk_mean_mae_c": 3.84174439507831,
+            "bulk_r": 0.8900010739827763,
+            "intake_p15_mae_c": 4.323189849567831,
+            "hotspot_p95_mae_c": 3.750001753010036,
+            "spatial_r2": 0.17963989914021766,
+            "rankine_eff_mae_pct_pts": 0.37999254637870233
+          },
+          "8x8": {
+            "n_scenes": 403,
+            "water_rmse_c": 4.840336782430932,
+            "water_mae_c": 3.7925200556669143,
+            "bulk_mean_mae_c": 3.7381681968779406,
+            "bulk_r": 0.8895571332321108,
+            "intake_p15_mae_c": 4.107225487068776,
+            "hotspot_p95_mae_c": 3.5864369006517802,
+            "spatial_r2": 0.23781058889845633,
+            "rankine_eff_mae_pct_pts": 0.4742450956671173
+          }
+        },
+        "ecostress_by_diurnal_64": {
+          "night_00_06": {
+            "n_scenes": 110,
+            "water_rmse_c": 5.888068149000485,
+            "water_mae_c": 4.805516341178095,
+            "bulk_mean_mae_c": 5.138396246981068,
+            "bulk_r": 0.924577822674599,
+            "intake_p15_mae_c": 6.451042525118047,
+            "hotspot_p95_mae_c": 3.9841163214770234,
+            "spatial_r2": 0.1728357700290787,
+            "rankine_eff_mae_pct_pts": 0.24412911046635022
+          },
+          "morning_06_12": {
+            "n_scenes": 115,
+            "water_rmse_c": 4.475061207609387,
+            "water_mae_c": 3.4043393150517374,
+            "bulk_mean_mae_c": 3.028901145586453,
+            "bulk_r": 0.9142624798040324,
+            "intake_p15_mae_c": 3.3628806155660884,
+            "hotspot_p95_mae_c": 3.3807750088235604,
+            "spatial_r2": 0.16844699117979964,
+            "rankine_eff_mae_pct_pts": 0.16024320021919583
+          },
+          "afternoon_12_18": {
+            "n_scenes": 120,
+            "water_rmse_c": 4.261268060176136,
+            "water_mae_c": 3.1815107015544464,
+            "bulk_mean_mae_c": 2.8535153573619425,
+            "bulk_r": 0.9171929887522658,
+            "intake_p15_mae_c": 2.8643995610872905,
+            "hotspot_p95_mae_c": 3.8478125043710065,
+            "spatial_r2": 0.14032436703167164,
+            "rankine_eff_mae_pct_pts": 0.7504860063393911
+          },
+          "evening_18_24": {
+            "n_scenes": 69,
+            "water_rmse_c": 5.126616808010428,
+            "water_mae_c": 3.9881364415073612,
+            "bulk_mean_mae_c": 4.271395923139554,
+            "bulk_r": 0.9096305504129045,
+            "intake_p15_mae_c": 5.166047508129174,
+            "hotspot_p95_mae_c": 3.783586017636286,
+            "spatial_r2": 0.147944640006316,
+            "rankine_eff_mae_pct_pts": 0.3354545088781827
+          }
+        },
+        "ecostress_by_diurnal_8": {
+          "night_00_06": {
+            "n_scenes": 109,
+            "water_rmse_c": 5.7917468635303,
+            "water_mae_c": 4.8450097841357875,
+            "bulk_mean_mae_c": 5.131230944505189,
+            "bulk_r": 0.9243906195150754,
+            "intake_p15_mae_c": 5.836681542757453,
+            "hotspot_p95_mae_c": 4.253877075440292,
+            "spatial_r2": 0.24282405729227374,
+            "rankine_eff_mae_pct_pts": 0.23440447969174166
+          },
+          "morning_06_12": {
+            "n_scenes": 111,
+            "water_rmse_c": 4.237905209418869,
+            "water_mae_c": 3.237515018539019,
+            "bulk_mean_mae_c": 2.928453350874932,
+            "bulk_r": 0.9112049068753602,
+            "intake_p15_mae_c": 3.1254427399721236,
+            "hotspot_p95_mae_c": 2.978431428660144,
+            "spatial_r2": 0.26212908029121557,
+            "rankine_eff_mae_pct_pts": 0.1736493529500188
+          },
+          "afternoon_12_18": {
+            "n_scenes": 115,
+            "water_rmse_c": 4.065777741558499,
+            "water_mae_c": 3.093444277601154,
+            "bulk_mean_mae_c": 2.874823531011309,
+            "bulk_r": 0.9108881678011146,
+            "intake_p15_mae_c": 3.009930545182332,
+            "hotspot_p95_mae_c": 3.342899489610091,
+            "spatial_r2": 0.24122301497820423,
+            "rankine_eff_mae_pct_pts": 1.0782723064007966
+          },
+          "evening_18_24": {
+            "n_scenes": 68,
+            "water_rmse_c": 5.138859493355237,
+            "water_mae_c": 4.05433775680726,
+            "bulk_mean_mae_c": 4.286979152607739,
+            "bulk_r": 0.9071658360258122,
+            "intake_p15_mae_c": 4.793344504342358,
+            "hotspot_p95_mae_c": 3.920913821371163,
+            "spatial_r2": 0.18691065791633038,
+            "rankine_eff_mae_pct_pts": 0.32785723314565773
+          }
+        },
+        "eia923_intake_p15": {
+          "64x64_all": {
+            "n": 643,
+            "rmse": 5.133503959844964,
+            "mae": 3.6492557957027474,
+            "bias": 0.6357344906038588,
+            "r": 0.8145780654818475,
+            "r2": 0.581028836165069
+          },
+          "64x64_ecostress": {
+            "n": 234,
+            "rmse": 5.219612987972549,
+            "mae": 3.535467164619847,
+            "bias": 0.8494464509960358,
+            "r": 0.8281930665353605,
+            "r2": 0.6360635496914043
+          },
+          "64x64_ecostress_night": {
+            "n": 68,
+            "rmse": 4.8004506700896785,
+            "mae": 3.3001205853647138,
+            "bias": 0.7866517640406779,
+            "r": 0.8288699817694585,
+            "r2": 0.6663535734662711
+          },
+          "8x8_all": {
+            "n": 620,
+            "rmse": 5.050211511850522,
+            "mae": 3.5765652102920704,
+            "bias": 0.9292276265831153,
+            "r": 0.8153077561356139,
+            "r2": 0.587124886713402
+          },
+          "8x8_ecostress": {
+            "n": 227,
+            "rmse": 5.209848439831623,
+            "mae": 3.5235840562390046,
+            "bias": 1.0821839115284722,
+            "r": 0.8209062133356891,
+            "r2": 0.6152741633644616
+          },
+          "8x8_ecostress_night": {
+            "n": 68,
+            "rmse": 4.80752813934162,
+            "mae": 3.2353957523967187,
+            "bias": 1.0359727023473744,
+            "r": 0.8303847035473385,
+            "r2": 0.6653690354662514
+          }
+        }
+      },
+      "ThermalPondOperator_LandsatOnly": {
+        "n_params": 27704,
+        "combined_by_res": {
+          "64x64": {
+            "n_scenes": 1090,
+            "water_rmse_c": 2.9535533605753037,
+            "water_mae_c": 2.012785676335038,
+            "bulk_mean_mae_c": 1.6301412192884468,
+            "bulk_r": 0.963063178137432,
+            "intake_p15_mae_c": 1.7680545119626805,
+            "hotspot_p95_mae_c": 2.0201135388645555,
+            "spatial_r2": 0.44750073374112836,
+            "rankine_eff_mae_pct_pts": 0.17900000745003378
+          },
+          "32x32": {
+            "n_scenes": 1090,
+            "water_rmse_c": 3.1118324935650556,
+            "water_mae_c": 2.133587575567463,
+            "bulk_mean_mae_c": 1.697963953979463,
+            "bulk_r": 0.9614092592099827,
+            "intake_p15_mae_c": 1.7845414569440787,
+            "hotspot_p95_mae_c": 2.194699322707062,
+            "spatial_r2": 0.45218322543287476,
+            "rankine_eff_mae_pct_pts": 0.11854693430279373
+          },
+          "16x16": {
+            "n_scenes": 1090,
+            "water_rmse_c": 3.0444588026226205,
+            "water_mae_c": 2.08818467513943,
+            "bulk_mean_mae_c": 1.7233224517232115,
+            "bulk_r": 0.9608719160000377,
+            "intake_p15_mae_c": 1.8221780853552123,
+            "hotspot_p95_mae_c": 2.057998355129443,
+            "spatial_r2": 0.4462965210055219,
+            "rankine_eff_mae_pct_pts": 0.18043059001275158
+          },
+          "8x8": {
+            "n_scenes": 1060,
+            "water_rmse_c": 3.1881736853621856,
+            "water_mae_c": 2.2225091511932327,
+            "bulk_mean_mae_c": 1.9171203605606566,
+            "bulk_r": 0.9534157855531177,
+            "intake_p15_mae_c": 2.04826049130902,
+            "hotspot_p95_mae_c": 2.101652439756776,
+            "spatial_r2": 0.4123366542423272,
+            "rankine_eff_mae_pct_pts": 0.25252334070655535
+          }
+        },
+        "landsat_by_res": {
+          "64x64": {
+            "n_scenes": 676,
+            "water_rmse_c": 1.7625215926101299,
+            "water_mae_c": 1.3022894366021742,
+            "bulk_mean_mae_c": 1.1420058987306654,
+            "bulk_r": 0.9820906221413308,
+            "intake_p15_mae_c": 1.1707126914396795,
+            "hotspot_p95_mae_c": 1.5106068972299787,
+            "spatial_r2": 0.5862435333967978,
+            "rankine_eff_mae_pct_pts": 0.20948518839108168
+          },
+          "32x32": {
+            "n_scenes": 676,
+            "water_rmse_c": 1.9261238519280506,
+            "water_mae_c": 1.4030069437132067,
+            "bulk_mean_mae_c": 1.215435849164082,
+            "bulk_r": 0.9813866319080523,
+            "intake_p15_mae_c": 1.17193466659481,
+            "hotspot_p95_mae_c": 1.7311091314053393,
+            "spatial_r2": 0.5909901463385723,
+            "rankine_eff_mae_pct_pts": 0.11210940205133878
+          },
+          "16x16": {
+            "n_scenes": 676,
+            "water_rmse_c": 1.797557038451914,
+            "water_mae_c": 1.3366340095577756,
+            "bulk_mean_mae_c": 1.2097720495708595,
+            "bulk_r": 0.9811232887991446,
+            "intake_p15_mae_c": 1.2043003457703092,
+            "hotspot_p95_mae_c": 1.594232888607936,
+            "spatial_r2": 0.5714152445102484,
+            "rankine_eff_mae_pct_pts": 0.16313946458714954
+          },
+          "8x8": {
+            "n_scenes": 657,
+            "water_rmse_c": 1.86401369033861,
+            "water_mae_c": 1.4260864450530717,
+            "bulk_mean_mae_c": 1.3311218874207555,
+            "bulk_r": 0.9788283569109226,
+            "intake_p15_mae_c": 1.3717130055778646,
+            "hotspot_p95_mae_c": 1.5813179145982459,
+            "spatial_r2": 0.5241637179420356,
+            "rankine_eff_mae_pct_pts": 0.17206128601614198
+          }
+        },
+        "ecostress_by_res": {
+          "64x64": {
+            "n_scenes": 414,
+            "water_rmse_c": 4.19565516857018,
+            "water_mae_c": 3.1360265492511794,
+            "bulk_mean_mae_c": 2.4271930953683025,
+            "bulk_r": 0.9379034228200083,
+            "intake_p15_mae_c": 2.7434242478891266,
+            "hotspot_p95_mae_c": 2.852061581726811,
+            "spatial_r2": 0.22095451981061517,
+            "rankine_eff_mae_pct_pts": 0.1292222723868734
+          },
+          "32x32": {
+            "n_scenes": 414,
+            "water_rmse_c": 4.381780155134227,
+            "water_mae_c": 3.297479976176246,
+            "bulk_mean_mae_c": 2.4858600864799403,
+            "bulk_r": 0.9349759264125288,
+            "intake_p15_mae_c": 2.7848366025385363,
+            "hotspot_p95_mae_c": 2.951672678552388,
+            "spatial_r2": 0.2244320639468273,
+            "rankine_eff_mae_pct_pts": 0.1290584603945414
+          },
+          "16x16": {
+            "n_scenes": 414,
+            "water_rmse_c": 4.344893844563243,
+            "water_mae_c": 3.2843600987170913,
+            "bulk_mean_mae_c": 2.561873349923671,
+            "bulk_r": 0.93350462026156,
+            "intake_p15_mae_c": 2.831079901682251,
+            "hotspot_p95_mae_c": 2.815257909159729,
+            "spatial_r2": 0.24011065390971353,
+            "rankine_eff_mae_pct_pts": 0.20866440834054625
+          },
+          "8x8": {
+            "n_scenes": 403,
+            "water_rmse_c": 4.560401947870426,
+            "water_mae_c": 3.488329163141857,
+            "bulk_mean_mae_c": 2.8724578217341437,
+            "bulk_r": 0.9192024776024743,
+            "intake_p15_mae_c": 3.151217558617627,
+            "hotspot_p95_mae_c": 2.9499397425586475,
+            "spatial_r2": 0.23381070737147286,
+            "rankine_eff_mae_pct_pts": 0.3836984521993632
+          }
+        },
+        "ecostress_by_diurnal_64": {
+          "night_00_06": {
+            "n_scenes": 110,
+            "water_rmse_c": 4.5987785519368485,
+            "water_mae_c": 3.53970546810798,
+            "bulk_mean_mae_c": 2.5230537268544904,
+            "bulk_r": 0.9260685931820751,
+            "intake_p15_mae_c": 2.9302518687464976,
+            "hotspot_p95_mae_c": 2.739838785258207,
+            "spatial_r2": 0.1518002268837462,
+            "rankine_eff_mae_pct_pts": 0.08507915518500588
+          },
+          "morning_06_12": {
+            "n_scenes": 115,
+            "water_rmse_c": 3.47760202341874,
+            "water_mae_c": 2.413285939672846,
+            "bulk_mean_mae_c": 1.9135959571996082,
+            "bulk_r": 0.9545534413832775,
+            "intake_p15_mae_c": 2.0952086880932685,
+            "hotspot_p95_mae_c": 2.6979432342363427,
+            "spatial_r2": 0.32221432330686844,
+            "rankine_eff_mae_pct_pts": 0.10829829651376476
+          },
+          "afternoon_12_18": {
+            "n_scenes": 120,
+            "water_rmse_c": 4.192904035975842,
+            "water_mae_c": 3.2490650646262376,
+            "bulk_mean_mae_c": 2.8616168190306905,
+            "bulk_r": 0.9346986047928885,
+            "intake_p15_mae_c": 3.2519631218910217,
+            "hotspot_p95_mae_c": 2.999495365023614,
+            "spatial_r2": 0.2619788123318036,
+            "rankine_eff_mae_pct_pts": 0.1901343216498693
+          },
+          "evening_18_24": {
+            "n_scenes": 69,
+            "water_rmse_c": 4.526637012553981,
+            "water_mae_c": 3.437184764187719,
+            "bulk_mean_mae_c": 2.37484750966443,
+            "bulk_r": 0.9286362153248412,
+            "intake_p15_mae_c": 2.6415269464686295,
+            "hotspot_p95_mae_c": 3.0314248219780304,
+            "spatial_r2": 0.09108755919241021,
+            "rankine_eff_mae_pct_pts": 0.128534652184749
+          }
+        },
+        "ecostress_by_diurnal_8": {
+          "night_00_06": {
+            "n_scenes": 109,
+            "water_rmse_c": 5.068734648332445,
+            "water_mae_c": 3.9426912088584536,
+            "bulk_mean_mae_c": 2.957095810649949,
+            "bulk_r": 0.8863587063392538,
+            "intake_p15_mae_c": 3.3362697227832374,
+            "hotspot_p95_mae_c": 2.9219597228076473,
+            "spatial_r2": 0.1528905235557222,
+            "rankine_eff_mae_pct_pts": 0.08004821768594444
+          },
+          "morning_06_12": {
+            "n_scenes": 111,
+            "water_rmse_c": 3.529024489342698,
+            "water_mae_c": 2.524790205028614,
+            "bulk_mean_mae_c": 2.1168359645149937,
+            "bulk_r": 0.9450151240261765,
+            "intake_p15_mae_c": 2.1900210075550257,
+            "hotspot_p95_mae_c": 2.53942441575162,
+            "spatial_r2": 0.36860344197228667,
+            "rankine_eff_mae_pct_pts": 0.11568133895461624
+          },
+          "afternoon_12_18": {
+            "n_scenes": 115,
+            "water_rmse_c": 4.486060274299153,
+            "water_mae_c": 3.637401163728045,
+            "bulk_mean_mae_c": 3.3345234771878722,
+            "bulk_r": 0.9215188144876169,
+            "intake_p15_mae_c": 3.7762707620081697,
+            "hotspot_p95_mae_c": 3.1840356067989184,
+            "spatial_r2": 0.2692523406608457,
+            "rankine_eff_mae_pct_pts": 1.0736800535865452
+          },
+          "evening_18_24": {
+            "n_scenes": 68,
+            "water_rmse_c": 5.176962308844215,
+            "water_mae_c": 4.017164391859184,
+            "bulk_mean_mae_c": 3.188795100885965,
+            "bulk_r": 0.8784970348026836,
+            "intake_p15_mae_c": 3.366526571617407,
+            "hotspot_p95_mae_c": 3.268998551982291,
+            "spatial_r2": 0.09847175260284133,
+            "rankine_eff_mae_pct_pts": 0.1410497900317697
+          }
+        },
+        "eia923_intake_p15": {
+          "64x64_all": {
+            "n": 643,
+            "rmse": 5.119447508621974,
+            "mae": 3.5738508199076087,
+            "bias": -0.4625868141381621,
+            "r": 0.818296759807396,
+            "r2": 0.5833201307147295
+          },
+          "64x64_ecostress": {
+            "n": 234,
+            "rmse": 6.169872127563584,
+            "mae": 4.551509182158729,
+            "bias": -2.187616990625343,
+            "r": 0.8043962270356692,
+            "r2": 0.4914879190717577
+          },
+          "64x64_ecostress_night": {
+            "n": 68,
+            "rmse": 6.887894782185463,
+            "mae": 5.703513561121,
+            "bias": -4.471099865592385,
+            "r": 0.7990741198430971,
+            "r2": 0.31309691952183005
+          },
+          "8x8_all": {
+            "n": 620,
+            "rmse": 5.470399326885151,
+            "mae": 3.8424168536851875,
+            "bias": -0.9018446219834199,
+            "r": 0.7883699942177587,
+            "r2": 0.5155626376401209
+          },
+          "8x8_ecostress": {
+            "n": 227,
+            "rmse": 6.823023776998412,
+            "mae": 5.2377271437590505,
+            "bias": -3.0670888367611826,
+            "r": 0.7602520536900914,
+            "r2": 0.34013522801331497
+          },
+          "8x8_ecostress_night": {
+            "n": 68,
+            "rmse": 7.8178414885654455,
+            "mae": 6.607634085066178,
+            "bias": -5.4151120657235206,
+            "r": 0.7538120174382928,
+            "r2": 0.11509596260932287
+          }
+        }
+      },
+      "UNet2d_Landsat+ECOSTRESS": {
+        "n_params": 44385,
+        "combined_by_res": {
+          "64x64": {
+            "n_scenes": 1090,
+            "water_rmse_c": 2.55379593504921,
+            "water_mae_c": 1.814504453499736,
+            "bulk_mean_mae_c": 1.554463499794883,
+            "bulk_r": 0.9671532529533325,
+            "intake_p15_mae_c": 1.6965072734476228,
+            "hotspot_p95_mae_c": 1.8907051167138125,
+            "spatial_r2": 0.4604665250223854,
+            "rankine_eff_mae_pct_pts": 0.11409656443727126
+          },
+          "32x32": {
+            "n_scenes": 1090,
+            "water_rmse_c": 2.7662759239333425,
+            "water_mae_c": 1.9996459815282368,
+            "bulk_mean_mae_c": 1.6723984795484275,
+            "bulk_r": 0.9670351660730782,
+            "intake_p15_mae_c": 1.7524042525135597,
+            "hotspot_p95_mae_c": 2.2503048469823432,
+            "spatial_r2": 0.42649252881242106,
+            "rankine_eff_mae_pct_pts": 0.11322137686090732
+          },
+          "16x16": {
+            "n_scenes": 1090,
+            "water_rmse_c": 2.85216163461505,
+            "water_mae_c": 2.125222136882427,
+            "bulk_mean_mae_c": 1.8228557743736122,
+            "bulk_r": 0.9654653924789837,
+            "intake_p15_mae_c": 1.8812973272176075,
+            "hotspot_p95_mae_c": 2.4108923883339677,
+            "spatial_r2": 0.36765433263086017,
+            "rankine_eff_mae_pct_pts": 0.11832084404219181
+          },
+          "8x8": {
+            "n_scenes": 1060,
+            "water_rmse_c": 3.474992069017137,
+            "water_mae_c": 2.692700179060948,
+            "bulk_mean_mae_c": 2.4826367855395186,
+            "bulk_r": 0.9541016636762352,
+            "intake_p15_mae_c": 2.4409051224420653,
+            "hotspot_p95_mae_c": 3.065645044145156,
+            "spatial_r2": 0.3195200898223216,
+            "rankine_eff_mae_pct_pts": 0.29586189760352083
+          }
+        },
+        "landsat_by_res": {
+          "64x64": {
+            "n_scenes": 676,
+            "water_rmse_c": 1.9131080791238948,
+            "water_mae_c": 1.4049144856872349,
+            "bulk_mean_mae_c": 1.2162538576416269,
+            "bulk_r": 0.9790108801157027,
+            "intake_p15_mae_c": 1.3056953041863866,
+            "hotspot_p95_mae_c": 1.6021804463228528,
+            "spatial_r2": 0.5359511203568319,
+            "rankine_eff_mae_pct_pts": 0.11844269093677137
+          },
+          "32x32": {
+            "n_scenes": 676,
+            "water_rmse_c": 2.2509728970351905,
+            "water_mae_c": 1.6104350940691696,
+            "bulk_mean_mae_c": 1.3662639524499454,
+            "bulk_r": 0.977181315132,
+            "intake_p15_mae_c": 1.3501091651486221,
+            "hotspot_p95_mae_c": 2.0749894805032114,
+            "spatial_r2": 0.4902497861401318,
+            "rankine_eff_mae_pct_pts": 0.1163188610556563
+          },
+          "16x16": {
+            "n_scenes": 676,
+            "water_rmse_c": 2.328159998138211,
+            "water_mae_c": 1.7136758097378104,
+            "bulk_mean_mae_c": 1.5112068442047633,
+            "bulk_r": 0.9753780269441602,
+            "intake_p15_mae_c": 1.5219667978860307,
+            "hotspot_p95_mae_c": 2.135146165114535,
+            "spatial_r2": 0.43597019574459883,
+            "rankine_eff_mae_pct_pts": 0.12167682926330341
+          },
+          "8x8": {
+            "n_scenes": 657,
+            "water_rmse_c": 3.103250890897429,
+            "water_mae_c": 2.3718175810778797,
+            "bulk_mean_mae_c": 2.234024126628663,
+            "bulk_r": 0.9638866782012502,
+            "intake_p15_mae_c": 2.190583209228479,
+            "hotspot_p95_mae_c": 2.7835255064512494,
+            "spatial_r2": 0.3858322175497533,
+            "rankine_eff_mae_pct_pts": 0.24738800307931422
+          }
+        },
+        "ecostress_by_res": {
+          "64x64": {
+            "n_scenes": 414,
+            "water_rmse_c": 3.3235985561179437,
+            "water_mae_c": 2.462035245719534,
+            "bulk_mean_mae_c": 2.1067091956779778,
+            "bulk_r": 0.9507122876890675,
+            "intake_p15_mae_c": 2.334644691854859,
+            "hotspot_p95_mae_c": 2.36182269445364,
+            "spatial_r2": 0.33721148529754025,
+            "rankine_eff_mae_pct_pts": 0.10699999073277348
+          },
+          "32x32": {
+            "n_scenes": 414,
+            "water_rmse_c": 3.4309043073960455,
+            "water_mae_c": 2.619700188273452,
+            "bulk_mean_mae_c": 2.172270316066722,
+            "bulk_r": 0.9521226795151111,
+            "intake_p15_mae_c": 2.4092918830901238,
+            "hotspot_p95_mae_c": 2.5365685854845,
+            "spatial_r2": 0.32188110659510943,
+            "rankine_eff_mae_pct_pts": 0.10816364904532685
+          },
+          "16x16": {
+            "n_scenes": 414,
+            "water_rmse_c": 3.5291990744032216,
+            "water_mae_c": 2.7802433147467926,
+            "bulk_mean_mae_c": 2.3317318052773364,
+            "bulk_r": 0.9509576870891193,
+            "intake_p15_mae_c": 2.468030268831487,
+            "hotspot_p95_mae_c": 2.8611446755231866,
+            "spatial_r2": 0.2550751352258238,
+            "rankine_eff_mae_pct_pts": 0.11284102276327529
+          },
+          "8x8": {
+            "n_scenes": 403,
+            "water_rmse_c": 3.995278581664343,
+            "water_mae_c": 3.2027052440616317,
+            "bulk_mean_mae_c": 2.8879432790989044,
+            "bulk_r": 0.9395790996490119,
+            "intake_p15_mae_c": 2.8489981670607407,
+            "hotspot_p95_mae_c": 3.5255768959190945,
+            "spatial_r2": 0.21365631230822385,
+            "rankine_eff_mae_pct_pts": 0.37488757676581297
+          }
+        },
+        "ecostress_by_diurnal_64": {
+          "night_00_06": {
+            "n_scenes": 110,
+            "water_rmse_c": 3.265000303078461,
+            "water_mae_c": 2.4821054484131606,
+            "bulk_mean_mae_c": 1.8415396690504071,
+            "bulk_r": 0.9543509955405811,
+            "intake_p15_mae_c": 2.149752001654018,
+            "hotspot_p95_mae_c": 2.065630697553808,
+            "spatial_r2": 0.3722187400965931,
+            "rankine_eff_mae_pct_pts": 0.04435143687508323
+          },
+          "morning_06_12": {
+            "n_scenes": 115,
+            "water_rmse_c": 3.3826660988677837,
+            "water_mae_c": 2.5846611488687516,
+            "bulk_mean_mae_c": 2.2880343688226836,
+            "bulk_r": 0.9530532523614829,
+            "intake_p15_mae_c": 2.461466305981512,
+            "hotspot_p95_mae_c": 2.6034438724103177,
+            "spatial_r2": 0.3527175639874069,
+            "rankine_eff_mae_pct_pts": 0.10939468508181364
+          },
+          "afternoon_12_18": {
+            "n_scenes": 120,
+            "water_rmse_c": 3.787744297203522,
+            "water_mae_c": 2.7379963160506544,
+            "bulk_mean_mae_c": 2.4215483082183407,
+            "bulk_r": 0.9345074583001228,
+            "intake_p15_mae_c": 2.5588537080585962,
+            "hotspot_p95_mae_c": 2.7152333730459217,
+            "spatial_r2": 0.30942275202446995,
+            "rankine_eff_mae_pct_pts": 0.17244714001814523
+          },
+          "evening_18_24": {
+            "n_scenes": 69,
+            "water_rmse_c": 2.505248930862702,
+            "water_mae_c": 1.8560913605657006,
+            "bulk_mean_mae_c": 1.6796883190482375,
+            "bulk_r": 0.9672593251966781,
+            "intake_p15_mae_c": 2.028103073783542,
+            "hotspot_p95_mae_c": 1.8166836040607395,
+            "spatial_r2": 0.30388758552272777,
+            "rankine_eff_mae_pct_pts": 0.08906221044236336
+          }
+        },
+        "ecostress_by_diurnal_8": {
+          "night_00_06": {
+            "n_scenes": 109,
+            "water_rmse_c": 3.913537658309871,
+            "water_mae_c": 3.1013492929715296,
+            "bulk_mean_mae_c": 2.372490699985645,
+            "bulk_r": 0.9350937851688015,
+            "intake_p15_mae_c": 2.3330378793248343,
+            "hotspot_p95_mae_c": 3.200760760438552,
+            "spatial_r2": 0.17333794467404326,
+            "rankine_eff_mae_pct_pts": 0.05350416406578974
+          },
+          "morning_06_12": {
+            "n_scenes": 111,
+            "water_rmse_c": 4.121701433317855,
+            "water_mae_c": 3.37308483974524,
+            "bulk_mean_mae_c": 3.183776661885825,
+            "bulk_r": 0.9435009419899683,
+            "intake_p15_mae_c": 3.1013356595425994,
+            "hotspot_p95_mae_c": 3.724184228708078,
+            "spatial_r2": 0.2607977377014182,
+            "rankine_eff_mae_pct_pts": 0.44923124012646376
+          },
+          "afternoon_12_18": {
+            "n_scenes": 115,
+            "water_rmse_c": 4.245869385090192,
+            "water_mae_c": 3.383626788246218,
+            "bulk_mean_mae_c": 3.259557830606338,
+            "bulk_r": 0.9363662832826389,
+            "intake_p15_mae_c": 3.2864899168584656,
+            "hotspot_p95_mae_c": 3.759543007145758,
+            "spatial_r2": 0.237498449418172,
+            "rankine_eff_mae_pct_pts": 0.764838923578677
+          },
+          "evening_18_24": {
+            "n_scenes": 68,
+            "water_rmse_c": 3.520290999383046,
+            "water_mae_c": 2.837782299820751,
+            "bulk_mean_mae_c": 2.6028131645495223,
+            "bulk_r": 0.9440736078904063,
+            "intake_p15_mae_c": 2.5242725563399935,
+            "hotspot_p95_mae_c": 3.326362808224033,
+            "spatial_r2": 0.1665656113936552,
+            "rankine_eff_mae_pct_pts": 0.10921464246862075
+          }
+        },
+        "eia923_intake_p15": {
+          "64x64_all": {
+            "n": 643,
+            "rmse": 5.165255189441759,
+            "mae": 3.5791773772946347,
+            "bias": -0.2283446765789983,
+            "r": 0.8121447042140305,
+            "r2": 0.5758300520823534
+          },
+          "64x64_ecostress": {
+            "n": 234,
+            "rmse": 6.090134010157873,
+            "mae": 4.401376455663766,
+            "bias": -2.014105688614271,
+            "r": 0.7997336583899575,
+            "r2": 0.5045467895394227
+          },
+          "64x64_ecostress_night": {
+            "n": 68,
+            "rmse": 6.687526847569234,
+            "mae": 5.816849291665492,
+            "bias": -4.646379720882265,
+            "r": 0.8258385841275016,
+            "r2": 0.3524794850068691
+          },
+          "8x8_all": {
+            "n": 620,
+            "rmse": 5.535012217608676,
+            "mae": 3.9932778273330327,
+            "bias": -1.7249551364781008,
+            "r": 0.8010120766196483,
+            "r2": 0.5040513202153952
+          },
+          "8x8_ecostress": {
+            "n": 227,
+            "rmse": 6.394011474684944,
+            "mae": 4.738966813171489,
+            "bias": -3.090829222621256,
+            "r": 0.7946190844558634,
+            "r2": 0.4205072637094046
+          },
+          "8x8_ecostress_night": {
+            "n": 68,
+            "rmse": 6.751066707944052,
+            "mae": 5.787866065412565,
+            "bias": -4.7787572327587355,
+            "r": 0.826904127177038,
+            "r2": 0.3401165231133142
+          }
+        }
+      },
+      "FNO2d_Landsat+ECOSTRESS": {
+        "n_params": 156861,
+        "combined_by_res": {
+          "64x64": {
+            "n_scenes": 1090,
+            "water_rmse_c": 2.6141283245291547,
+            "water_mae_c": 1.8478181207363402,
+            "bulk_mean_mae_c": 1.4794164798726208,
+            "bulk_r": 0.9691307522528367,
+            "intake_p15_mae_c": 1.6302514884559387,
+            "hotspot_p95_mae_c": 1.750722734293806,
+            "spatial_r2": 0.42935620190126433,
+            "rankine_eff_mae_pct_pts": 0.10994056496051473
+          },
+          "32x32": {
+            "n_scenes": 1090,
+            "water_rmse_c": 2.752787378549695,
+            "water_mae_c": 1.9709317766981616,
+            "bulk_mean_mae_c": 1.480219395090831,
+            "bulk_r": 0.969985018804303,
+            "intake_p15_mae_c": 1.662647170691042,
+            "hotspot_p95_mae_c": 1.8299087592986745,
+            "spatial_r2": 0.39449842635615795,
+            "rankine_eff_mae_pct_pts": 0.10806879319182229
+          },
+          "16x16": {
+            "n_scenes": 1090,
+            "water_rmse_c": 2.8816002148786617,
+            "water_mae_c": 2.107076066478712,
+            "bulk_mean_mae_c": 1.5458796727305693,
+            "bulk_r": 0.9673980643198765,
+            "intake_p15_mae_c": 1.8228297332480523,
+            "hotspot_p95_mae_c": 1.8868552758442152,
+            "spatial_r2": 0.30458696035656835,
+            "rankine_eff_mae_pct_pts": 0.11685479398167462
+          },
+          "8x8": {
+            "n_scenes": 1060,
+            "water_rmse_c": 3.4527127100923463,
+            "water_mae_c": 2.613401005553986,
+            "bulk_mean_mae_c": 1.9233702288427421,
+            "bulk_r": 0.9539892900617654,
+            "intake_p15_mae_c": 2.425672313527397,
+            "hotspot_p95_mae_c": 2.320037600040998,
+            "spatial_r2": 0.21304030145772201,
+            "rankine_eff_mae_pct_pts": 0.21021182244678713
+          }
+        },
+        "landsat_by_res": {
+          "64x64": {
+            "n_scenes": 676,
+            "water_rmse_c": 1.8027723742150779,
+            "water_mae_c": 1.3389800423362679,
+            "bulk_mean_mae_c": 1.0802484635611451,
+            "bulk_r": 0.9839210481183412,
+            "intake_p15_mae_c": 1.1393460769625103,
+            "hotspot_p95_mae_c": 1.4073585283474102,
+            "spatial_r2": 0.5293460033072804,
+            "rankine_eff_mae_pct_pts": 0.06293541580967649
+          },
+          "32x32": {
+            "n_scenes": 676,
+            "water_rmse_c": 2.046776359818527,
+            "water_mae_c": 1.5015441729329992,
+            "bulk_mean_mae_c": 1.1107583988141967,
+            "bulk_r": 0.9831759880146718,
+            "intake_p15_mae_c": 1.164484958156679,
+            "hotspot_p95_mae_c": 1.539747875047153,
+            "spatial_r2": 0.47877091671493704,
+            "rankine_eff_mae_pct_pts": 0.10802785055877188
+          },
+          "16x16": {
+            "n_scenes": 676,
+            "water_rmse_c": 2.1988593963062333,
+            "water_mae_c": 1.6553881309963747,
+            "bulk_mean_mae_c": 1.1991438469957714,
+            "bulk_r": 0.9800283718249609,
+            "intake_p15_mae_c": 1.3872390429660149,
+            "hotspot_p95_mae_c": 1.6135523639046225,
+            "spatial_r2": 0.36916432030300644,
+            "rankine_eff_mae_pct_pts": 0.1196412380630448
+          },
+          "8x8": {
+            "n_scenes": 657,
+            "water_rmse_c": 2.8748125329827197,
+            "water_mae_c": 2.204499908164917,
+            "bulk_mean_mae_c": 1.6263444095927777,
+            "bulk_r": 0.9666999579003764,
+            "intake_p15_mae_c": 2.10234677366334,
+            "hotspot_p95_mae_c": 2.1234741446407597,
+            "spatial_r2": 0.25239747740035884,
+            "rankine_eff_mae_pct_pts": 0.20187119280003704
+          }
+        },
+        "ecostress_by_res": {
+          "64x64": {
+            "n_scenes": 414,
+            "water_rmse_c": 3.535419649353031,
+            "water_mae_c": 2.652252677026129,
+            "bulk_mean_mae_c": 2.1311980717242096,
+            "bulk_r": 0.9480967163575204,
+            "intake_p15_mae_c": 2.4318265081891695,
+            "hotspot_p95_mae_c": 2.3113850609115927,
+            "spatial_r2": 0.266087830523325,
+            "rankine_eff_mae_pct_pts": 0.18669293410536172
+          },
+          "32x32": {
+            "n_scenes": 414,
+            "water_rmse_c": 3.6022423011444737,
+            "water_mae_c": 2.718715992624685,
+            "bulk_mean_mae_c": 2.0834938721029186,
+            "bulk_r": 0.9511734257930424,
+            "intake_p15_mae_c": 2.476071459756813,
+            "hotspot_p95_mae_c": 2.303698029235941,
+            "spatial_r2": 0.2562260878063166,
+            "rankine_eff_mae_pct_pts": 0.10813564638008819
+          },
+          "16x16": {
+            "n_scenes": 414,
+            "water_rmse_c": 3.7181093007988855,
+            "water_mae_c": 2.8259870225781873,
+            "bulk_mean_mae_c": 2.1120473495342487,
+            "bulk_r": 0.9495789081890492,
+            "intake_p15_mae_c": 2.5340840970902203,
+            "hotspot_p95_mae_c": 2.3331180016199746,
+            "spatial_r2": 0.1981685236722181,
+            "rankine_eff_mae_pct_pts": 0.11230494809035518
+          },
+          "8x8": {
+            "n_scenes": 403,
+            "water_rmse_c": 4.211066805165338,
+            "water_mae_c": 3.263301100054489,
+            "bulk_mean_mae_c": 2.407603388265141,
+            "bulk_r": 0.9351884299588359,
+            "intake_p15_mae_c": 2.9527811961345574,
+            "hotspot_p95_mae_c": 2.6404896848994506,
+            "spatial_r2": 0.1502086677828018,
+            "rankine_eff_mae_pct_pts": 0.22380932536965267
+          }
+        },
+        "ecostress_by_diurnal_64": {
+          "night_00_06": {
+            "n_scenes": 110,
+            "water_rmse_c": 3.7996670025820367,
+            "water_mae_c": 2.898682092042021,
+            "bulk_mean_mae_c": 1.9960038072120956,
+            "bulk_r": 0.9392760667036805,
+            "intake_p15_mae_c": 2.209345276572488,
+            "hotspot_p95_mae_c": 2.232645641673695,
+            "spatial_r2": 0.27802561020160454,
+            "rankine_eff_mae_pct_pts": 0.041137283498590645
+          },
+          "morning_06_12": {
+            "n_scenes": 115,
+            "water_rmse_c": 3.521970240449705,
+            "water_mae_c": 2.686235014523129,
+            "bulk_mean_mae_c": 2.1758337823418827,
+            "bulk_r": 0.9540401325586216,
+            "intake_p15_mae_c": 2.6461622097181237,
+            "hotspot_p95_mae_c": 2.39963171025981,
+            "spatial_r2": 0.2604984359801005,
+            "rankine_eff_mae_pct_pts": 0.10892396387846573
+          },
+          "afternoon_12_18": {
+            "n_scenes": 120,
+            "water_rmse_c": 3.6912316384915553,
+            "water_mae_c": 2.6902782339991616,
+            "bulk_mean_mae_c": 2.4016094543290976,
+            "bulk_r": 0.9362284216630214,
+            "intake_p15_mae_c": 2.6139070333043737,
+            "hotspot_p95_mae_c": 2.6471018656094865,
+            "spatial_r2": 0.26677995545590094,
+            "rankine_eff_mae_pct_pts": 0.44424178699652356
+          },
+          "evening_18_24": {
+            "n_scenes": 69,
+            "water_rmse_c": 2.8601458053723388,
+            "water_mae_c": 2.187499976192668,
+            "bulk_mean_mae_c": 1.8020516436475924,
+            "bulk_r": 0.9564223517729749,
+            "intake_p15_mae_c": 2.1126187804816423,
+            "hotspot_p95_mae_c": 1.7059786098590797,
+            "spatial_r2": 0.2551685495950783,
+            "rankine_eff_mae_pct_pts": 0.1004420760749043
+          }
+        },
+        "ecostress_by_diurnal_8": {
+          "night_00_06": {
+            "n_scenes": 109,
+            "water_rmse_c": 4.414388584786856,
+            "water_mae_c": 3.3998102238002126,
+            "bulk_mean_mae_c": 2.1575586084983835,
+            "bulk_r": 0.9283709844247401,
+            "intake_p15_mae_c": 2.562377302416968,
+            "hotspot_p95_mae_c": 2.497842033631211,
+            "spatial_r2": 0.1429430062123118,
+            "rankine_eff_mae_pct_pts": 0.05186656746295614
+          },
+          "morning_06_12": {
+            "n_scenes": 111,
+            "water_rmse_c": 4.059156314399861,
+            "water_mae_c": 3.1575135326726844,
+            "bulk_mean_mae_c": 2.326344419606383,
+            "bulk_r": 0.9422978150679429,
+            "intake_p15_mae_c": 2.9696360806087108,
+            "hotspot_p95_mae_c": 2.6411588939460544,
+            "spatial_r2": 0.17490151383264807,
+            "rankine_eff_mae_pct_pts": 0.150597417676771
+          },
+          "afternoon_12_18": {
+            "n_scenes": 115,
+            "water_rmse_c": 4.461202273050912,
+            "water_mae_c": 3.4614689180031584,
+            "bulk_mean_mae_c": 2.8369886898079995,
+            "bulk_r": 0.9237258429731511,
+            "intake_p15_mae_c": 3.524051582191302,
+            "hotspot_p95_mae_c": 2.86389946916829,
+            "spatial_r2": 0.14085116134068995,
+            "rankine_eff_mae_pct_pts": 0.511491791061733
+          },
+          "evening_18_24": {
+            "n_scenes": 68,
+            "water_rmse_c": 3.713119830460022,
+            "water_mae_c": 2.9251758891446418,
+            "bulk_mean_mae_c": 2.2148874594161687,
+            "bulk_r": 0.9232519480058573,
+            "intake_p15_mae_c": 2.5849435173413333,
+            "hotspot_p95_mae_c": 2.490227723033989,
+            "spatial_r2": 0.13963954057630243,
+            "rankine_eff_mae_pct_pts": 0.13240930788657246
+          }
+        },
+        "eia923_intake_p15": {
+          "64x64_all": {
+            "n": 643,
+            "rmse": 5.110686072441212,
+            "mae": 3.5764345580997,
+            "bias": -0.6314758548738876,
+            "r": 0.8186283309885438,
+            "r2": 0.5847451243905031
+          },
+          "64x64_ecostress": {
+            "n": 234,
+            "rmse": 6.1839063230853055,
+            "mae": 4.624021447768087,
+            "bias": -2.676963156289073,
+            "r": 0.8074331506434183,
+            "r2": 0.4891719312046624
+          },
+          "64x64_ecostress_night": {
+            "n": 68,
+            "rmse": 6.937247283389056,
+            "mae": 6.038202685517035,
+            "bias": -5.078804596625513,
+            "r": 0.8281898554654252,
+            "r2": 0.30321818701486936
+          },
+          "8x8_all": {
+            "n": 620,
+            "rmse": 5.35163840910482,
+            "mae": 3.877017070215567,
+            "bias": -1.5995473084480145,
+            "r": 0.7998222860195167,
+            "r2": 0.5363683293942498
+          },
+          "8x8_ecostress": {
+            "n": 227,
+            "rmse": 6.202247583468437,
+            "mae": 4.7568710969247725,
+            "bias": -3.1715449217672287,
+            "r": 0.800415852280128,
+            "r2": 0.45474535862457843
+          },
+          "8x8_ecostress_night": {
+            "n": 68,
+            "rmse": 7.010790359471705,
+            "mae": 6.033980192993982,
+            "bias": -5.241991545152822,
+            "r": 0.8288146927331567,
+            "r2": 0.28836644634541453
+          }
+        }
+      },
+      "ThermalPondOperator_Landsat+ECOSTRESS": {
+        "n_params": 28064,
+        "combined_by_res": {
+          "64x64": {
+            "n_scenes": 1090,
+            "water_rmse_c": 2.403500104162032,
+            "water_mae_c": 1.7109163407812444,
+            "bulk_mean_mae_c": 1.4401918470463881,
+            "bulk_r": 0.9715468730279335,
+            "intake_p15_mae_c": 1.5568566904757,
+            "hotspot_p95_mae_c": 1.7428252269259283,
+            "spatial_r2": 0.47454809393038033,
+            "rankine_eff_mae_pct_pts": 0.1385209893961565
+          },
+          "32x32": {
+            "n_scenes": 1090,
+            "water_rmse_c": 2.5677719722903203,
+            "water_mae_c": 1.833735721198448,
+            "bulk_mean_mae_c": 1.529989239243292,
+            "bulk_r": 0.9697465357648947,
+            "intake_p15_mae_c": 1.6534016196894536,
+            "hotspot_p95_mae_c": 1.9319304045296588,
+            "spatial_r2": 0.47455938344917736,
+            "rankine_eff_mae_pct_pts": 0.13885398796938975
+          },
+          "16x16": {
+            "n_scenes": 1090,
+            "water_rmse_c": 2.479874548233686,
+            "water_mae_c": 1.77623727190015,
+            "bulk_mean_mae_c": 1.5401700418172315,
+            "bulk_r": 0.9683621880016662,
+            "intake_p15_mae_c": 1.6655417087637614,
+            "hotspot_p95_mae_c": 1.788217500191216,
+            "spatial_r2": 0.47160493715244334,
+            "rankine_eff_mae_pct_pts": 0.17062807848694128
+          },
+          "8x8": {
+            "n_scenes": 1060,
+            "water_rmse_c": 2.5020923520014833,
+            "water_mae_c": 1.8135322202620585,
+            "bulk_mean_mae_c": 1.615011837357709,
+            "bulk_r": 0.9645612072539431,
+            "intake_p15_mae_c": 1.7508056645727943,
+            "hotspot_p95_mae_c": 1.7756857370796066,
+            "spatial_r2": 0.4413025722307591,
+            "rankine_eff_mae_pct_pts": 0.21253139624055825
+          }
+        },
+        "landsat_by_res": {
+          "64x64": {
+            "n_scenes": 676,
+            "water_rmse_c": 1.7420608734897436,
+            "water_mae_c": 1.2896564995424953,
+            "bulk_mean_mae_c": 1.1014633809511876,
+            "bulk_r": 0.9836022187272213,
+            "intake_p15_mae_c": 1.158787060039636,
+            "hotspot_p95_mae_c": 1.4430725986964603,
+            "spatial_r2": 0.560490529518968,
+            "rankine_eff_mae_pct_pts": 0.16120608300852352
+          },
+          "32x32": {
+            "n_scenes": 676,
+            "water_rmse_c": 1.964212085897267,
+            "water_mae_c": 1.4221941377446825,
+            "bulk_mean_mae_c": 1.1899507143778583,
+            "bulk_r": 0.9827113157722558,
+            "intake_p15_mae_c": 1.1737382521819786,
+            "hotspot_p95_mae_c": 1.7553145725169828,
+            "spatial_r2": 0.5493626410844263,
+            "rankine_eff_mae_pct_pts": 0.15847311746439285
+          },
+          "16x16": {
+            "n_scenes": 676,
+            "water_rmse_c": 1.8013851637800145,
+            "water_mae_c": 1.3406291707553177,
+            "bulk_mean_mae_c": 1.177798397488316,
+            "bulk_r": 0.9822716126454436,
+            "intake_p15_mae_c": 1.1957675009425839,
+            "hotspot_p95_mae_c": 1.5355604137101118,
+            "spatial_r2": 0.5490830737510211,
+            "rankine_eff_mae_pct_pts": 0.16007398271701745
+          },
+          "8x8": {
+            "n_scenes": 657,
+            "water_rmse_c": 1.8298699044253173,
+            "water_mae_c": 1.3906307886167446,
+            "bulk_mean_mae_c": 1.2529466168965688,
+            "bulk_r": 0.9806335826312561,
+            "intake_p15_mae_c": 1.3160177959177408,
+            "hotspot_p95_mae_c": 1.5019686305132811,
+            "spatial_r2": 0.5161526819726242,
+            "rankine_eff_mae_pct_pts": 0.16967075872638998
+          }
+        },
+        "ecostress_by_res": {
+          "64x64": {
+            "n_scenes": 414,
+            "water_rmse_c": 3.179900240476451,
+            "water_mae_c": 2.3768963211614866,
+            "bulk_mean_mae_c": 1.9932847047284066,
+            "bulk_r": 0.9545329939390634,
+            "intake_p15_mae_c": 2.2068447826853124,
+            "hotspot_p95_mae_c": 2.2322763783344324,
+            "spatial_r2": 0.3342169672205123,
+            "rankine_eff_mae_pct_pts": 0.10147962881171185
+          },
+          "32x32": {
+            "n_scenes": 414,
+            "water_rmse_c": 3.3092466936838054,
+            "water_mae_c": 2.4893650940996137,
+            "bulk_mean_mae_c": 2.0852212267047254,
+            "bulk_r": 0.9515393767669855,
+            "intake_p15_mae_c": 2.436620065184751,
+            "hotspot_p95_mae_c": 2.2203176084923855,
+            "spatial_r2": 0.3518239413097882,
+            "rankine_eff_mae_pct_pts": 0.10681888763455377
+          },
+          "16x16": {
+            "n_scenes": 414,
+            "water_rmse_c": 3.282235352983189,
+            "water_mae_c": 2.469555405678275,
+            "bulk_mean_mae_c": 2.131868668789084,
+            "bulk_r": 0.9489745382871094,
+            "intake_p15_mae_c": 2.432612637476602,
+            "hotspot_p95_mae_c": 2.200768684880169,
+            "spatial_r2": 0.3439270298970853,
+            "rankine_eff_mae_pct_pts": 0.18786133631415988
+          },
+          "8x8": {
+            "n_scenes": 403,
+            "water_rmse_c": 3.2998203081812862,
+            "water_mae_c": 2.4856841957535156,
+            "bulk_mean_mae_c": 2.2052769734444806,
+            "bulk_r": 0.9421939749665564,
+            "intake_p15_mae_c": 2.4596285670699904,
+            "hotspot_p95_mae_c": 2.2219193326480333,
+            "spatial_r2": 0.32180836150072556,
+            "rankine_eff_mae_pct_pts": 0.2824059343219691
+          }
+        },
+        "ecostress_by_diurnal_64": {
+          "night_00_06": {
+            "n_scenes": 110,
+            "water_rmse_c": 3.248630174037535,
+            "water_mae_c": 2.532719808337022,
+            "bulk_mean_mae_c": 1.8765932318312268,
+            "bulk_r": 0.950359044800057,
+            "intake_p15_mae_c": 2.182788790030913,
+            "hotspot_p95_mae_c": 2.174384000084616,
+            "spatial_r2": 0.3651904234448188,
+            "rankine_eff_mae_pct_pts": 0.044563602317463265
+          },
+          "morning_06_12": {
+            "n_scenes": 115,
+            "water_rmse_c": 3.1128254311504926,
+            "water_mae_c": 2.3718928410430133,
+            "bulk_mean_mae_c": 2.011485795545249,
+            "bulk_r": 0.9604934032669273,
+            "intake_p15_mae_c": 2.1847647515587187,
+            "hotspot_p95_mae_c": 2.384316572935684,
+            "spatial_r2": 0.34044458621058865,
+            "rankine_eff_mae_pct_pts": 0.09875577429066533
+          },
+          "afternoon_12_18": {
+            "n_scenes": 120,
+            "water_rmse_c": 3.638593655097511,
+            "water_mae_c": 2.662570524040249,
+            "bulk_mean_mae_c": 2.411183951191373,
+            "bulk_r": 0.9370253200669426,
+            "intake_p15_mae_c": 2.5582351873318356,
+            "hotspot_p95_mae_c": 2.51546715716521,
+            "spatial_r2": 0.3010689985437616,
+            "rankine_eff_mae_pct_pts": 0.17111368477344513
+          },
+          "evening_18_24": {
+            "n_scenes": 69,
+            "water_rmse_c": 2.360959578566392,
+            "water_mae_c": 1.7446271028913718,
+            "bulk_mean_mae_c": 1.422198139499378,
+            "bulk_r": 0.9765809817057672,
+            "intake_p15_mae_c": 1.6708812205687809,
+            "hotspot_p95_mae_c": 1.5786625488944679,
+            "spatial_r2": 0.33210826972308655,
+            "rankine_eff_mae_pct_pts": 0.0756523747375046
+          }
+        },
+        "ecostress_by_diurnal_8": {
+          "night_00_06": {
+            "n_scenes": 109,
+            "water_rmse_c": 3.4061210583195964,
+            "water_mae_c": 2.6386654380383145,
+            "bulk_mean_mae_c": 2.2321586511126874,
+            "bulk_r": 0.9458731676077483,
+            "intake_p15_mae_c": 2.699273927550797,
+            "hotspot_p95_mae_c": 2.0140306004690465,
+            "spatial_r2": 0.32443344220476694,
+            "rankine_eff_mae_pct_pts": 0.06275094977212609
+          },
+          "morning_06_12": {
+            "n_scenes": 111,
+            "water_rmse_c": 3.222369187275902,
+            "water_mae_c": 2.4754952832334367,
+            "bulk_mean_mae_c": 2.156172554427348,
+            "bulk_r": 0.9507383467330497,
+            "intake_p15_mae_c": 2.2605217797262176,
+            "hotspot_p95_mae_c": 2.4018650574727096,
+            "spatial_r2": 0.356827928975657,
+            "rankine_eff_mae_pct_pts": 0.12023279795775542
+          },
+          "afternoon_12_18": {
+            "n_scenes": 115,
+            "water_rmse_c": 3.6861855851884404,
+            "water_mae_c": 2.7437840080101217,
+            "bulk_mean_mae_c": 2.5516155518866626,
+            "bulk_r": 0.9280437338369786,
+            "intake_p15_mae_c": 2.733706412600435,
+            "hotspot_p95_mae_c": 2.5657252979278566,
+            "spatial_r2": 0.30750617804925123,
+            "rankine_eff_mae_pct_pts": 0.7475789474404376
+          },
+          "evening_18_24": {
+            "n_scenes": 68,
+            "water_rmse_c": 2.572885638975665,
+            "water_mae_c": 1.8931920729205927,
+            "bulk_mean_mae_c": 1.6566233135064843,
+            "bulk_r": 0.9669144184281193,
+            "intake_p15_mae_c": 1.9369896974633718,
+            "hotspot_p95_mae_c": 1.6799812494831925,
+            "spatial_r2": 0.28780803673430244,
+            "rankine_eff_mae_pct_pts": 0.11253409525927376
+          }
+        },
+        "eia923_intake_p15": {
+          "64x64_all": {
+            "n": 643,
+            "rmse": 5.171091614846535,
+            "mae": 3.5789478748366204,
+            "bias": -0.34127437946172423,
+            "r": 0.8120257051308266,
+            "r2": 0.5748709378358702
+          },
+          "64x64_ecostress": {
+            "n": 234,
+            "rmse": 6.21300259378327,
+            "mae": 4.453456168241349,
+            "bias": -2.0840734517783757,
+            "r": 0.7928969261016339,
+            "r2": 0.4843535662937014
+          },
+          "64x64_ecostress_night": {
+            "n": 68,
+            "rmse": 6.838706531995471,
+            "mae": 5.88728282678556,
+            "bias": -4.802146729544488,
+            "r": 0.8172317526073551,
+            "r2": 0.32287259663637147
+          },
+          "8x8_all": {
+            "n": 620,
+            "rmse": 4.886970123620018,
+            "mae": 3.3028518517594643,
+            "bias": -0.2593182124968109,
+            "r": 0.8205826519214949,
+            "r2": 0.6133847873422178
+          },
+          "8x8_ecostress": {
+            "n": 227,
+            "rmse": 5.546061635844154,
+            "mae": 3.827218135630721,
+            "bias": -1.32438877580858,
+            "r": 0.8028605529021183,
+            "r2": 0.5640159940038899
+          },
+          "8x8_ecostress_night": {
+            "n": 68,
+            "rmse": 5.282013490370006,
+            "mae": 4.320055582359726,
+            "bias": -2.8456354437310716,
+            "r": 0.8450750998737584,
+            "r2": 0.5960557155601892
+          }
+        }
+      }
+    },
+    "cross_plant_zero_shot_fused": {
+      "ThermalPondOperator_ZeroShot_LandsatOnly": {
+        "combined": {
+          "n_scenes": 3972,
+          "water_rmse_c": 3.9062938162984038,
+          "water_mae_c": 2.6970365685337208,
+          "bulk_mean_mae_c": 2.0895002006060928,
+          "bulk_r": 0.9379510722973606,
+          "intake_p15_mae_c": 2.215641869797417,
+          "hotspot_p95_mae_c": 2.8535958142318996,
+          "spatial_r2": 0.18299080306775303,
+          "rankine_eff_mae_pct_pts": 0.24785390733352
+        },
+        "landsat": {
+          "n_scenes": 2603,
+          "water_rmse_c": 3.091404964962674,
+          "water_mae_c": 2.1464355819056333,
+          "bulk_mean_mae_c": 1.5610913542120728,
+          "bulk_r": 0.969380893779944,
+          "intake_p15_mae_c": 1.6727161834286215,
+          "hotspot_p95_mae_c": 2.4817224050548226,
+          "spatial_r2": 0.204902635380773,
+          "rankine_eff_mae_pct_pts": 0.18990723343936014
+        },
+        "ecostress": {
+          "n_scenes": 1369,
+          "water_rmse_c": 5.0961863319137075,
+          "water_mae_c": 3.7313526333693017,
+          "bulk_mean_mae_c": 3.094210373844687,
+          "bulk_r": 0.8860132904677721,
+          "intake_p15_mae_c": 3.2479541865380863,
+          "hotspot_p95_mae_c": 3.560671405238422,
+          "spatial_r2": 0.14135992224513444,
+          "rankine_eff_mae_pct_pts": 0.35803301043541785
+        },
+        "ecostress_by_diurnal": {
+          "night_00_06": {
+            "n_scenes": 297,
+            "water_rmse_c": 5.529954620799093,
+            "water_mae_c": 4.27835966550536,
+            "bulk_mean_mae_c": 3.2243192148199427,
+            "bulk_r": 0.8495642503107164,
+            "intake_p15_mae_c": 3.4046057976456203,
+            "hotspot_p95_mae_c": 3.52966609763778,
+            "spatial_r2": 0.1359528824559449,
+            "rankine_eff_mae_pct_pts": 0.09609373530956229
+          },
+          "morning_06_12": {
+            "n_scenes": 379,
+            "water_rmse_c": 4.433326006924669,
+            "water_mae_c": 3.2690401478900952,
+            "bulk_mean_mae_c": 2.9875780691264353,
+            "bulk_r": 0.8902235222366452,
+            "intake_p15_mae_c": 3.198025820421984,
+            "hotspot_p95_mae_c": 3.586948584692459,
+            "spatial_r2": 0.1442198096522125,
+            "rankine_eff_mae_pct_pts": 0.34196496324363046
+          },
+          "afternoon_12_18": {
+            "n_scenes": 386,
+            "water_rmse_c": 4.25741905627978,
+            "water_mae_c": 3.210807698383444,
+            "bulk_mean_mae_c": 2.9774563893301242,
+            "bulk_r": 0.9212331694963417,
+            "intake_p15_mae_c": 3.0809920621427844,
+            "hotspot_p95_mae_c": 3.57751459145793,
+            "spatial_r2": 0.16332477423070932,
+            "rankine_eff_mae_pct_pts": 0.5155425769677434
+          },
+          "evening_18_24": {
+            "n_scenes": 307,
+            "water_rmse_c": 6.127716135528429,
+            "water_mae_c": 4.308104002873917,
+            "bulk_mean_mae_c": 3.2467783078550694,
+            "bulk_r": 0.8461357287021162,
+            "intake_p15_mae_c": 3.367969503396885,
+            "hotspot_p95_mae_c": 3.537049436064419,
+            "spatial_r2": 0.11544318160563873,
+            "rankine_eff_mae_pct_pts": 0.43323516651551186
+          }
+        }
+      },
+      "ThermalPondOperator_ZeroShot_Fused": {
+        "combined": {
+          "n_scenes": 3972,
+          "water_rmse_c": 3.374070482872287,
+          "water_mae_c": 2.301073229924439,
+          "bulk_mean_mae_c": 1.7773191515494093,
+          "bulk_r": 0.9514443947936577,
+          "intake_p15_mae_c": 1.901096153851272,
+          "hotspot_p95_mae_c": 2.6011199323942535,
+          "spatial_r2": 0.21124152235449375,
+          "rankine_eff_mae_pct_pts": 0.22510415447682652
+        },
+        "landsat": {
+          "n_scenes": 2603,
+          "water_rmse_c": 3.1666698298478146,
+          "water_mae_c": 2.1856748052243615,
+          "bulk_mean_mae_c": 1.6057766069515538,
+          "bulk_r": 0.9660653533327809,
+          "intake_p15_mae_c": 1.7115398601115415,
+          "hotspot_p95_mae_c": 2.551305461845808,
+          "spatial_r2": 0.19260608712384222,
+          "rankine_eff_mae_pct_pts": 0.18850212091672341
+        },
+        "ecostress": {
+          "n_scenes": 1369,
+          "water_rmse_c": 3.7326488984755826,
+          "water_mae_c": 2.517851709118543,
+          "bulk_mean_mae_c": 2.1034880657847776,
+          "bulk_r": 0.9230389269159218,
+          "intake_p15_mae_c": 2.261516192276779,
+          "hotspot_p95_mae_c": 2.695836562662772,
+          "spatial_r2": 0.24664748804837577,
+          "rankine_eff_mae_pct_pts": 0.29469881726495534
+        },
+        "ecostress_by_diurnal": {
+          "night_00_06": {
+            "n_scenes": 297,
+            "water_rmse_c": 3.424230767831002,
+            "water_mae_c": 2.4496472430923766,
+            "bulk_mean_mae_c": 1.850413688234415,
+            "bulk_r": 0.9123231793882021,
+            "intake_p15_mae_c": 2.0834281388758007,
+            "hotspot_p95_mae_c": 2.422759296275951,
+            "spatial_r2": 0.3306234637051353,
+            "rankine_eff_mae_pct_pts": 0.049182070224774804
+          },
+          "morning_06_12": {
+            "n_scenes": 379,
+            "water_rmse_c": 3.6784081107107296,
+            "water_mae_c": 2.6156896445807503,
+            "bulk_mean_mae_c": 2.258346652970693,
+            "bulk_r": 0.9229992559152999,
+            "intake_p15_mae_c": 2.4461537710909482,
+            "hotspot_p95_mae_c": 2.969759013376009,
+            "spatial_r2": 0.1924586613244212,
+            "rankine_eff_mae_pct_pts": 0.2906418570113371
+          },
+          "afternoon_12_18": {
+            "n_scenes": 386,
+            "water_rmse_c": 3.507499831240383,
+            "water_mae_c": 2.4414261859769013,
+            "bulk_mean_mae_c": 2.170782674218068,
+            "bulk_r": 0.9343506948211748,
+            "intake_p15_mae_c": 2.268816149512721,
+            "hotspot_p95_mae_c": 2.811389444529083,
+            "spatial_r2": 0.20465231672264572,
+            "rankine_eff_mae_pct_pts": 0.4043842072313931
+          },
+          "evening_18_24": {
+            "n_scenes": 307,
+            "water_rmse_c": 4.296158710121836,
+            "water_mae_c": 2.561130258446766,
+            "bulk_mean_mae_c": 2.0725303027025155,
+            "bulk_r": 0.8964698175230232,
+            "intake_p15_mae_c": 2.196684680864555,
+            "hotspot_p95_mae_c": 2.4765659662333683,
+            "spatial_r2": 0.28510623948177316,
+            "rankine_eff_mae_pct_pts": 0.39931608527801715
+          }
+        }
+      }
+    },
+    "checkpoints": {
+      "diurnal_7ch": {
+        "path": "thermal/checkpoints/thermal_pond_conus_diurnal_v2.pt",
+        "size_bytes": 211952,
+        "sha256": "acc207089f4d17ea631f2a51033b077c80399018f4e0c5b38c7bee50e7d48061",
+        "n_params": 28064
+      },
+      "zeroshot_4ch": {
+        "path": "thermal/checkpoints/thermal_pond_conus_zeroshot_diurnal_v2.pt",
+        "size_bytes": 209393,
+        "sha256": "b7429fc8527279fd09b65a9ea4c33ef1aea31f8b5c49c58843bb1f17f3bcabad",
+        "n_params": 28004
+      }
+    }
   }
 }

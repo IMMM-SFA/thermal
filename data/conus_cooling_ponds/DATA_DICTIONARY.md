@@ -48,3 +48,9 @@ Analysis-ready scene-level table pairing every accepted Landsat 8/9 thermal scen
 - Complex-aggregated operational heat rejection (`q_reject_effective_mwth`, using NRC 3-day daily power for nuclear complexes and EIA-923 prime-mover heat balance for fossil/CCGT complexes)
 - Zero-ML First-Law Ryan–Harleman equilibrium water temperature (`first_law_t_lake_c`)
 - Monthly EIA-923 Schedule 8D in-situ intake & discharge temperatures (`eia_intake_avg_c`, `eia_disch_avg_c`) strictly for cross-sensor validation.
+
+## 8. `ecostress_scene_catalog.csv` & `ecostress_overpass_matched.csv`
+Diurnal 70 m NASA/JPL ECOSTRESS Collection 2 (`ECO_L2T_LSTE` v002) archive co-registered pixel-for-pixel onto each complex's exact Landsat `64×64` UTM grid (`2018–2025`):
+- `local_solar_hour` (`[0, 24)`) and `diurnal_bin` (`night_00_06`, `morning_06_12`, `afternoon_12_18`, `evening_18_24`)
+- `qa_water_coverage` (fraction of Landsat consensus lake pixels passing ECOSTRESS clear-sky `cloud == 0`, mandatory `QC` bits `0–1 <= 1`, and `LST_err <= 4.0 K`) and `lst_err_med_k`
+- Identical ERA5, EIA-860/923, NRC, and First-Law Ryan–Harleman columns as `overpass_matched_dataset.csv` for seamless multi-sensor diurnal fusion in `ThermalPondOperator`.
