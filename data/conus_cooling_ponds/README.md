@@ -9,6 +9,16 @@
 
 ## Reproducing or Re-Hydrating the Full Archive
 
+**Option 1 — Offline from the Self-Contained FAIR Data Package (Recommended, Zero Credentials):**
+
+See [`docs/DATA_PACKAGE.md`](../../docs/DATA_PACKAGE.md) for the complete MSD-LIVE / Zenodo upload bundle (`conus_cooling_ponds_fair_archive_v1.2.0.tar.gz`, `448.7 MB` compressed / `4,798` verified files):
+
+```bash
+python -m thermal.data_package --unpack /path/to/conus_cooling_ponds_fair_archive_v1.2.0.tar.gz --target-dir .
+```
+
+**Option 2 — Re-Download Directly from Upstream APIs:**
+
 ```bash
 python -m thermal.conus_fleet --stage all
 ```

@@ -4,7 +4,7 @@
 
 - **CONUS Full-Fleet Study & Climate Stress Test (99 Plants / 94 Ponds / 3,972 Landsat + ECOSTRESS Scenes / 19.7M EPA CAMD CEMS Hours):** [docs/CONUS_COOLING_POND_STUDY.md](docs/CONUS_COOLING_POND_STUDY.md)
 - **`ThermalPondOperator` Reference, `mosartwmpy` Integration & Code Tutorials:** [docs/THERMAL_POND_OPERATOR.md](docs/THERMAL_POND_OPERATOR.md)
-- **FAIR Data Archive & Cryptographic Provenance:** [data/conus_cooling_ponds/README.md](data/conus_cooling_ponds/README.md) · [DATA_DICTIONARY.md](data/conus_cooling_ponds/DATA_DICTIONARY.md)
+- **FAIR Data Archive, Offline Data Package & Provenance:** [docs/DATA_PACKAGE.md](docs/DATA_PACKAGE.md) · [data/conus_cooling_ponds/README.md](data/conus_cooling_ponds/README.md) · [DATA_DICTIONARY.md](data/conus_cooling_ponds/DATA_DICTIONARY.md)
 - **Empirical Feasibility Verdict & Illinois River GNO Benchmarks:** [docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md)
 - **Living Engineering Plan & Task Tracker:** [PLAN.md](PLAN.md)
 
@@ -50,6 +50,10 @@ thermal-conus-fleet --stage ecostress    # Requires NASA Earthdata Login in ~/.n
 thermal-conus-fleet --stage cems         # Archives 19.7M hourly EPA CAMD CEMS unit-hours (PUDL S3)
 thermal-conus-fleet --stage manifest
 thermal-conus-study --stage all          # Or --stage ecostress / --stage cems for Exp G / Exp H
+
+# Build, verify, or unpack the self-contained offline FAIR data package (MSD-LIVE / Zenodo)
+thermal-data-package --build
+thermal-data-package --verify-archive artifacts/data_package/conus_cooling_ponds_fair_archive_v1.2.0.tar.gz
 
 # Run Illinois empirical feasibility benchmark suite (Exp 1, 2, 3, 4)
 thermal-benchmark --suite all

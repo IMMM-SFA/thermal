@@ -3,7 +3,7 @@
 > **Implementation:** [`thermal/operators_2d.py`](../thermal/operators_2d.py) (`ThermalPondOperator`, `ThermalPondBlock`, `FactorizedSpectralConv2d`, `FiLM2d`, `load_pretrained_thermal_pond_operator`; backward-compatible alias `GeoThermalOperator`)  
 > **CONUS Training, ECOSTRESS Fusion, EPA CAMD CEMS & Benchmarks:** [`thermal/conus_operators.py`](../thermal/conus_operators.py) · [`thermal/conus_dataset.py`](../thermal/conus_dataset.py) · [`thermal/ecostress.py`](../thermal/ecostress.py) · [`thermal/cems.py`](../thermal/cems.py)  
 > **Companion Studies:** [`docs/CONUS_COOLING_POND_STUDY.md`](CONUS_COOLING_POND_STUDY.md) · [`docs/FEASIBILITY_REPORT.md`](FEASIBILITY_REPORT.md)  
-> **Data Archive & Provenance:** [`data/conus_cooling_ponds/README.md`](../data/conus_cooling_ponds/README.md) · [`DATA_PROVENANCE.json`](../data/conus_cooling_ponds/DATA_PROVENANCE.json)
+> **Data Archive, Offline Data Package & Provenance:** [`docs/DATA_PACKAGE.md`](DATA_PACKAGE.md) · [`data/conus_cooling_ponds/README.md`](../data/conus_cooling_ponds/README.md) · [`DATA_PROVENANCE.json`](../data/conus_cooling_ponds/DATA_PROVENANCE.json)
 
 ---
 
@@ -629,7 +629,13 @@ The CONUS cooling-pond archive covers **99 power plants / 94 physical pond compl
 | **NASA/JPL ECOSTRESS Collection 2 L2T** | NASA LP DAAC CMR UMM + Earthdata Cloud COGs (`ECO_L2T_LSTE` v002, DOI `10.5067/ECOSTRESS/ECO_L2T_LSTE.002`) | **1,369 QA-verified diurnal 70 m UTM scenes** across 89 complexes (from 4,536 stratified candidates across all 4 local solar windows) | Float32 TES `LST - 273.15` reprojected onto exact per-complex Landsat `64×64` UTM grid; `cloud == 0`, mandatory `QC` bits `0–1 ≤ 1`, `LST_err ≤ 4.0 K`, consensus water coverage `≥ 0.70`, `T_med ≥ 0.5 °C`, cirrus guard `T_med ≥ T_eq_72h − 4.0 °C`. |
 | **ECMWF ERA5 Hourly Meteorology** | Open-Meteo Historical Archive API | 94 sites, 6.6M station-hours (`temperature_2m`, `relative_humidity_2m`, `shortwave_radiation`, `wind_speed_10m`, `dew_point_2m`) | Computes Stull (2011) wet-bulb and Edinger/Brady (1968–69) `K_s` and `T_eq` over inst / 24h / 72h / 168h windows. |
 
-To re-hydrate the full raw + curated archive locally (requires NASA Earthdata Login in `~/.netrc` for the `ecostress` stage):
+To re-hydrate the full raw + curated archive locally without external API calls or NASA Earthdata credentials, unpack the self-contained FAIR data package ([`docs/DATA_PACKAGE.md`](DATA_PACKAGE.md)):
+
+```bash
+python -m thermal.data_package --unpack /path/to/conus_cooling_ponds_fair_archive_v1.2.0.tar.gz --target-dir .
+```
+
+Or re-download every source directly from upstream APIs (requires NASA Earthdata Login in `~/.netrc` for the `ecostress` stage):
 
 ```bash
 python -m thermal.conus_fleet --stage all
