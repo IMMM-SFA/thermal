@@ -84,13 +84,17 @@ def _diurnal_bin_array(solar_hour: np.ndarray) -> np.ndarray:
 def _extract_forcing_matrix(
     df: pd.DataFrame,
     include_diurnal: bool = False,
+    include_cems_ramp: bool = False,
 ) -> Tuple[np.ndarray, List[str]]:
     """
-    Build strictly public ERA5 + EIA-860/923 + NRC + First-Law forcing vector:
+    Build strictly public ERA5 + EIA-860/923 + NRC + EPA CAMD CEMS + First-Law forcing vector:
       - `include_diurnal=False` (default): 34-dim Landsat-compatible vector.
-      - `include_diurnal=True`: 40-dim multi-sensor diurnal vector adding local solar phase
-        (`solar_hour_sin`, `solar_hour_cos`), `is_daytime`, diurnal warm-layer proxy
-        `log1p(Shortwave_inst / max(Wind_inst, 0.5))`, `diurnal_air_anom_c`, and `is_ecostress`.
+      - `include_diurnal=True`: 40-dim multi-sensor diurnal vector (`mosartwmpy`-compatible)
+        adding local solar phase (`solar_hour_sin`, `solar_hour_cos`), `is_daytime`, diurnal
+        warm-layer proxy `log1p(Shortwave_inst / max(Wind_inst, 0.5))`, `diurnal_air_anom_c`,
+        and `is_ecostress`.
+      - `include_cems_ramp=True` (ablation only): appends 3 transient hourly dispatch ramp
+        features (`cems_ramp_24_72`, `cems_ramp_72_168`, `cems_op_frac_24h`).
     """
     cols_raw = [
         "AirTemp_inst_C", "WetBulb_inst_C", "T_eq_inst_C", "K_s_inst", "Shortwave_inst_Wm2", "Wind_inst_ms",
@@ -132,6 +136,37 @@ def _extract_forcing_matrix(
                 ("is_ecostress", (sensor_col == "ecostress").to_numpy(dtype=np.float32)),
             ]
         )
+    if include_cems_ramp:
+        q24 = np.maximum(
+            df["q_reject_cems_hybrid_24h_mwth"].fillna(df["q_reject_effective_mwth"]).fillna(0.0).to_numpy(dtype=np.float32)
+            if "q_reject_cems_hybrid_24h_mwth" in df.columns
+            else df["q_reject_effective_mwth"].fillna(0.0).to_numpy(dtype=np.float32),
+            0.0,
+        )
+        q72 = np.maximum(
+            df["q_reject_cems_hybrid_72h_mwth"].fillna(df["q_reject_effective_mwth"]).fillna(0.0).to_numpy(dtype=np.float32)
+            if "q_reject_cems_hybrid_72h_mwth" in df.columns
+            else df["q_reject_effective_mwth"].fillna(0.0).to_numpy(dtype=np.float32),
+            0.0,
+        )
+        q168 = np.maximum(
+            df["q_reject_cems_hybrid_168h_mwth"].fillna(df["q_reject_effective_mwth"]).fillna(0.0).to_numpy(dtype=np.float32)
+            if "q_reject_cems_hybrid_168h_mwth" in df.columns
+            else df["q_reject_effective_mwth"].fillna(0.0).to_numpy(dtype=np.float32),
+            0.0,
+        )
+        op24 = (
+            df["cems_op_frac_24h"].fillna(1.0).to_numpy(dtype=np.float32)
+            if "cems_op_frac_24h" in df.columns
+            else np.ones(len(df), dtype=np.float32)
+        )
+        derived.extend(
+            [
+                ("cems_ramp_24_72", np.log1p(q24) - np.log1p(q72)),
+                ("cems_ramp_72_168", np.log1p(q72) - np.log1p(q168)),
+                ("cems_op_frac_24h", op24),
+            ]
+        )
     for name, arr in derived:
         feats.append(np.asarray(arr, dtype=np.float32))
         names.append(name)
@@ -146,6 +181,9 @@ def load_conus_scene_dataset(
     min_scenes: int = 1,
     include_ecostress: bool = False,
     include_diurnal_features: bool = False,
+    use_cems: bool = False,
+    cems_mode: str = "hybrid_72h",
+    include_cems_ramp_features: bool = False,
 ) -> Dict[str, Any]:
     ov = pd.read_csv(data_dir / "overpass_matched_dataset.csv")
     cx = pd.read_csv(data_dir / "pond_complexes.csv").set_index("pond_complex_id")
@@ -171,6 +209,38 @@ def load_conus_scene_dataset(
                 ov = pd.concat([ov, eco], ignore_index=True, sort=False)
 
     ov["year"] = pd.to_datetime(ov["datetime_utc"], format="ISO8601", utc=True).dt.year
+
+    # Optionally join EPA CAMD hourly CEMS fossil heat rejection & First-Law equilibrium
+    cems_path = Path(data_dir) / "cems_overpass_hourly_features.csv"
+    if cems_path.exists():
+        cems_df = pd.read_csv(cems_path)
+        join_keys = ["sensor", "pond_complex_id", "item_id"]
+        extra_cols = [c for c in cems_df.columns if c not in ov.columns or c in join_keys]
+        ov = ov.merge(cems_df[extra_cols].drop_duplicates(join_keys), on=join_keys, how="left")
+        ov["cems_matched"] = ov["cems_matched"].fillna(False).astype(bool)
+    else:
+        ov["cems_matched"] = False
+
+    if use_cems and cems_path.exists():
+        q_col = f"q_reject_cems_{cems_mode}_mwth"
+        fl_col = f"first_law_t_lake_cems_{cems_mode}_c"
+        ks_col = f"first_law_k_s_eff_cems_{cems_mode}"
+        if q_col not in ov.columns or fl_col not in ov.columns:
+            raise ValueError(f"Requested cems_mode={cems_mode!r} not found in {cems_path}")
+        cmask = ov["cems_matched"].to_numpy(dtype=bool) & ov[q_col].notna().to_numpy() & ov[fl_col].notna().to_numpy()
+        ov["q_reject_effective_mwth"] = np.where(cmask, ov[q_col].to_numpy(dtype=np.float32), ov["q_reject_effective_mwth"].to_numpy(dtype=np.float32))
+        area_m2 = np.maximum(ov["pond_area_km2"].fillna(1.0).to_numpy(dtype=np.float32) * 1.0e6, 5.0e4)
+        flush_f = ov["river_flush_fraction"].fillna(0.0).to_numpy(dtype=np.float32)
+        raw_flux = (ov["q_reject_effective_mwth"].to_numpy(dtype=np.float32) * 1.0e6) / area_m2
+        ov["actual_heat_flux_w_m2"] = raw_flux
+        ov["effective_pond_flux_w_m2"] = raw_flux * (1.0 - 0.65 * flush_f)
+        ov["first_law_t_lake_c"] = np.where(cmask, ov[fl_col].to_numpy(dtype=np.float32), ov["first_law_t_lake_c"].to_numpy(dtype=np.float32))
+        if ks_col in ov.columns:
+            ov["first_law_k_s_eff_w_m2_k"] = np.where(
+                cmask & ov[ks_col].notna().to_numpy(),
+                ov[ks_col].to_numpy(dtype=np.float32),
+                ov["first_law_k_s_eff_w_m2_k"].to_numpy(dtype=np.float32),
+            )
 
     counts = ov.groupby("pond_complex_id")["item_id"].transform("count")
     ov = ov[counts >= int(min_scenes)].reset_index(drop=True)
@@ -216,7 +286,11 @@ def load_conus_scene_dataset(
             spatial4[k, 3] = scale_val * wm
 
     use_diurnal = bool(include_diurnal_features or include_ecostress)
-    forcing, forcing_names = _extract_forcing_matrix(ov, include_diurnal=use_diurnal)
+    forcing, forcing_names = _extract_forcing_matrix(
+        ov,
+        include_diurnal=use_diurnal,
+        include_cems_ramp=bool(include_cems_ramp_features),
+    )
     fl_anchor = np.broadcast_to(
         ov["first_law_t_lake_c"].to_numpy(dtype=np.float32)[:, None, None, None], (n, 1, 64, 64)
     ).copy()

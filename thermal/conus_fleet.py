@@ -1694,8 +1694,11 @@ def write_provenance_and_dictionary(
         )
 
     raw_inventory: Dict[str, object] = {}
-    # Hash every raw PUDL, NRC, and ERA5 file explicitly; summarize Landsat scenes per complex
-    for sub_name in ("pudl_v2026.11.0", "nrc_reactor_status", "era5_hourly"):
+    # Hash every raw PUDL, NRC, ERA5, and EPA CEMS file explicitly; summarize satellite patches per complex
+    raw_explicit_dirs = ["pudl_v2026.11.0", "nrc_reactor_status", "era5_hourly"]
+    if (raw_dir / "epacems_hourly").exists():
+        raw_explicit_dirs.append("epacems_hourly")
+    for sub_name in raw_explicit_dirs:
         sub_p = raw_dir / sub_name
         entries = []
         if sub_p.exists():
@@ -1739,6 +1742,8 @@ def write_provenance_and_dictionary(
     cplx_df = pd.read_csv(curated_dir / "pond_complexes.csv") if (curated_dir / "pond_complexes.csv").exists() else pd.DataFrame()
     sc_df = pd.read_csv(curated_dir / "landsat_scene_catalog.csv") if (curated_dir / "landsat_scene_catalog.csv").exists() else pd.DataFrame()
     eco_sc_df = pd.read_csv(curated_dir / "ecostress_scene_catalog.csv") if (curated_dir / "ecostress_scene_catalog.csv").exists() else pd.DataFrame()
+    cems_cov_df = pd.read_csv(curated_dir / "cems_complex_coverage.csv") if (curated_dir / "cems_complex_coverage.csv").exists() else pd.DataFrame()
+    cems_ov_df = pd.read_csv(curated_dir / "cems_overpass_hourly_features.csv") if (curated_dir / "cems_overpass_hourly_features.csv").exists() else pd.DataFrame()
 
     primary_sources: List[Dict[str, object]] = [
         {
@@ -1794,6 +1799,28 @@ def write_provenance_and_dictionary(
                 "license": "NASA Open Data / Earthdata Login",
             }
         )
+    if len(cems_cov_df) > 0:
+        primary_sources.append(
+            {
+                "id": "epacamd_cems_hourly_pudl",
+                "name": "U.S. EPA Clean Air Markets Division (CAMD) Hourly Continuous Emissions Monitoring System (CEMS) via Catalyst Cooperative PUDL",
+                "version": "v2026.11.0",
+                "base_url": PUDL_BASE_URL,
+                "tables": [
+                    "core_epacems__hourly_emissions.parquet",
+                    "core_epa__assn_eia_epacamd.parquet",
+                ],
+                "variables": [
+                    "operating_datetime_utc",
+                    "operating_time_hours",
+                    "gross_load_mw",
+                    "heat_content_mmbtu",
+                    "steam_load_lbs",
+                ],
+                "qa_rules": "Crosswalked via core_epa__assn_eia_epacamd + EIA-860 boiler-cooling linkage; simple-cycle GT peakers and tower-only units on mixed pond+tower plants excluded from pond heat load; strictly causal rolling windows (1h, 24h, 72h, 168h, pond-specific tau)",
+                "license": "CC-BY-4.0 (PUDL) / U.S. Public Domain (EPA CAMD)",
+            }
+        )
 
     fleet_summary: Dict[str, object] = {
         "total_plants": int(len(cat_df)),
@@ -1808,9 +1835,17 @@ def write_provenance_and_dictionary(
     if len(eco_sc_df) > 0:
         fleet_summary["accepted_ecostress_scenes"] = int(eco_sc_df["accepted"].sum())
         fleet_summary["queried_ecostress_scenes"] = int(len(eco_sc_df))
+    if len(cems_cov_df) > 0:
+        fleet_summary["cems_archived_complexes"] = int(cems_cov_df["has_cems_archive"].sum())
+        fleet_summary["cems_pond_linked_complexes"] = int((cems_cov_df["n_cems_units_pond_linked"] > 0).sum())
+        fleet_summary["cems_total_unit_hours"] = int(cems_cov_df["n_unit_hours"].sum())
+    if len(cems_ov_df) > 0:
+        fleet_summary["cems_matched_overpass_scenes"] = int(cems_ov_df["cems_matched"].sum())
+        fleet_summary["cems_submonthly_outage_scenes"] = int(cems_ov_df["cems_is_submonthly_outage_72h"].sum())
 
+    schema_ver = "1.2.0" if len(cems_cov_df) > 0 else ("1.1.0" if len(eco_sc_df) > 0 else "1.0.0")
     provenance = {
-        "schema_version": "1.1.0" if len(eco_sc_df) > 0 else "1.0.0",
+        "schema_version": schema_ver,
         "created_utc": now_utc,
         "study_title": "CONUS Thermoelectric Power Plant Cooling-Pond Thermal Dynamics & Condenser Efficiency Archive",
         "spatial_coverage": "Contiguous United States (CONUS)",
@@ -1881,6 +1916,12 @@ Diurnal 70 m NASA/JPL ECOSTRESS Collection 2 (`ECO_L2T_LSTE` v002) archive co-re
 - `local_solar_hour` (`[0, 24)`) and `diurnal_bin` (`night_00_06`, `morning_06_12`, `afternoon_12_18`, `evening_18_24`)
 - `qa_water_coverage` (fraction of Landsat consensus lake pixels passing ECOSTRESS clear-sky `cloud == 0`, mandatory `QC` bits `0–1 <= 1`, and `LST_err <= 4.0 K`) and `lst_err_med_k`
 - Identical ERA5, EIA-860/923, NRC, and First-Law Ryan–Harleman columns as `overpass_matched_dataset.csv` for seamless multi-sensor diurnal fusion in `ThermalPondOperator`.
+
+## 9. `cems_unit_pond_mapping.csv`, `cems_complex_coverage.csv` & `cems_overpass_hourly_features.csv`
+Hourly U.S. EPA CAMD CEMS fossil unit heat input & gross load archive (`2018–2025`, Catalyst Cooperative PUDL `v2026.11.0/core_epacems__hourly_emissions.parquet` + `core_epa__assn_eia_epacamd.parquet`), linked through EIA-860 boiler-to-cooling associations:
+- `cems_unit_pond_mapping.csv`: Audited mapping of every EPA CAMD emissions unit (`ST`, `NGCC`, `GT_SIMPLE`) to its EIA plant, cooling-pond complex, and cooling system (`is_pond_linked` excludes simple-cycle `GT` peakers and tower-only units on mixed pond+tower stations).
+- `cems_complex_coverage.csv`: Per-complex CEMS unit counts, archived unit-hours, and monthly CEMS-vs-EIA-923 fuel & condenser heat reconciliation correlation.
+- `cems_overpass_hourly_features.csv`: Strictly causal (`t <= t_overpass`) CEMS heat input (`MWth`), gross load (`MWe`), operating fraction, condenser heat rejection across `1h / 24h / 72h / 168h` and pond-specific thermal-inertia `tau` windows, sub-monthly outage/curtailment/surge indicators, and updated Zero-ML First-Law Ryan–Harleman equilibrium temperatures for all Landsat + ECOSTRESS scenes.
 """
     dict_path = curated_dir / "DATA_DICTIONARY.md"
     dict_path.write_text(dict_md)
@@ -1896,12 +1937,19 @@ Diurnal 70 m NASA/JPL ECOSTRESS Collection 2 (`ECO_L2T_LSTE` v002) archive co-re
             f"\n- **ECOSTRESS Diurnal Thermal Imagery:** **{fs['accepted_ecostress_scenes']} calibrated 70 m UTM diurnal scenes** "
             f"accepted (from {fs['queried_ecostress_scenes']} diurnal-stratified `ECO_L2T_LSTE` v002 candidates across all 4 local-solar-time windows)."
         )
+    cems_line = ""
+    if fs.get("cems_archived_complexes", 0):
+        cems_line = (
+            f"\n- **EPA CAMD Hourly CEMS Fossil Operations:** **{fs['cems_total_unit_hours']:,} hourly unit records** "
+            f"across **{fs['cems_archived_complexes']} cooling-pond complexes** (`{fs.get('cems_matched_overpass_scenes', 0)}` fossil satellite overpasses matched, "
+            f"`{fs.get('cems_submonthly_outage_scenes', 0)}` sub-monthly outage scenes identified)."
+        )
     readme_md = f"""# CONUS Power Plant Cooling-Pond Thermal Archive
 
 - **Created (UTC):** `{now_utc}`
 - **Coverage:** {fs['total_plants']} CONUS thermoelectric plants ({fs['tier1_primary_active']} Tier 1 primary active, {fs['tier2_extended_active']} Tier 2 extended active, {fs['tier3_retired_2018_2025']} Tier 3 retired during 2018–2025) across **{fs['unique_pond_complexes']} physical cooling-pond complexes** in **{len(fs['states_covered'])} U.S. states** (`2018–2025`).
-- **Landsat 8/9 Thermal Imagery:** **{fs['accepted_landsat_scenes']} calibrated UTM thermal scenes** accepted (from {fs['queried_landsat_scenes']} stratified low-cloud queries).{eco_line}
-- **Local Raw Source Archive:** `data/archive/raw/` ({total_raw_mb:.1f} MB verbatim PUDL Parquet, NRC daily status files, hourly ERA5 Parquet, and calibrated 64×64 Landsat/ECOSTRESS `.npz` patches — git-ignored, cryptographically verified via SHA-256 in [`DATA_PROVENANCE.json`](DATA_PROVENANCE.json)).
+- **Landsat 8/9 Thermal Imagery:** **{fs['accepted_landsat_scenes']} calibrated UTM thermal scenes** accepted (from {fs['queried_landsat_scenes']} stratified low-cloud queries).{eco_line}{cems_line}
+- **Local Raw Source Archive:** `data/archive/raw/` ({total_raw_mb:.1f} MB verbatim PUDL Parquet, NRC daily status files, hourly ERA5 & EPA CAMD CEMS Parquet, and calibrated 64×64 Landsat/ECOSTRESS `.npz` patches — git-ignored, cryptographically verified via SHA-256 in [`DATA_PROVENANCE.json`](DATA_PROVENANCE.json)).
 
 ## Reproducing or Re-Hydrating the Full Archive
 
@@ -1909,7 +1957,7 @@ Diurnal 70 m NASA/JPL ECOSTRESS Collection 2 (`ECO_L2T_LSTE` v002) archive co-re
 python -m thermal.conus_fleet --stage all
 ```
 
-Individual stages (`eia`, `discover`, `era5`, `landsat`, `ecostress`, `manifest`) are crash-safe and resumable.
+Individual stages (`eia`, `discover`, `era5`, `landsat`, `ecostress`, `cems`, `manifest`) are crash-safe and resumable.
 See [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) for schema details and [`DATA_PROVENANCE.json`](DATA_PROVENANCE.json) for full source URLs, versions, QA thresholds, and SHA-256 checksums.
 """
     readme_path = curated_dir / "README.md"
@@ -1926,7 +1974,7 @@ def main(argv: Optional[List[str]] = None) -> None:
     parser = argparse.ArgumentParser(description="Build & archive the full CONUS cooling-pond dataset.")
     parser.add_argument(
         "--stage",
-        choices=["eia", "discover", "era5", "landsat_extract", "landsat", "ecostress", "manifest", "all"],
+        choices=["eia", "discover", "era5", "landsat_extract", "landsat", "ecostress", "cems", "manifest", "all"],
         default="all",
     )
     parser.add_argument("--max-scenes", type=int, default=32)
@@ -1949,6 +1997,11 @@ def main(argv: Optional[List[str]] = None) -> None:
         from thermal.ecostress import archive_conus_ecostress_and_match
 
         archive_conus_ecostress_and_match(max_workers=max(args.workers, 8))
+    if args.stage == "cems":
+        from thermal.cems import archive_conus_epacems_hourly, match_cems_to_conus_overpasses
+
+        archive_conus_epacems_hourly(max_workers=max(args.workers, 8))
+        match_cems_to_conus_overpasses()
     if args.stage in ("manifest", "all"):
         write_provenance_and_dictionary()
 

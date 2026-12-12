@@ -11,6 +11,12 @@ from thermal.eia_data import (
     load_illinois_nuclear_operational_monthly,
     match_plant_ops_to_overpass_timestamps,
 )
+from thermal.cems import (
+    archive_conus_epacems_hourly,
+    build_cems_unit_pond_table,
+    compute_causal_cems_overpass_features,
+    match_cems_to_conus_overpasses,
+)
 from thermal.conus_fleet import (
     archive_conus_era5,
     archive_conus_landsat_and_match,
