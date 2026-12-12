@@ -51,9 +51,9 @@ Key architectural design choices (in [`thermal/operators_2d.py`](../thermal/oper
 
 | Configuration | `in_channels` | `forcing_dim` | `modes` | `width` | `n_layers` | Parameters | Primary Use Case |
 |---|---:|---:|---:|---:|---:|---:|---|
-| **CONUS Diurnal Multi-Sensor v2 (Landsat + ECOSTRESS, Exp G)** | 7 | **40** | 8 | 20 | 3 | **28,064** | **Recommended best model:** full 24-hour diurnal cycle + `64×64 → 8×8` MOSART-WM coupling |
+| **CONUS Diurnal Multi-Sensor v2 (Landsat + ECOSTRESS, Exp G)** | 7 | **40** | 8 | 20 | 3 | **28,064** | **Recommended & bundled in `mosartwmpy.thermal_pond`:** full 24-hour diurnal cycle + `64×64 → 8×8` MOSART-WM coupling |
 | **CONUS Zero-Shot Diurnal v2 (Unseen Plants, Exp G)** | 4 | **40** | 8 | 20 | 3 | **28,004** | Unseen cooling lakes with zero prior thermal imagery across all 24 local solar hours |
-| **CONUS Landsat-Only v1 (`mosartwmpy` current export, Exp E)** | 7 | 34 | 8 | 20 | 3 | 27,704 | Morning (~10:30 AM) Landsat-only baseline shipped in `mosartwmpy/heat/data/geothermal_conus_27k.pt` |
+| **CONUS Landsat-Only v1 (Legacy Exp E)** | 7 | 34 | 8 | 20 | 3 | 27,704 | Morning (~10:30 AM) Landsat-only ablation baseline |
 | **CONUS Zero-Shot Landsat-Only (Exp D)** | 4 | 34 | 8 | 20 | 3 | 27,644 | Landsat-only unseen-plant baseline |
 | **Synthetic Baffled-Pond PDE Surrogate (Exp 1)** | 6 | 5 | 12 | 32 | 4 | — | Idealized procedural U-loop / double-baffle PDE benchmarks |
 
@@ -90,33 +90,28 @@ Built by `_extract_forcing_matrix(df, include_diurnal=...)` in [`thermal/conus_d
 
 | Checkpoint | Repository / Path | Parameters | Size | SHA-256 | Training Corpus & Role |
 |---|---|---:|---:|---|---|
-| **`thermal_pond_conus_diurnal_v2.pt`** *(Recommended)* | `thermal`: [`thermal/checkpoints/thermal_pond_conus_diurnal_v2.pt`](../thermal/checkpoints/thermal_pond_conus_diurnal_v2.pt) | **28,064** | 212.0 KB | `acc207089f4d17ea631f2a51033b077c80399018f4e0c5b38c7bee50e7d48061` | 2018–2023 **Landsat + ECOSTRESS** (2,882 scenes, 7-ch, 40-dim diurnal forcing, seed 504). Best overall accuracy across 24h diurnal cycle & `64→8` coarsening. |
+| **`thermal_pond_conus_diurnal_v2.pt`** *(Recommended)* | `thermal`: [`thermal/checkpoints/thermal_pond_conus_diurnal_v2.pt`](../thermal/checkpoints/thermal_pond_conus_diurnal_v2.pt) & `mosartwmpy`: `mosartwmpy/thermal_pond/data/thermal_pond_conus_diurnal_v2.pt` | **28,064** | 212.0 KB | `acc207089f4d17ea631f2a51033b077c80399018f4e0c5b38c7bee50e7d48061` | 2018–2023 **Landsat + ECOSTRESS** (2,882 scenes, 7-ch, 40-dim diurnal forcing, seed 504). Packaged identically in both `thermal` and `mosartwmpy.thermal_pond`. |
 | **`thermal_pond_conus_zeroshot_diurnal_v2.pt`** | `thermal`: [`thermal/checkpoints/thermal_pond_conus_zeroshot_diurnal_v2.pt`](../thermal/checkpoints/thermal_pond_conus_zeroshot_diurnal_v2.pt) | **28,004** | 209.4 KB | `b7429fc8527279fd09b65a9ea4c33ef1aea31f8b5c49c58843bb1f17f3bcabad` | 2018–2023 **Landsat + ECOSTRESS** (4-ch static geometry only, 40-dim diurnal forcing, seed 505). Ready for zero-shot unseen cooling ponds. |
-| **`geothermal_conus_27k.pt`** *(v1 Landsat-only)* | `mosartwmpy` (`feat/thermal-integration`): `mosartwmpy/heat/data/geothermal_conus_27k.pt` | 27,704 | ~115 KB | Verified in `mosartwmpy/heat/data/PROVENANCE.md` | 2018–2023 Landsat-only (1,912 scenes, 7-ch, 34-dim forcing, seed 204). Currently bundled with `mosartwmpy` (`~406 KB` combined with `RiverThermalGNO`). |
 
-*Note:* Both v2 checkpoints in `thermal/checkpoints/` are self-contained PyTorch dictionaries containing `state_dict`, `config`, `forcing_mean`, `forcing_std`, `forcing_names`, `spatial_channels`, and embedded held-out `validation_metrics`. They can be regenerated reproducibly via `python3 -m thermal.conus_study --stage ecostress`. (`artifacts/checkpoints/fno2d_satellite.pt` is a legacy `FNO2d` artifact, not `ThermalPondOperator`.)
-
-To upgrade `mosartwmpy` from v1 (`geothermal_conus_27k.pt`, 34 forcing features) to v2 (`thermal_pond_conus_diurnal_v2.pt`, 40 diurnal forcing features), append the 6 diurnal scalars computed from MOSART's 3-hourly simulation timestamp (`solar_hour_sin`, `solar_hour_cos`, `is_daytime`, `skin_warm_proxy`, `diurnal_air_anom_c`, `is_ecostress`) to the forcing vector in `mosartwmpy/heat/ml_operators.py` and swap the checkpoint.
+*Note:* Both v2 checkpoints in `thermal/checkpoints/` are self-contained PyTorch dictionaries containing `state_dict`, `config`, `forcing_mean`, `forcing_std`, `forcing_names`, `spatial_channels`, and embedded held-out `validation_metrics`. They can be regenerated reproducibly via `python3 -m thermal.conus_study --stage ecostress` and re-exported into `mosartwmpy` via `python scripts/export_thermal_artifacts.py`.
 
 ---
 
-## 3. Current Integration with `mosartwmpy`
+## 3. Current Integration with `mosartwmpy` (`mosartwmpy.thermal_pond`)
 
-`ThermalPondOperator` is integrated into `mosartwmpy` as an **optional, config-driven ML pond backend** inside the `mosartwmpy.heat` module (currently on `mosartwmpy`'s `feat/thermal-integration` branch; documented in [`presentations/mosartwmpy_integration/deck.json`](../presentations/mosartwmpy_integration/deck.json)):
+`ThermalPondOperator` v2 is integrated into `mosartwmpy` as the primary cooling-pond neural operator inside the **`mosartwmpy.thermal_pond`** extension (on `mosartwmpy`'s `feat/thermal-integration` branch; see `mosartwmpy/docs/THERMAL_POND.md` for full documentation). **Pond-only mode is the default (`thermal_pond.river_heat.enabled: false`), while pure-Numba 1D river & GRanD reservoir heat transport can be opted into (`thermal_pond.river_heat.enabled: true`) without requiring `RiverThermalGNO`**:
 
-- **Zero-Regression Default:** `heat.enabled` defaults to `false`, preserving bit-identical hydrology relative to `mosartwmpy v1.0.0`.
-- **Optional Dependency Extra:** Core `mosartwmpy.heat` uses pure NumPy/Numba kernels (transient Ryan–Harleman ponds + DAG river heat router) with no PyTorch dependency. Installing `pip install -e '.[thermal]'` enables the ML backend, which lazily loads `geothermal_conus_27k.pt` via `mosartwmpy/heat/ml_operators.py`.
-- **Decoupled from `RiverThermalGNO`:** Pond and river backends switch independently in `config.yaml`. You can run `ThermalPondOperator` for cooling ponds alongside the default Numba river router without using `RiverThermalGNO` at all.
+- **Zero-Regression Default:** `thermal_pond.enabled` defaults to `false`, preserving bit-identical hydrology relative to `mosartwmpy v1.0.0`.
+- **Layered Optional Extra (`pond_model: auto`):** Core `mosartwmpy.thermal_pond` uses pure NumPy/Numba kernels (transient Ryan–Harleman cooling ponds, Rankine dispatch, exact mass-conserving evaporative feedback, and optional 1D river heat routing) with no PyTorch dependency. Installing `pip install -e '.[thermal]'` activates `ThermalPondAdapter` (`mosartwmpy/thermal_pond/ml_operators.py`), which lazily loads the bundled byte-identical **`thermal_pond_conus_diurnal_v2.pt`** (`28,064` params) and fused `conus_pond_geometries_8x8.npz` (`93` CONUS complexes).
 - **How It Runs Inside a Timestep:**
-  1. For each active cooling pond with an `8×8` geometry pack (77 CONUS ponds), `mosartwmpy.heat` computes the First-Law/PDE anchor and z-scored 34-dim meteorological + operational forcing vector.
-  2. `ThermalPondOperator` predicts the `8×8` sub-grid water temperature field inside the `1/8°` MOSART cell.
-  3. The cool-end intake temperature (`p15`) feeds the Rankine condenser model to compute backpressure derating (`MWe`), `≥40 °C` safety trips, waste heat rejection (`MWth`), and forced evaporative losses (`m³/s`), which are deducted from channel/reservoir storage with cell-by-cell water mass conservation (`rtol = 1e-12`).
-- **Dynamic BMI Surface (when `heat.enabled = true`):**
-  - **4 added inputs:** `air_temperature_c`, `dew_point_temperature_c`, `wind_speed_ms`, `solar_radiation_wm2`.
-  - **8 added outputs:** `channel_water_temperature_c`, `equilibrium_temperature_c`, `pond_intake_temperature_c`, `thermal_power_derate_mw`, `thermal_delivered_mw`, `thermal_evaporative_loss_m3s`, `thermal_water_deficit_m3s`, `thermal_trip_flag`.
-- **Runtime & Physical Impact on 80,053 CONUS Cells:**
-  - Wall time per 3-hour timestep: **`352.6 ms`** (full ML stack: 77 ponds at `8×8` + GNO) vs. **`355.7 ms`** (`v1.0.0` baseline) and **`331.5 ms`** (Numba two-way core) — within the ±5% performance parity gate.
-  - Under Severe compound heatwave + drought (`+4 °C` air, `−15%` wind, `−25%` runoff), the full ML stack predicts **`9.26 GW`** lost (4 trips) vs. **`10.86 GW`** (5 trips) for the lumped Numba pond core, because the `8×8` sub-grid operator resolves the cooler baffled intake end (`p15`) separately from the hot discharge plume (`p95`).
+  1. For each matched active cooling pond (`78` of `84` active CONUS complexes), `ThermalPondAdapter` updates rolling `24h`/`72h`/`168h` meteorological EMAs, computes `local_solar_hour` from MOSART's UTC timestamp and pond longitude, and builds the exact **40-feature diurnal forcing vector** (`is_ecostress = 0.0` by default under `sensor_calibration: landsat` for unbiased bulk/intake temperatures with full learned diurnal phase).
+  2. `ThermalPondOperator` predicts the `8×8` sub-grid water temperature field anchored on the live transient Ryan–Harleman bulk temperature plus train-only PDE plume anomaly.
+  3. The cool-end intake (`p15`) and outfall hotspot (`p95`) feed `step_cooling_ponds_numba` to compute Rankine backpressure derating (`MWe`), `≥40 °C` safety trips, waste heat rejection (`MWth`), and forced evaporative losses (`m³/s`), which are deducted from GRanD reservoir and main-channel storage with exact cell-by-cell water mass conservation (`rtol = 1e-12`).
+  4. When `thermal_pond.river_heat.enabled: true`, exported blowdown/throughflow waste heat (`river_heat_injection_mwth`) feeds `route_river_temperature_numba()` across the Kahn river DAG (with GRanD reservoir thermal buffering), and routed `channel_water_temperature_c` feeds back into `OC`/blowdown ponds and Edinger linearization on the next timestep.
+- **Dynamic BMI Surface:**
+  - **Pond-Only (`enabled: true`, `river_heat.enabled: false` — `7` in / `14` out):** adds 4 meteorological inputs (`air_temperature`, `relative_humidity`, `wind_speed`, `shortwave_radiation`) and 8 cooling-pond/power outputs (`surface_equilibrium_temperature`, `cooling_pond_bulk_temperature`, `cooling_pond_intake_temperature`, `cooling_pond_hotspot_temperature`, `thermoelectric_rejected_heat_flux`, `thermoelectric_power_derate`, `thermoelectric_evaporative_water_loss`, `thermoelectric_tripped_capacity`).
+  - **Coupled River Heat + Ponds (`river_heat.enabled: true` — `7` in / `17` out):** additionally exposes `river_water_temperature`, `reservoir_water_temperature`, and `river_thermal_heat_injection`.
+- **Diurnal Physical Impact on 80,053 CONUS Cells:** Under Severe compound heatwave + drought (`+4 °C` air, `−15%` wind, `−25%` runoff), the `ThermalPondOperator` v2 diurnal run captures the real 24-hour solar swing across the 97.8 GW CONUS fleet — rising from ~`4.0–4.4 GW` derate pre-dawn (`03:00–06:00` local solar) to **`11.97 GW` (`6` trips)** in pond-only mode (and **`11.96 GW`, `6` trips**, peak river `41.82 °C` with `river_heat.enabled: true`) at peak afternoon (`15:00` local solar) while maintaining CONUS wall-time parity.
 
 ---
 
@@ -431,7 +426,7 @@ with torch.no_grad():
     pred_sev  = model(s8, forcing=f_sev_norm,  anchor=anchor_sev,  water_mask=w8)
 ```
 
-### Condition 6: Using `ThermalPondOperator` Inside `mosartwmpy`
+### Condition 6: Using `ThermalPondOperator` Inside `mosartwmpy` (`mosartwmpy.thermal_pond`)
 
 In the `mosartwmpy` repository (`feat/thermal-integration` branch):
 
@@ -440,13 +435,21 @@ In the `mosartwmpy` repository (`feat/thermal-integration` branch):
 pip install -e ".[thermal]"
 ```
 
-Then enable `heat` and select the `ThermalPondOperator` pond backend in your `mosartwmpy` configuration (independent of whether `RiverThermalGNO` is enabled for rivers):
+Then enable `thermal_pond` in your `mosartwmpy` configuration (`pond_model: auto` automatically selects the bundled `ThermalPondOperator` v2 diurnal checkpoint when `[thermal]` is installed, or set `pond_model: thermal_pond_operator` explicitly):
 
 ```yaml
-heat:
+thermal_pond:
   enabled: true
-  pond_backend: geothermal_ml   # Switches 77 CONUS ponds to 8x8 ThermalPondOperator; falls back to Numba otherwise
-  river_backend: numba          # Independent of pond_backend (no RiverThermalGNO required)
+  two_way_coupling: true
+  pond_model: thermal_pond_operator  # Runs 78 CONUS ponds at 8x8 diurnal scale (or 'auto' / 'first_law_transient')
+  river_heat:
+    enabled: false                   # Default pond-only; set true to couple pure-Numba 1D river & reservoir heat routing
+  meteorology:
+    format: complex_table
+    path: ~                          # Bundled CONUS JJA p95 heatwave climatology
+    delta_air_temp_c: 4.0
+    wind_multiplier: 0.85
+    runoff_multiplier: 0.75
 ```
 
 ---
