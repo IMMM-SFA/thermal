@@ -12,150 +12,169 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Subset
 
-from thermal.pino import PowerPlantThermodynamics
+from thermal.operators_2d import SpectralConv2dAdaptive
 from thermal.satellite_thermal import (
+    ILLINOIS_COOLING_LAKES,
     MPCConfig,
     SatelliteThermalDataset,
     SatelliteThermalSequenceDataset,
     time_block_split_indices,
 )
+from thermal.thermodynamics import PowerPlantThermodynamics
+
 
 # ==========================================
-# 1. 2D Physics Engine (Data Generation)
+# 1. Stable 2D River Physics Engine (Repaired)
 # ==========================================
 class RiverPhysics2D:
-    def __init__(self, nx=64, ny=64, dt=0.01, dx=1.0/64, dy=1.0/64, nu=0.01):
+    """
+    CFL- and diffusion-stability-guaranteed 2D advection-diffusion-cooling solver
+    for a river reach with parabolic (Poiseuille) streamwise flow and lateral
+    mixing, zero-flux banks (Y), inflow/outflow X boundaries, and Newton/Edinger
+    surface heat loss.
+    """
+
+    def __init__(
+        self,
+        nx: int = 64,
+        ny: int = 64,
+        dt: float = 0.01,
+        dx: Optional[float] = None,
+        dy: Optional[float] = None,
+        nu: float = 0.005,
+        cooling_rate: float = 0.25,
+        ambient_temp: float = 0.0,
+    ):
         self.nx = nx
         self.ny = ny
-        self.dt = dt
-        self.dx = dx
-        self.dy = dy
-        self.nu = nu
-        
-        # Create Velocity Field (Parabolic Flow / Poiseuille)
-        # Fast in middle, slow at edges (y=0, y=ny)
-        y = torch.linspace(-1, 1, ny)
-        self.vx = 1.0 * (1 - y**2) # Max speed 1.0
-        self.vx = self.vx.view(1, ny, 1).expand(1, ny, nx) # Broadcast to grid
+        self.dt = float(dt)
+        self.dx = float(dx) if dx is not None else 1.0 / nx
+        self.dy = float(dy) if dy is not None else 1.0 / ny
+        self.nu = float(nu)
+        self.cooling_rate = float(cooling_rate)
+        self.ambient_temp = float(ambient_temp)
+
+        # Parabolic streamwise velocity profile (fast mid-channel, zero at banks)
+        y = torch.linspace(-1.0, 1.0, ny)
+        vx_1d = 1.0 * (1.0 - y**2)
+        self.vx = vx_1d.view(1, ny, 1).expand(1, ny, nx).clone()
         self.vy = torch.zeros_like(self.vx)
 
-    def step(self, u_curr, source_term):
+    def step(
+        self,
+        u_curr: torch.Tensor,
+        source_term: torch.Tensor,
+        vx_override: Optional[torch.Tensor] = None,
+        vy_override: Optional[torch.Tensor] = None,
+        ambient_temp: Optional[float] = None,
+    ) -> torch.Tensor:
         """
-        Solves 2D Advection-Diffusion Step.
-        u_curr: (Batch, ny, nx)
+        Advance 2D advection-diffusion-cooling PDE by `self.dt` using automatic
+        CFL & diffusion sub-stepping so explicit updates never violate stability.
         """
-        u = u_curr.clone()
-        batch_size = u.shape[0]
-        
-        # Expand velocity to batch size
-        vx = self.vx.expand(batch_size, -1, -1).to(u.device)
-        
-        # Finite Difference Gradients (Periodic X, Zero-Flux Y for simplicity)
-        # Note: Implementing full BCs in simple FD is verbose; 
-        # using circular padding on X (river flow) and replication on Y (banks).
-        
-        u_pad = F.pad(u, (1, 1, 1, 1), mode='replicate')
+        u = u_curr.clone().to(torch.float32)
+        B = u.shape[0]
+        vx = (vx_override if vx_override is not None else self.vx).expand(B, -1, -1).to(u.device)
+        vy = (vy_override if vy_override is not None else self.vy).expand(B, -1, -1).to(u.device)
+        src = source_term.to(u.device, dtype=u.dtype)
+        t_amb = self.ambient_temp if ambient_temp is None else float(ambient_temp)
 
-        # Fix X-axis to be periodic (river flows endlessly)
-        # Only write into the *interior* (unpadded) Y rows. The first/last Y rows
-        # of u_pad are the replicated bank padding and should keep their values.
-        u_pad[:, 1:-1, 0] = u[:, :, -1]
-        u_pad[:, 1:-1, -1] = u[:, :, 0]
-        
-        # Center: u[y, x] is u_pad[y+1, x+1]
-        u_center = u_pad[:, 1:-1, 1:-1]
-        u_left   = u_pad[:, 1:-1, 0:-2]   # x-1
-        u_right  = u_pad[:, 1:-1, 2:]     # x+1
-        u_up     = u_pad[:, 0:-2, 1:-1]   # y-1
-        u_down   = u_pad[:, 2:, 1:-1]     # y+1
-        
-        # Laplacian (Diffusion)
-        d2u_dx2 = (u_right - 2*u_center + u_left) / (self.dx**2)
-        d2u_dy2 = (u_down - 2*u_center + u_up) / (self.dy**2)
-        
-        # Advection (Upwind approx)
-        du_dx = (u_center - u_left) / self.dx
-        du_dy = (u_center - u_up) / self.dy # Simplified
-        
-        # Update
-        # du/dt = -v.grad(u) + nu*Laplacian + Source
-        change = - (vx * du_dx) + self.nu * (d2u_dx2 + d2u_dy2) + source_term
-        return u + self.dt * change
+        # Enforce strict 2D explicit stability: rate * dt_sub <= 0.40
+        u_max = float(vx.abs().max().item())
+        v_max = float(vy.abs().max().item())
+        max_rate = (
+            u_max / self.dx
+            + v_max / self.dy
+            + 2.0 * self.nu * (1.0 / (self.dx**2) + 1.0 / (self.dy**2))
+            + self.cooling_rate
+        )
+        dt_safe = 0.40 / max(max_rate, 1e-6)
+        n_sub = max(1, int(np.ceil(self.dt / dt_safe)))
+        dt_sub = self.dt / n_sub
 
-    def generate_data(self, samples=100):
-        print(f"Generating {samples} 2D simulation samples...")
+        vx_pos = torch.clamp(vx, min=0.0)
+        vx_neg = torch.clamp(vx, max=0.0)
+        vy_pos = torch.clamp(vy, min=0.0)
+        vy_neg = torch.clamp(vy, max=0.0)
+
+        for _ in range(n_sub):
+            # Zero-flux banks (Y) and zero-gradient outflow (X right); fixed ambient inflow (X left)
+            u_pad = F.pad(u, (1, 1, 1, 1), mode="replicate")
+            u_pad[:, :, 0] = t_amb
+
+            u_c = u_pad[:, 1:-1, 1:-1]
+            u_l = u_pad[:, 1:-1, 0:-2]
+            u_r = u_pad[:, 1:-1, 2:]
+            u_u = u_pad[:, 0:-2, 1:-1]
+            u_d = u_pad[:, 2:, 1:-1]
+
+            # Diffusion (Laplacian)
+            lap = (u_r - 2.0 * u_c + u_l) / (self.dx**2) + (u_d - 2.0 * u_c + u_u) / (self.dy**2)
+
+            # Proper directional upwind advection in both X and Y
+            adv_x = vx_pos * (u_c - u_l) / self.dx + vx_neg * (u_r - u_c) / self.dx
+            adv_y = vy_pos * (u_c - u_u) / self.dy + vy_neg * (u_d - u_c) / self.dy
+
+            # Semi-implicit surface cooling for unconditional reaction stability
+            u = (u_c + dt_sub * (-adv_x - adv_y + self.nu * lap + src + self.cooling_rate * t_amb)) / (
+                1.0 + dt_sub * self.cooling_rate
+            )
+
+        return u
+
+    def generate_data(self, samples: int = 100, seed: int = 42) -> Tuple[torch.Tensor, torch.Tensor]:
+        """
+        Generate genuinely diverse 2D thermal plume transition pairs (varying outfall
+        location, discharge heat strength, flow speed, ambient background, and warmup time).
+        """
+        rng = np.random.default_rng(seed)
         inputs = []
         targets = []
-        
+
         for _ in range(samples):
-            # Initial State: Cold River
-            u = torch.zeros(1, self.ny, self.nx)
-            
-            # Source: A pipe on the bank (y near 0 or ny, x fixed)
+            t_amb = float(rng.uniform(0.0, 0.35))
+            u = torch.full((1, self.ny, self.nx), t_amb, dtype=torch.float32)
+
+            # Randomized bank/near-bank outfall position and thermal load
             source = torch.zeros_like(u)
-            # Plant discharge at y=10 (near bank), x=10
-            source[:, 10:15, 10:15] = 5.0 
-            
-            # Let physics run for a bit to create a plume
-            # We want the model to learn "Plume at t" -> "Plume at t+1"
-            # So we warm up the simulation first
-            for _ in range(30):
-                u = self.step(u, source)
-            
-            # Now capture the training pair
+            y0 = int(rng.integers(max(2, self.ny // 12), max(4, self.ny - self.ny // 4)))
+            x0 = int(rng.integers(max(2, self.nx // 10), max(5, self.nx // 2)))
+            rad = max(2, self.ny // 24)
+            strength = float(rng.uniform(2.5, 8.0))
+            source[:, y0 : min(self.ny - 2, y0 + 2 * rad), x0 : min(self.nx - 2, x0 + 2 * rad)] = strength
+
+            flow_scale = float(rng.uniform(0.5, 1.5))
+            vx_s = self.vx * flow_scale
+            # Gentle secondary cross-stream swirl
+            yy = torch.linspace(-1.0, 1.0, self.ny).view(1, self.ny, 1)
+            xx = torch.linspace(0.0, 2.0 * np.pi, self.nx).view(1, 1, self.nx)
+            vy_s = float(rng.uniform(-0.12, 0.12)) * (1.0 - yy**2) * torch.sin(xx)
+
+            warmup_steps = int(rng.integers(15, 45))
+            for _ in range(warmup_steps):
+                u = self.step(u, source, vx_override=vx_s, vy_override=vy_s, ambient_temp=t_amb)
+
             u_in = u.clone()
-            u_out = self.step(u, source)
-            
-            # Input channels: [Temperature, Source_Map]
-            inp = torch.cat([u_in, source], dim=0) # (2, ny, nx)
-            
+            u_out = self.step(u, source, vx_override=vx_s, vy_override=vy_s, ambient_temp=t_amb)
+
+            inp = torch.cat([u_in, source], dim=0)  # (2, ny, nx)
             inputs.append(inp)
             targets.append(u_out.squeeze(0))
-            
-        x = torch.stack(inputs)
-        y = torch.stack(targets)
-        return x, y
+
+        return torch.stack(inputs), torch.stack(targets)
+
 
 # ==========================================
-# 2. 2D FNO Model
+# 2. Repaired 2D FNO Model (Resolution-Safe)
 # ==========================================
-class SpectralConv2d(nn.Module):
-    def __init__(self, in_channels, out_channels, modes1, modes2):
-        super().__init__()
-        self.in_channels = in_channels
-        self.out_channels = out_channels
-        self.modes1 = modes1 # Fourier modes for axis 1
-        self.modes2 = modes2 # Fourier modes for axis 2
+class SpectralConv2d(SpectralConv2dAdaptive):
+    """Backward-compatible adaptive 2D spectral convolution (safe on coarse grids)."""
 
-        self.scale = (1 / (in_channels * out_channels))
-        # complex weights
-        self.weights1 = nn.Parameter(self.scale * torch.rand(in_channels, out_channels, modes1, modes2, dtype=torch.cfloat))
-        self.weights2 = nn.Parameter(self.scale * torch.rand(in_channels, out_channels, modes1, modes2, dtype=torch.cfloat))
+    pass
 
-    def complex_mul2d(self, input, weights):
-        # (batch, in_channel, x, y), (in_channel, out_channel, x, y) -> (batch, out_channel, x, y)
-        return torch.einsum("bixy,ioxy->boxy", input, weights)
-
-    def forward(self, x):
-        batchsize = x.shape[0]
-        # Compute Fourier coeff
-        x_ft = torch.fft.rfft2(x)
-
-        # Multiply relevant modes
-        out_ft = torch.zeros(batchsize, self.out_channels, x.size(-2), x.size(-1)//2 + 1, dtype=torch.cfloat, device=x.device)
-        
-        # Corner modes (low freq)
-        out_ft[:, :, :self.modes1, :self.modes2] = \
-            self.complex_mul2d(x_ft[:, :, :self.modes1, :self.modes2], self.weights1)
-        out_ft[:, :, -self.modes1:, :self.modes2] = \
-            self.complex_mul2d(x_ft[:, :, -self.modes1:, :self.modes2], self.weights2)
-
-        # Return to physical space
-        x = torch.fft.irfft2(out_ft, s=(x.size(-2), x.size(-1)))
-        return x
 
 class FNO2d(nn.Module):
-    def __init__(self, in_channels=2, modes1=12, modes2=12, width=32):
+    def __init__(self, in_channels: int = 2, modes1: int = 12, modes2: int = 12, width: int = 32):
         super().__init__()
         self.fc0 = nn.Conv2d(in_channels, width, 1)
 
@@ -168,49 +187,49 @@ class FNO2d(nn.Module):
         self.fc1 = nn.Conv2d(width, 128, 1)
         self.fc2 = nn.Conv2d(128, 1, 1)
 
-    def forward(self, x):
-        x = self.fc0(x)
-        x = F.gelu(x)
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        H, W = x.shape[-2], x.shape[-1]
+        pad = max(1, min(H, W) // 8)
+        x = F.gelu(self.fc0(x))
+        x = F.pad(x, (pad, pad, pad, pad), mode="reflect")
+        x = F.gelu(self.conv0(x) + self.w0(x))
+        x = F.gelu(self.conv1(x) + self.w1(x))
+        x = x[:, :, pad:-pad, pad:-pad]
+        x = F.gelu(self.fc1(x))
+        return self.fc2(x)
 
-        x1 = self.conv0(x)
-        x2 = self.w0(x)
-        x = F.gelu(x1 + x2)
-
-        x1 = self.conv1(x)
-        x2 = self.w1(x)
-        x = F.gelu(x1 + x2)
-
-        x = self.fc1(x)
-        x = F.gelu(x)
-        x = self.fc2(x)
-        return x
 
 # ==========================================
 # 3. Execution & Visualization
 # ==========================================
-def run_training(nx=64, ny=64, samples=50, epochs=20, lr=0.005, modes1=12, modes2=12, width=32):
+def run_training(
+    nx: int = 64,
+    ny: int = 64,
+    samples: int = 60,
+    epochs: int = 30,
+    lr: float = 0.005,
+    modes1: int = 12,
+    modes2: int = 12,
+    width: int = 32,
+    seed: int = 42,
+):
     """
-    Run the full training pipeline: data generation, model training, and prediction.
-    
-    Returns:
-        model: Trained FNO2d model
-        train_x: Training input data
-        train_y: Training target data
-        input_sample: Sample input for visualization
-        ground_truth: Ground truth for visualization
-        prediction: Model prediction for visualization
+    Run the repaired 2D training pipeline with diverse samples and a proper
+    held-out test split (never evaluates on a copy of the training set).
     """
-    # A. Generate Data
+    torch.manual_seed(seed)
     river = RiverPhysics2D(nx=nx, ny=ny)
-    # Generate small dataset for demo speed
-    train_x, train_y = river.generate_data(samples=samples)
-    
-    # B. Train Model
-    model = FNO2d(modes1=modes1, modes2=modes2, width=width)
+    all_x, all_y = river.generate_data(samples=samples, seed=seed)
+
+    split = max(1, int(0.8 * samples))
+    train_x, train_y = all_x[:split], all_y[:split]
+    test_x, test_y = all_x[split:], all_y[split:]
+
+    model = FNO2d(in_channels=2, modes1=modes1, modes2=modes2, width=width)
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     loss_fn = nn.MSELoss()
-    
-    print("Training 2D FNO...")
+
+    print(f"Training 2D FNO on {len(train_x)} diverse samples (val={len(test_x)})...")
     for epoch in range(epochs):
         model.train()
         optimizer.zero_grad()
@@ -218,134 +237,114 @@ def run_training(nx=64, ny=64, samples=50, epochs=20, lr=0.005, modes1=12, modes
         loss = loss_fn(out.squeeze(1), train_y)
         loss.backward()
         optimizer.step()
-        
-        if epoch % 5 == 0:
-            print(f"Epoch {epoch}: Loss {loss.item():.5f}")
 
-    # C. Prediction
-    print("\nComputing prediction...")
+        if epoch % 10 == 0 or epoch == epochs - 1:
+            model.eval()
+            with torch.no_grad():
+                val_loss = loss_fn(model(test_x).squeeze(1), test_y).item()
+            print(f"Epoch {epoch:02d}: Train MSE {loss.item():.5f} | Held-out Val MSE {val_loss:.5f}")
+
     model.eval()
-    
-    # Take the last sample from training to visualize
-    input_sample = train_x[-1:] # (1, 2, 64, 64) - last sample, keeping batch dimension
-    ground_truth = train_y[-1]  # (64, 64) - last sample, squeezed
-    
+    input_sample = test_x[-1:]
+    ground_truth = test_y[-1]
     with torch.no_grad():
-        prediction = model(input_sample).squeeze() # (64, 64)
+        prediction = model(input_sample).squeeze()
 
     return model, train_x, train_y, input_sample, ground_truth, prediction
 
 
-def plot_results(input_sample, ground_truth, prediction, ny=64):
-    """
-    Plot the results: input state, FNO prediction, and ground truth.
-    
-    Args:
-        input_sample: Input tensor of shape (1, 2, ny, nx)
-        ground_truth: Ground truth tensor of shape (ny, nx)
-        prediction: Prediction tensor of shape (ny, nx)
-        ny: Number of y grid points (for drawing banks)
-    """
-    # Validate inputs
+def plot_results(input_sample, ground_truth, prediction, ny: int = 64):
     if torch.is_tensor(input_sample) and input_sample.numel() == 0:
         raise ValueError(f"input_sample is empty (shape: {input_sample.shape}). Cannot plot.")
     if torch.is_tensor(prediction) and prediction.numel() == 0:
         raise ValueError(f"prediction is empty (shape: {prediction.shape}). Cannot plot.")
     if torch.is_tensor(ground_truth) and ground_truth.numel() == 0:
         raise ValueError(f"ground_truth is empty (shape: {ground_truth.shape}). Cannot plot.")
-    
-    # Helper function to safely get min/max from tensor (handles empty tensors)
-    def safe_min_max(tensor):
-        if not torch.is_tensor(tensor) or tensor.numel() == 0:
-            return None, None
-        return float(tensor.min().item()), float(tensor.max().item())
 
-    # Plotting
+    vmin = float(min(input_sample[0, 0].min(), ground_truth.min(), prediction.min()))
+    vmax = float(max(input_sample[0, 0].max(), ground_truth.max(), prediction.max()))
+
     fig, axes = plt.subplots(1, 3, figsize=(15, 5))
-    
-    # 1. Input State (Current Temp)
-    im0 = axes[0].imshow(input_sample[0,0,:,:], cmap='coolwarm', vmin=0, vmax=1)
+    axes[0].imshow(input_sample[0, 0].cpu(), cmap="coolwarm", vmin=vmin, vmax=vmax)
     axes[0].set_title("Input: Current Temperature")
-    
-    # 2. FNO Prediction (Next Step)
-    im1 = axes[1].imshow(prediction, cmap='coolwarm', vmin=0, vmax=1)
+
+    axes[1].imshow(prediction.cpu(), cmap="coolwarm", vmin=vmin, vmax=vmax)
     axes[1].set_title("FNO Prediction (Next Step)")
-    
-    # 3. Ground Truth (Physics)
-    im2 = axes[2].imshow(ground_truth, cmap='coolwarm', vmin=0, vmax=1)
+
+    im2 = axes[2].imshow(ground_truth.cpu(), cmap="coolwarm", vmin=vmin, vmax=vmax)
     axes[2].set_title("Ground Truth (Physics)")
-    
-    # Add outlines for clarity
+
     for ax in axes:
         ax.set_xlabel("River Length (x)")
         ax.set_ylabel("River Width (y)")
-        # Draw banks
-        ax.axhline(0, color='black', linewidth=2)
-        ax.axhline(ny - 1, color='black', linewidth=2)
-    
+        ax.axhline(0, color="black", linewidth=2)
+        ax.axhline(ny - 1, color="black", linewidth=2)
+
     plt.colorbar(im2, ax=axes.ravel().tolist(), label="Temperature")
-    plt.suptitle("2D Thermal Plume Modeling: FNO vs Physics")
+    plt.suptitle("2D Thermal Plume Modeling: FNO vs Physics (Held-Out Sample)")
     plt.show()
 
 
 @dataclass
 class RealTrainingConfig:
-    batch_size: int = 2
-    epochs: int = 12
+    batch_size: int = 4
+    epochs: int = 20
     lr: float = 2e-3
-    weight_decay: float = 1e-5
+    weight_decay: float = 1e-4
     grad_clip_norm: float = 1.0
-    smoothness_lambda: float = 0.02
-    early_stopping_patience: int = 4
+    smoothness_lambda: float = 0.01
+    early_stopping_patience: int = 6
     mixed_precision: bool = False
-    checkpoint_path: str = "artifacts/checkpoints/fno2d_satellite.pt"
+    checkpoint_path: str = "artifacts/checkpoints/fno2d_satellite_v2.pt"
 
 
 def _smoothness_loss(field: torch.Tensor) -> torch.Tensor:
     dx = field[:, :, :, 1:] - field[:, :, :, :-1]
     dy = field[:, :, 1:, :] - field[:, :, :-1, :]
-    return (dx.abs().mean() + dy.abs().mean())
+    return dx.abs().mean() + dy.abs().mean()
 
 
 def train_fno2d_on_satellite_sequences(
     sequence_dataset: SatelliteThermalSequenceDataset,
     train_cfg: RealTrainingConfig,
-    resume: bool = True,
+    resume: bool = False,
     device: Optional[str] = None,
 ) -> Dict[str, object]:
     """
-    Crash-safe real-data training:
-      - time-block split (leak-safe),
-      - conservative default batch size,
-      - gradient clipping,
-      - early stopping,
-      - checkpoint + resume support.
+    Repaired real-data 2D sequence training:
+      - chronological train/val split (leak-safe),
+      - train-only z-score normalization (prevents unscaled 12,000+ MSE divergence),
+      - gradient clipping, early stopping, and safe checkpoint save/load.
     """
     if len(sequence_dataset) < 2:
         raise ValueError("Sequence dataset too small for train/val split.")
 
     device_obj = torch.device(device if device else ("cuda" if torch.cuda.is_available() else "cpu"))
     train_idx, val_idx = time_block_split_indices(len(sequence_dataset), train_frac=0.8)
+
+    # Compute normalization statistics strictly on training samples
+    tr_vals = torch.cat([sequence_dataset[int(i)][0].flatten() for i in train_idx])
+    mean_c = float(tr_vals.mean().item())
+    std_c = float(tr_vals.std().clamp_min(1.0).item())
+
     train_ds = Subset(sequence_dataset, train_idx.tolist())
     val_ds = Subset(sequence_dataset, val_idx.tolist())
-
-    train_loader = DataLoader(train_ds, batch_size=train_cfg.batch_size, shuffle=False)
+    train_loader = DataLoader(train_ds, batch_size=train_cfg.batch_size, shuffle=True)
     val_loader = DataLoader(val_ds, batch_size=train_cfg.batch_size, shuffle=False)
 
-    model = FNO2d(in_channels=1, modes1=12, modes2=12, width=32).to(device_obj)
+    model = FNO2d(in_channels=1, modes1=10, modes2=10, width=24).to(device_obj)
     optimizer = torch.optim.AdamW(model.parameters(), lr=train_cfg.lr, weight_decay=train_cfg.weight_decay)
-    scaler = torch.amp.GradScaler(device_obj.type, enabled=(train_cfg.mixed_precision and device_obj.type == "cuda"))
     loss_fn = nn.MSELoss()
 
     best_val = float("inf")
     best_epoch = -1
-    history = {"train_loss": [], "val_loss": []}
+    history: Dict[str, list] = {"train_loss": [], "val_loss": []}
 
     ckpt_path = Path(train_cfg.checkpoint_path)
     ckpt_path.parent.mkdir(parents=True, exist_ok=True)
     start_epoch = 0
     if resume and ckpt_path.exists():
-        ckpt = torch.load(ckpt_path, map_location=device_obj)
+        ckpt = torch.load(ckpt_path, map_location=device_obj, weights_only=False)
         model.load_state_dict(ckpt["model_state"])
         optimizer.load_state_dict(ckpt["optimizer_state"])
         best_val = float(ckpt.get("best_val", best_val))
@@ -357,36 +356,31 @@ def train_fno2d_on_satellite_sequences(
         model.train()
         tr_losses = []
         for xb, yb in train_loader:
-            xb = xb.to(device_obj)
-            yb = yb.to(device_obj)
+            xb_n = (xb.to(device_obj) - mean_c) / std_c
+            yb_n = (yb.to(device_obj) - mean_c) / std_c
             optimizer.zero_grad()
-            with torch.amp.autocast(device_type=device_obj.type, enabled=(train_cfg.mixed_precision and device_obj.type == "cuda")):
-                pred = model(xb)
-                loss_data = loss_fn(pred, yb)
-                loss_smooth = _smoothness_loss(pred)
-                loss = loss_data + train_cfg.smoothness_lambda * loss_smooth
-            scaler.scale(loss).backward()
-            scaler.unscale_(optimizer)
+            # Residual prediction in normalized space: predict delta from current frame
+            pred_n = xb_n + model(xb_n)
+            loss = loss_fn(pred_n, yb_n) + train_cfg.smoothness_lambda * _smoothness_loss(pred_n)
+            loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), train_cfg.grad_clip_norm)
-            scaler.step(optimizer)
-            scaler.update()
-            tr_losses.append(float(loss.item()))
+            optimizer.step()
+            tr_losses.append(float(loss.item()) * (std_c**2))
 
         model.eval()
         val_losses = []
         with torch.no_grad():
             for xb, yb in val_loader:
-                xb = xb.to(device_obj)
-                yb = yb.to(device_obj)
-                pred = model(xb)
-                val_losses.append(float(loss_fn(pred, yb).item()))
+                xb_n = (xb.to(device_obj) - mean_c) / std_c
+                pred_c = (xb_n + model(xb_n)) * std_c + mean_c
+                val_losses.append(float(loss_fn(pred_c, yb.to(device_obj)).item()))
 
         train_loss = float(np.mean(tr_losses)) if tr_losses else float("inf")
         val_loss = float(np.mean(val_losses)) if val_losses else float("inf")
         history["train_loss"].append(train_loss)
         history["val_loss"].append(val_loss)
 
-        if val_loss < best_val:
+        if np.isfinite(val_loss) and val_loss < best_val:
             best_val = val_loss
             best_epoch = epoch
             torch.save(
@@ -397,31 +391,61 @@ def train_fno2d_on_satellite_sequences(
                     "best_val": best_val,
                     "best_epoch": best_epoch,
                     "history": history,
+                    "mean_c": mean_c,
+                    "std_c": std_c,
                 },
                 ckpt_path,
             )
 
-        if epoch - best_epoch >= train_cfg.early_stopping_patience:
+        if best_epoch >= 0 and (epoch - best_epoch) >= train_cfg.early_stopping_patience:
             break
 
-    best_ckpt = torch.load(ckpt_path, map_location=device_obj)
-    model.load_state_dict(best_ckpt["model_state"])
+    if ckpt_path.exists():
+        best_ckpt = torch.load(ckpt_path, map_location=device_obj, weights_only=False)
+        model.load_state_dict(best_ckpt["model_state"])
+        best_val = float(best_ckpt["best_val"])
+        best_epoch = int(best_ckpt["best_epoch"])
+        mean_c = float(best_ckpt.get("mean_c", mean_c))
+        std_c = float(best_ckpt.get("std_c", std_c))
+
     return {
         "model": model,
         "history": history,
-        "best_val": best_ckpt["best_val"],
-        "best_epoch": best_ckpt["best_epoch"],
+        "best_val": best_val,
+        "best_epoch": best_epoch,
+        "mean_c": mean_c,
+        "std_c": std_c,
         "train_size": len(train_ds),
         "val_size": len(val_ds),
         "checkpoint_path": str(ckpt_path),
     }
 
 
-def compute_intake_metrics(temp_patch: torch.Tensor, hotspot_percentile: float = 95.0) -> Dict[str, torch.Tensor]:
+def compute_intake_metrics(
+    temp_patch: torch.Tensor,
+    hotspot_percentile: float = 95.0,
+    intake_percentile: float = 15.0,
+    water_mask: Optional[torch.Tensor] = None,
+) -> Dict[str, torch.Tensor]:
+    """
+    Compute cooling-pond water temperature metrics strictly on WATER pixels
+    when `water_mask` is provided (fixing land-averaging bias).
+    """
     patch = temp_patch.squeeze()
-    mean_temp = patch.mean()
-    hotspot = torch.quantile(patch.flatten(), hotspot_percentile / 100.0)
-    return {"intake_mean_c": mean_temp, "intake_hotspot_c": hotspot}
+    if water_mask is not None:
+        w = water_mask.squeeze() > 0.5
+        vals = patch[w] if w.any() else patch.flatten()
+    else:
+        vals = patch.flatten()
+
+    mean_temp = vals.mean()
+    intake_cool = torch.quantile(vals, intake_percentile / 100.0)
+    hotspot = torch.quantile(vals, hotspot_percentile / 100.0)
+    return {
+        "intake_mean_c": mean_temp,
+        "intake_cool_c": intake_cool,
+        "intake_hotspot_c": hotspot,
+    }
 
 
 def run_coupled_thermo_rollout(
@@ -429,35 +453,45 @@ def run_coupled_thermo_rollout(
     sequence_dataset: SatelliteThermalSequenceDataset,
     target_mw: float = 1000.0,
     ambient_offset_c: float = 2.0,
+    mean_c: Optional[float] = None,
+    std_c: Optional[float] = None,
     device: Optional[str] = None,
 ) -> Dict[str, torch.Tensor]:
     if len(sequence_dataset) == 0:
         raise ValueError("Sequence dataset has no samples.")
 
     device_obj = torch.device(device if device else ("cuda" if torch.cuda.is_available() else "cpu"))
-    thermo = PowerPlantThermodynamics()
+    thermo = PowerPlantThermodynamics(design_temp=20.0, base_efficiency=0.35)
     model = model.to(device_obj)
     model.eval()
 
-    x0, _ = sequence_dataset[0]
-    x0 = x0.unsqueeze(0).to(device_obj)
-    with torch.no_grad():
-        pred = model(x0).squeeze(0).cpu()
+    pair = sequence_dataset.get_pair_with_masks(0)
+    x0 = pair["x"].unsqueeze(0).to(device_obj)  # type: ignore[union-attr]
+    w_mask = pair["water_mask"]  # type: ignore[assignment]
 
-    metrics = compute_intake_metrics(pred)
-    intake = metrics["intake_mean_c"]
+    with torch.no_grad():
+        if mean_c is not None and std_c is not None:
+            x0_n = (x0 - mean_c) / std_c
+            pred = ((x0_n + model(x0_n)) * std_c + mean_c).squeeze(0).cpu()
+        else:
+            pred = model(x0).squeeze(0).cpu()
+
+    metrics = compute_intake_metrics(pred, water_mask=w_mask)  # type: ignore[arg-type]
+    intake = metrics["intake_cool_c"]
     ambient = intake + ambient_offset_c
     pond_next, eta, q_reject = thermo.coupled_pond_step(
-        pond_temp_t=intake,
+        pond_temp_t=metrics["intake_mean_c"],
         target_mw=target_mw,
         ambient_air_temp_t=ambient,
-        wet_bulb_temp_t=None,
+        dt_hours=24.0,
     )
     pressure = thermo.condenser_pressure_inhg(intake)
     penalty = thermo.pressure_penalty_percent(pressure)
     return {
         "pred_patch_c": pred,
-        "intake_mean_c": intake,
+        "water_mask": w_mask,  # type: ignore[dict-item]
+        "intake_mean_c": metrics["intake_mean_c"],
+        "intake_cool_c": intake,
         "intake_hotspot_c": metrics["intake_hotspot_c"],
         "condenser_pressure_inhg": pressure,
         "efficiency": eta,
@@ -473,9 +507,14 @@ def run_real_data_training_pipeline(
 ) -> Dict[str, object]:
     cfg = train_cfg or RealTrainingConfig()
     base_ds = SatelliteThermalDataset(mpc_config, use_cache=True)
-    seq_ds = SatelliteThermalSequenceDataset(base_ds, max_delta_days=14)
-    train_out = train_fno2d_on_satellite_sequences(seq_ds, cfg, resume=True)
-    thermo_out = run_coupled_thermo_rollout(train_out["model"], seq_ds)
+    seq_ds = SatelliteThermalSequenceDataset(base_ds, max_delta_days=16)
+    train_out = train_fno2d_on_satellite_sequences(seq_ds, cfg, resume=False)
+    thermo_out = run_coupled_thermo_rollout(
+        train_out["model"],
+        seq_ds,
+        mean_c=train_out["mean_c"],
+        std_c=train_out["std_c"],
+    )
     return {
         "dataset_summary": base_ds.summary(),
         "sequence_pairs": len(seq_ds),
@@ -486,25 +525,30 @@ def run_real_data_training_pipeline(
 
 def main():
     mode = os.environ.get("THERMAL_RIVER2D_MODE", "synthetic").strip().lower()
+    no_plot = os.environ.get("THERMAL_NO_PLOT", "0").strip() == "1"
     if mode == "real":
+        lake = ILLINOIS_COOLING_LAKES["Braidwood"]
         mpc_cfg = MPCConfig(
-            lat=41.3725,
-            lon=-88.2750,
-            start_date="2023-06-01",
-            end_date="2023-09-30",
+            lat=lake.lat,
+            lon=lake.lon,
+            start_date="2022-01-01",
+            end_date="2024-12-31",
+            patch_size=64,
             max_scenes=30,
         )
-        out = run_real_data_training_pipeline(mpc_cfg, RealTrainingConfig(epochs=4, batch_size=2))
+        out = run_real_data_training_pipeline(mpc_cfg, RealTrainingConfig(epochs=10, batch_size=4))
         print("Real-data pipeline complete.")
         print(f"Dataset summary: {out['dataset_summary']}")
         print(f"Sequence pairs: {out['sequence_pairs']}")
-        print(f"Best validation loss: {out['training']['best_val']:.6f}")
+        print(f"Best validation MSE (degC^2): {out['training']['best_val']:.4f}")
     else:
         model, train_x, train_y, input_sample, ground_truth, prediction = run_training()
-        print("\nVisualizing Results...")
-        plot_results(input_sample, ground_truth, prediction)
+        mae = float((prediction - ground_truth).abs().mean().item())
+        print(f"Held-out 2D MAE: {mae:.5f}")
+        if not no_plot:
+            print("\nVisualizing Results...")
+            plot_results(input_sample, ground_truth, prediction)
 
 
 if __name__ == "__main__":
     main()
-

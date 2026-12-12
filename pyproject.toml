@@ -23,7 +23,11 @@ dependencies = [
   "numpy",
   "matplotlib",
   "pandas",
+  "pyarrow",
   "torch",
+  "requests",
+  "pyproj",
+  "networkx",
   "dataretrieval",
   "pystac-client",
   "planetary-computer",
@@ -36,15 +40,22 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "jupyter",
-  "ipykernel"
+  "ipykernel",
+  "pytest"
 ]
 
 [project.scripts]
 thermal-river2d = "thermal.river_2d:main"
-thermal-pino = "thermal.pino:run_multiresolution_analysis"
+thermal-pino = "thermal.pino:main"
+thermal-benchmark = "thermal.experiments:main"
+thermal-conus-fleet = "thermal.conus_fleet:main"
+thermal-conus-study = "thermal.conus_study:main"
 
 [tool.setuptools]
 include-package-data = true
+
+[tool.setuptools.package-data]
+thermal = ["checkpoints/*.pt"]
 
 [tool.setuptools.packages.find]
 where = ["."]

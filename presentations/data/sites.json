@@ -1,0 +1,84 @@
+{
+  "lakes": {
+    "Braidwood": {
+      "lat": 41.225,
+      "lon": -88.215,
+      "rated_mw": 2386.0,
+      "epsg": 32616,
+      "patch_size": 64,
+      "resolution_m": 30,
+      "cache_hash": "d1c8dc9f5b"
+    },
+    "LaSalle": {
+      "lat": 41.245,
+      "lon": -88.645,
+      "rated_mw": 2320.0,
+      "epsg": 32616,
+      "patch_size": 64,
+      "resolution_m": 30,
+      "cache_hash": "6b961f2205"
+    },
+    "Dresden": {
+      "lat": 41.368,
+      "lon": -88.248,
+      "rated_mw": 1845.0,
+      "epsg": 32616,
+      "patch_size": 64,
+      "resolution_m": 30,
+      "cache_hash": "025927f8a6"
+    },
+    "Clinton": {
+      "lat": 40.172,
+      "lon": -88.834,
+      "rated_mw": 1065.0,
+      "epsg": 32616,
+      "patch_size": 64,
+      "resolution_m": 30,
+      "cache_hash": "f9aa1d38f1"
+    }
+  },
+  "gauges": {
+    "Kankakee": {
+      "site_id": "05527500",
+      "lat": 41.3463,
+      "lon": -88.1867,
+      "river_km": -9.0
+    },
+    "DesPlaines": {
+      "site_id": "05537980",
+      "lat": 41.5365,
+      "lon": -88.0837,
+      "river_km": -24.0
+    },
+    "DesPlaines_Channahon": {
+      "site_id": "05539670",
+      "lat": 41.4144,
+      "lon": -88.2144,
+      "river_km": -4.0
+    },
+    "Seneca": {
+      "site_id": "05543010",
+      "lat": 41.2999,
+      "lon": -88.6142,
+      "river_km": 31.0
+    },
+    "Marseilles": {
+      "site_id": "05543500",
+      "lat": 41.3267,
+      "lon": -88.7186,
+      "river_km": 42.0
+    },
+    "StarvedRock": {
+      "site_id": "05553700",
+      "lat": 41.3248,
+      "lon": -88.984,
+      "river_km": 63.0
+    },
+    "Henry": {
+      "site_id": "05558300",
+      "lat": 41.1073,
+      "lon": -89.3562,
+      "river_km": 108.0
+    }
+  }
+}

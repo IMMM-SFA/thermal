@@ -1,0 +1,321 @@
+plant_id_eia,plant_id_epa,emissions_unit_id_epa,pond_complex_id,plant_name_eia,state,fleet_tier,primary_fuel_group,is_nuclear_plant,is_mixed_cooling_plant,boiler_ids,generator_ids,prime_movers,unit_prime_mover_class,unit_cooling_types,unit_has_cooling_link,is_pond_linked
+202,202,1,CPLX_AR_00202,Carl Bailey,AR,tier2_extended_active,NG_STEAM,False,False,1,1,ST,ST,ON,True,True
+203,203,1,CPLX_AR_00203,McClellan (AR),AR,tier2_extended_active,NG_STEAM,False,False,1,1,ST,ST,ON,True,True
+6138,6138,1,CPLX_AR_06138,Flint Creek,AR,tier1_primary_active,COAL,False,False,1,1,ST,ST,RC,True,True
+113,113,1,CPLX_AZ_00113,Cholla,AZ,tier1_primary_active,COAL,False,True,1,1,ST,ST,RC,True,True
+113,113,2,CPLX_AZ_00113,Cholla,AZ,tier1_primary_active,COAL,False,True,2,2,ST,ST,RC,True,True
+113,113,3,CPLX_AZ_00113,Cholla,AZ,tier1_primary_active,COAL,False,True,3,3,ST,ST,RI,True,False
+113,113,4,CPLX_AZ_00113,Cholla,AZ,tier1_primary_active,COAL,False,True,4,4,ST,ST,RI,True,False
+6761,6761,101,CPLX_CO_06761,Rawhide,CO,tier1_primary_active,COAL,False,False,101,1,ST,ST,RC,True,True
+6761,6761,A,CPLX_CO_06761,Rawhide,CO,tier1_primary_active,COAL,False,False,,A,GT,GT_SIMPLE,,False,False
+6761,6761,B,CPLX_CO_06761,Rawhide,CO,tier1_primary_active,COAL,False,False,,B,GT,GT_SIMPLE,,False,False
+6761,6761,C,CPLX_CO_06761,Rawhide,CO,tier1_primary_active,COAL,False,False,,C,GT,GT_SIMPLE,,False,False
+6761,6761,D,CPLX_CO_06761,Rawhide,CO,tier1_primary_active,COAL,False,False,,D,GT,GT_SIMPLE,,False,False
+6761,6761,F,CPLX_CO_06761,Rawhide,CO,tier1_primary_active,COAL,False,False,,F,GT,GT_SIMPLE,,False,False
+564,564,1,CPLX_FL_00564,Stanton Energy Center,FL,tier2_extended_active,COAL,False,True,1,1,ST,ST,RN,True,True
+564,564,2,CPLX_FL_00564,Stanton Energy Center,FL,tier2_extended_active,COAL,False,True,2,2,ST,ST,RN,True,True
+564,564,CCB,CPLX_FL_00564,Stanton Energy Center,FL,tier2_extended_active,COAL,False,True,B;B1,B;B1,CA;CT,NGCC,RI,True,False
+620,620,PSN3,CPLX_FL_00620,Sanford,FL,tier1_primary_active,NGCC,False,False,PSN3,3,ST,ST,RC,True,True
+620,620,SNCT4A,CPLX_FL_00620,Sanford,FL,tier1_primary_active,NGCC,False,False,4A;4B;4C;4D;PSN4,4;4A,CA;CT,NGCC,RC,True,True
+620,620,SNCT4B,CPLX_FL_00620,Sanford,FL,tier1_primary_active,NGCC,False,False,4A;4B;4C;4D;PSN4,4;4B,CA;CT,NGCC,RC,True,True
+620,620,SNCT4C,CPLX_FL_00620,Sanford,FL,tier1_primary_active,NGCC,False,False,4A;4B;4C;4D;PSN4,4;4C,CA;CT,NGCC,RC,True,True
+620,620,SNCT4D,CPLX_FL_00620,Sanford,FL,tier1_primary_active,NGCC,False,False,4A;4B;4C;4D;PSN4,4;4D,CA;CT,NGCC,RC,True,True
+620,620,SNCT5A,CPLX_FL_00620,Sanford,FL,tier1_primary_active,NGCC,False,False,5A;5B;5C;5D;PSN5,5;5A,CA;CT,NGCC,RC,True,True
+620,620,SNCT5B,CPLX_FL_00620,Sanford,FL,tier1_primary_active,NGCC,False,False,5A;5B;5C;5D;PSN5,5;5B,CA;CT,NGCC,RC,True,True
+620,620,SNCT5C,CPLX_FL_00620,Sanford,FL,tier1_primary_active,NGCC,False,False,5A;5B;5C;5D;PSN5,5;5C,CA;CT,NGCC,RC,True,True
+620,620,SNCT5D,CPLX_FL_00620,Sanford,FL,tier1_primary_active,NGCC,False,False,5A;5B;5C;5D;PSN5,5;5D,CA;CT,NGCC,RC,True,True
+621,621,PTP1,CPLX_FL_00621,Turkey Point,FL,tier1_primary_active,NUC,True,True,PTP1,ST1,ST,ST,RC,True,True
+621,621,PTP2,CPLX_FL_00621,Turkey Point,FL,tier1_primary_active,NUC,True,True,PTP2,ST2,ST,ST,RC,True,True
+621,621,TPCT5A,CPLX_FL_00621,Turkey Point,FL,tier1_primary_active,NUC,True,True,5CTA;5CTB;5CTC;5CTD;PTP5,5CA;5CTA,CA;CT,NGCC,RI,True,False
+621,621,TPCT5B,CPLX_FL_00621,Turkey Point,FL,tier1_primary_active,NUC,True,True,5CTA;5CTB;5CTC;5CTD;PTP5,5CA;5CTB,CA;CT,NGCC,RI,True,False
+621,621,TPCT5C,CPLX_FL_00621,Turkey Point,FL,tier1_primary_active,NUC,True,True,5CTA;5CTB;5CTC;5CTD;PTP5,5CA;5CTC,CA;CT,NGCC,RI,True,False
+621,621,TPCT5D,CPLX_FL_00621,Turkey Point,FL,tier1_primary_active,NUC,True,True,5CTA;5CTB;5CTC;5CTD;PTP5,5CA;5CTD,CA;CT,NGCC,RI,True,False
+6042,6042,MTCT3A,CPLX_FL_06042,Manatee,FL,tier1_primary_active,NGCC,False,False,3A;3B;3C;3D;A;B;C;D,3;A,CA;CT,NGCC,RC,True,True
+6042,6042,MTCT3B,CPLX_FL_06042,Manatee,FL,tier1_primary_active,NGCC,False,False,3A;3B;3C;3D;A;B;C;D,3;B,CA;CT,NGCC,RC,True,True
+6042,6042,MTCT3C,CPLX_FL_06042,Manatee,FL,tier1_primary_active,NGCC,False,False,3A;3B;3C;3D;A;B;C;D,3;C,CA;CT,NGCC,RC,True,True
+6042,6042,MTCT3D,CPLX_FL_06042,Manatee,FL,tier1_primary_active,NGCC,False,False,3A;3B;3C;3D;A;B;C;D,3;D,CA;CT,NGCC,RC,True,True
+6042,6042,PMT1,CPLX_FL_06042,Manatee,FL,tier1_primary_active,NGCC,False,False,PMT1,1,ST,ST,RC,True,True
+6042,6042,PMT2,CPLX_FL_06042,Manatee,FL,tier1_primary_active,NGCC,False,False,PMT2,2,ST,ST,RC,True,True
+6043,6043,HRSG3A,CPLX_FL_06043,Martin,FL,tier1_primary_active,NGCC,False,True,3GT1;3GT2;PMR3,3GT1;3ST,CA;CT,NGCC,RC,True,True
+6043,6043,HRSG3B,CPLX_FL_06043,Martin,FL,tier1_primary_active,NGCC,False,True,3GT1;3GT2;PMR3,3GT2;3ST,CA;CT,NGCC,RC,True,True
+6043,6043,HRSG4A,CPLX_FL_06043,Martin,FL,tier1_primary_active,NGCC,False,True,4GT1;4GT2;PMR4,4GT1;4ST,CA;CT,NGCC,RC,True,True
+6043,6043,HRSG4B,CPLX_FL_06043,Martin,FL,tier1_primary_active,NGCC,False,True,4GT1;4GT2;PMR4,4GT2;4ST,CA;CT,NGCC,RC,True,True
+6043,6043,PMR1,CPLX_FL_06043,Martin,FL,tier1_primary_active,NGCC,False,True,PMR1,1,ST,ST,RC,True,True
+6043,6043,PMR2,CPLX_FL_06043,Martin,FL,tier1_primary_active,NGCC,False,True,PMR2,2,ST,ST,RC,True,True
+6043,6043,PMR8A,CPLX_FL_06043,Martin,FL,tier1_primary_active,NGCC,False,True,8A;8B;8C;8D;PMR8A;PMR8B;PMR8C;PMR8D,8;8A,CA;CT,NGCC,RI,True,False
+6043,6043,PMR8B,CPLX_FL_06043,Martin,FL,tier1_primary_active,NGCC,False,True,8A;8B;8C;8D;PMR8A;PMR8B;PMR8C;PMR8D,8;8B,CA;CT,NGCC,RI,True,False
+6043,6043,PMR8C,CPLX_FL_06043,Martin,FL,tier1_primary_active,NGCC,False,True,8A;8B;8C;8D;PMR8A;PMR8B;PMR8C;PMR8D,8;8C,CA;CT,NGCC,RI,True,False
+6043,6043,PMR8D,CPLX_FL_06043,Martin,FL,tier1_primary_active,NGCC,False,True,8A;8B;8C;8D;PMR8A;PMR8B;PMR8C;PMR8D,8;8D,CA;CT,NGCC,RI,True,False
+7242,7242,**1,CPLX_FL_07242,Polk,FL,tier1_primary_active,NGCC,False,False,1A;1CT,1CA;1CT,CA;CT,NGCC,RC,True,True
+7242,7242,**2,CPLX_FL_07242,Polk,FL,tier1_primary_active,NGCC,False,False,2;2A;2B;2C;2D;3;4;5,2;2CC,CA;CT,NGCC,RC,True,True
+7242,7242,**3,CPLX_FL_07242,Polk,FL,tier1_primary_active,NGCC,False,False,2;2A;2B;2C;2D;3;4;5,2CC;3,CA;CT,NGCC,RC,True,True
+7242,7242,**4,CPLX_FL_07242,Polk,FL,tier1_primary_active,NGCC,False,False,2;2A;2B;2C;2D;3;4;5,2CC;4,CA;CT,NGCC,RC,True,True
+7242,7242,**5,CPLX_FL_07242,Polk,FL,tier1_primary_active,NGCC,False,False,2;2A;2B;2C;2D;3;4;5,2CC;5,CA;CT,NGCC,RC,True,True
+7302,7302,1A,CPLX_FL_07302,Hines Energy Complex,FL,tier1_primary_active,NGCC,False,False,1A;1B;1GT;1GT2,1GT;1ST,CA;CT,NGCC,RC,True,True
+7302,7302,1B,CPLX_FL_07302,Hines Energy Complex,FL,tier1_primary_active,NGCC,False,False,1A;1B;1GT;1GT2,1GT2;1ST,CA;CT,NGCC,RC,True,True
+7302,7302,2A,CPLX_FL_07302,Hines Energy Complex,FL,tier1_primary_active,NGCC,False,False,2A;2B;2GT;2GT2,2GT;2ST,CA;CT,NGCC,RC,True,True
+7302,7302,2B,CPLX_FL_07302,Hines Energy Complex,FL,tier1_primary_active,NGCC,False,False,2A;2B;2GT;2GT2,2GT2;2ST,CA;CT,NGCC,RC,True,True
+7302,7302,3A,CPLX_FL_07302,Hines Energy Complex,FL,tier1_primary_active,NGCC,False,False,3A;3B;3GT;3GT2,3GT;3ST,CA;CT,NGCC,RC,True,True
+7302,7302,3B,CPLX_FL_07302,Hines Energy Complex,FL,tier1_primary_active,NGCC,False,False,3A;3B;3GT;3GT2,3GT2;3ST,CA;CT,NGCC,RC,True,True
+7302,7302,4A,CPLX_FL_07302,Hines Energy Complex,FL,tier1_primary_active,NGCC,False,False,4A;4B;4GT;4GT2,4GT;4ST,CA;CT,NGCC,RC,True,True
+7302,7302,4B,CPLX_FL_07302,Hines Energy Complex,FL,tier1_primary_active,NGCC,False,False,4A;4B;4GT;4GT2,4GT2;4ST,CA;CT,NGCC,RC,True,True
+7380,7380,1,CPLX_FL_07380,Midulla Generating Station,FL,tier1_primary_active,NGCC,False,False,CT1;CT2;HRSG1;HRSG2,CT1;ST3,CA;CT,NGCC,OC,True,True
+7380,7380,2,CPLX_FL_07380,Midulla Generating Station,FL,tier1_primary_active,NGCC,False,False,CT1;CT2;HRSG1;HRSG2,CT2;ST3,CA;CT,NGCC,OC,True,True
+7380,7380,4A,CPLX_FL_07380,Midulla Generating Station,FL,tier1_primary_active,NGCC,False,False,,GT4,GT,GT_SIMPLE,,False,False
+7380,7380,4B,CPLX_FL_07380,Midulla Generating Station,FL,tier1_primary_active,NGCC,False,False,,GT4,GT,GT_SIMPLE,,False,False
+7380,7380,5A,CPLX_FL_07380,Midulla Generating Station,FL,tier1_primary_active,NGCC,False,False,,GT5,GT,GT_SIMPLE,,False,False
+7380,7380,5B,CPLX_FL_07380,Midulla Generating Station,FL,tier1_primary_active,NGCC,False,False,,GT5,GT,GT_SIMPLE,,False,False
+7380,7380,6A,CPLX_FL_07380,Midulla Generating Station,FL,tier1_primary_active,NGCC,False,False,,GT6,GT,GT_SIMPLE,,False,False
+7380,7380,6B,CPLX_FL_07380,Midulla Generating Station,FL,tier1_primary_active,NGCC,False,False,,GT6,GT,GT_SIMPLE,,False,False
+7380,7380,7A,CPLX_FL_07380,Midulla Generating Station,FL,tier1_primary_active,NGCC,False,False,,GT7,GT,GT_SIMPLE,,False,False
+7380,7380,7B,CPLX_FL_07380,Midulla Generating Station,FL,tier1_primary_active,NGCC,False,False,,GT7,GT,GT_SIMPLE,,False,False
+7380,7380,8A,CPLX_FL_07380,Midulla Generating Station,FL,tier1_primary_active,NGCC,False,False,,GT8,GT,GT_SIMPLE,,False,False
+7380,7380,8B,CPLX_FL_07380,Midulla Generating Station,FL,tier1_primary_active,NGCC,False,False,,GT8,GT,GT_SIMPLE,,False,False
+861,861,1,CPLX_IL_00861,Coffeen,IL,tier3_retired_2018_2025,COAL,False,False,1,1,ST,ST,OC,True,True
+861,861,2,CPLX_IL_00861,Coffeen,IL,tier3_retired_2018_2025,COAL,False,False,2,2,ST,ST,OC,True,True
+876,876,1,CPLX_IL_00876,Kincaid Generation LLC,IL,tier2_extended_active,COAL,False,False,1,1,ST,ST,ON,True,True
+876,876,2,CPLX_IL_00876,Kincaid Generation LLC,IL,tier2_extended_active,COAL,False,False,2,2,ST,ST,ON,True,True
+879,879,51,CPLX_IL_00879,Powerton,IL,tier1_primary_active,COAL,False,False,51;52,5,ST,ST,RC,True,True
+879,879,52,CPLX_IL_00879,Powerton,IL,tier1_primary_active,COAL,False,False,51;52,5,ST,ST,RC,True,True
+879,879,61,CPLX_IL_00879,Powerton,IL,tier1_primary_active,COAL,False,False,61;62,6,ST,ST,RC,True,True
+879,879,62,CPLX_IL_00879,Powerton,IL,tier1_primary_active,COAL,False,False,61;62,6,ST,ST,RC,True,True
+889,889,1,CPLX_IL_00889,Baldwin Energy Complex,IL,tier1_primary_active,COAL,False,False,1,1,ST,ST,RC,True,True
+889,889,2,CPLX_IL_00889,Baldwin Energy Complex,IL,tier1_primary_active,COAL,False,False,2,2,ST,ST,RC,True,True
+889,889,3,CPLX_IL_00889,Baldwin Energy Complex,IL,tier1_primary_active,COAL,False,False,3,3,ST,ST,RC,True,True
+963,963,31,CPLX_IL_00963,Dallman,IL,tier1_primary_active,COAL,False,True,31,1,ST,ST,OC,True,True
+963,963,32,CPLX_IL_00963,Dallman,IL,tier1_primary_active,COAL,False,True,32,2,ST,ST,OC,True,True
+963,963,33,CPLX_IL_00963,Dallman,IL,tier1_primary_active,COAL,False,True,33,3,ST,ST,OC,True,True
+963,963,4,CPLX_IL_00963,Dallman,IL,tier1_primary_active,COAL,False,True,41,4,ST,ST,RI,True,False
+976,976,123,CPLX_IL_00976,Marion,IL,tier1_primary_active,COAL,False,False,123,1;2;3,ST,ST,OC,True,True
+976,976,4,CPLX_IL_00976,Marion,IL,tier1_primary_active,COAL,False,False,4,4,ST,ST,OC,True,True
+976,976,5,CPLX_IL_00976,Marion,IL,tier1_primary_active,COAL,False,False,,5,GT,GT_SIMPLE,,False,False
+976,976,6,CPLX_IL_00976,Marion,IL,tier1_primary_active,COAL,False,False,,6,GT,GT_SIMPLE,,False,False
+6016,6016,1,CPLX_IL_06016,Duck Creek,IL,tier3_retired_2018_2025,COAL,False,False,1,1,ST,ST,RC,True,True
+6017,6017,1,CPLX_IL_06017,Newton,IL,tier1_primary_active,COAL,False,False,1,1,ST,ST,OC,True,True
+6017,6017,2,CPLX_IL_06017,Newton,IL,tier1_primary_active,COAL,False,False,2,2,ST,ST,OC,True,True
+6113,6113,1,CPLX_IN_06113,Gibson,IN,tier1_primary_active,COAL,False,False,1,1,ST,ST,RC,True,True
+6113,6113,2,CPLX_IN_06113,Gibson,IN,tier1_primary_active,COAL,False,False,2,2,ST,ST,RC,True,True
+6113,6113,3,CPLX_IN_06113,Gibson,IN,tier1_primary_active,COAL,False,False,3,3,ST,ST,RC,True,True
+6113,6113,4,CPLX_IN_06113,Gibson,IN,tier1_primary_active,COAL,False,False,4,4,ST,ST,RC,True,True
+6113,6113,5,CPLX_IN_06113,Gibson,IN,tier1_primary_active,COAL,False,False,5,5,ST,ST,RC,True,True
+6213,6213,1SG1,CPLX_IN_06213,Merom,IN,tier1_primary_active,COAL,False,False,1SG1,1,ST,ST,RC,True,True
+6213,6213,2SG1,CPLX_IN_06213,Merom,IN,tier1_primary_active,COAL,False,False,2SG1,2,ST,ST,RC,True,True
+1241,1241,1,CPLX_KS_01241,La Cygne,KS,tier1_primary_active,COAL,False,False,1,1,ST,ST,OC,True,True
+1241,1241,2,CPLX_KS_01241,La Cygne,KS,tier1_primary_active,COAL,False,False,2,2,ST,ST,OC,True,True
+1396,1396,6-1,CPLX_LA_01396,Coughlin Power Station,LA,tier1_primary_active,NGCC,False,False,6-1;7-1;7-2;U6CT;U72;U7CT,6;7;U6CT,CA;CT,NGCC,OC,True,True
+1396,1396,7-1,CPLX_LA_01396,Coughlin Power Station,LA,tier1_primary_active,NGCC,False,False,6-1;7-1;7-2;U6CT;U72;U7CT,6;7;U7CT,CA;CT,NGCC,OC,True,True
+1396,1396,7-2,CPLX_LA_01396,Coughlin Power Station,LA,tier1_primary_active,NGCC,False,False,6-1;7-1;7-2;U6CT;U72;U7CT,6;7;U72,CA;CT,NGCC,OC,True,True
+1400,1400,2,CPLX_LA_01400,Teche,LA,tier3_retired_2018_2025,NG_STEAM,False,False,2,2,ST,ST,OC,True,True
+1400,1400,3,CPLX_LA_01400,Teche,LA,tier3_retired_2018_2025,NG_STEAM,False,False,3,3,ST,ST,OC,True,True
+1400,1400,4,CPLX_LA_01400,Teche,LA,tier3_retired_2018_2025,NG_STEAM,False,False,,4,GT,GT_SIMPLE,,False,False
+1416,1416,5A,CPLX_LA_01416,Arsenal Hill,LA,tier1_primary_active,NG_STEAM,False,False,5A,5,ST,ST,RC,True,True
+1417,1417,3,CPLX_LA_01417,Lieberman,LA,tier1_primary_active,NG_STEAM,False,False,3,3,ST,ST,RC,True,True
+1417,1417,4,CPLX_LA_01417,Lieberman,LA,tier1_primary_active,NG_STEAM,False,False,4,4,ST,ST,RC,True,True
+6190,6190,1,CPLX_LA_06190,Brame Energy Center,LA,tier1_primary_active,COAL,False,False,1,1,ST,ST,OC,True,True
+6190,6190,2,CPLX_LA_06190,Brame Energy Center,LA,tier1_primary_active,COAL,False,False,2,2,ST,ST,OC,True,True
+6190,6190,3-1,CPLX_LA_06190,Brame Energy Center,LA,tier1_primary_active,COAL,False,False,3-1;3-2,3,ST,ST,OC,True,True
+6190,6190,3-2,CPLX_LA_06190,Brame Energy Center,LA,tier1_primary_active,COAL,False,False,3-1;3-2,3,ST,ST,OC,True,True
+6035,6035,1,CPLX_MI_06035,Greenwood (MI),MI,tier1_primary_active,NG_STEAM,False,False,1,1,ST,ST,RC,True,True
+6035,6035,CTG111,CPLX_MI_06035,Greenwood (MI),MI,tier1_primary_active,NG_STEAM,False,False,,11-1,GT,GT_SIMPLE,,False,False
+6035,6035,CTG112,CPLX_MI_06035,Greenwood (MI),MI,tier1_primary_active,NG_STEAM,False,False,,11-2,GT,GT_SIMPLE,,False,False
+6035,6035,CTG121,CPLX_MI_06035,Greenwood (MI),MI,tier1_primary_active,NG_STEAM,False,False,,11-3,GT,GT_SIMPLE,,False,False
+10745,10745,10,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;GT10;ST1,CA;CT,NGCC,RC,True,True
+10745,10745,11,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;GT11;ST1,CA;CT,NGCC,RC,True,True
+10745,10745,12,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;GT12;ST1,CA;CT,NGCC,RC,True,True
+10745,10745,13,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;GT13;ST1,CA;CT,NGCC,RC,True,True
+10745,10745,14,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;GT14;ST1,CA;CT,NGCC,RC,True,True
+10745,10745,16,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;ST1,CA,NGCC,RC,True,True
+10745,10745,17,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;ST1,CA,NGCC,RC,True,True
+10745,10745,18,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;ST1,CA,NGCC,RC,True,True
+10745,10745,19,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;ST1,CA,NGCC,RC,True,True
+10745,10745,20,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;ST1,CA,NGCC,RC,True,True
+10745,10745,21,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;ST1,CA,NGCC,RC,True,True
+10745,10745,3,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;GT3;ST1,CA;CT,NGCC,RC,True,True
+10745,10745,4,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;GT4;ST1,CA;CT,NGCC,RC,True,True
+10745,10745,5,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;GT5;ST1,CA;CT,NGCC,RC,True,True
+10745,10745,6,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;GT6;ST1,CA;CT,NGCC,RC,True,True
+10745,10745,7,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;GT7;ST1,CA;CT,NGCC,RC,True,True
+10745,10745,8,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;GT8;ST1,CA;CT,NGCC,RC,True,True
+10745,10745,9,CPLX_MI_10745,Midland Cogeneration Venture,MI,tier1_primary_active,NGCC,False,False,09HR82;10HR82;11HR82;12HR82;13HR82;14HR82;16E01;17E01;18E01;19E01;20E01;21E01;GT10;GT11;GT12;GT13;GT14;GT3;GT4;GT5;GT6;GT7;GT8;GT9,BP15;GT9;ST1,CA;CT,NGCC,RC,True,True
+1904,1904,3,CPLX_MN_01904,Black Dog,MN,tier1_primary_active,NGCC,False,False,3,3,ST,ST,OC,True,True
+1904,1904,4,CPLX_MN_01904,Black Dog,MN,tier1_primary_active,NGCC,False,False,4,4,ST,ST,OC,True,True
+1904,1904,5,CPLX_MN_01904,Black Dog,MN,tier1_primary_active,NGCC,False,False,5,2;5,CA;CT,NGCC,OC,True,True
+1904,1904,6,CPLX_MN_01904,Black Dog,MN,tier1_primary_active,NGCC,False,False,,6-1,GT,GT_SIMPLE,,False,False
+2161,2161,**GT1,CPLX_MO_02161,James River Power Station,MO,tier3_retired_2018_2025,NG_STEAM,False,False,,GT1,GT,GT_SIMPLE,,False,False
+2161,2161,**GT2,CPLX_MO_02161,James River Power Station,MO,tier3_retired_2018_2025,NG_STEAM,False,False,,GT2,GT,GT_SIMPLE,,False,False
+2161,2161,3,CPLX_MO_02161,James River Power Station,MO,tier3_retired_2018_2025,NG_STEAM,False,False,3,3,ST,ST,ON,True,True
+2161,2161,4,CPLX_MO_02161,James River Power Station,MO,tier3_retired_2018_2025,NG_STEAM,False,False,4,4,ST,ST,ON,True,True
+2161,2161,5,CPLX_MO_02161,James River Power Station,MO,tier3_retired_2018_2025,NG_STEAM,False,False,5,5,ST,ST,ON,True,True
+6768,6768,1,CPLX_MO_06768,Sikeston Power Station,MO,tier2_extended_active,COAL,False,False,1,1,ST,ST,RI,True,True
+2053,2053,1A,CPLX_MS_02053,Rex Brown,MS,tier3_retired_2018_2025,NG_STEAM,False,True,1A,1,ST,ST,RI,True,False
+2053,2053,1B,CPLX_MS_02053,Rex Brown,MS,tier3_retired_2018_2025,NG_STEAM,False,True,1B,1,ST,ST,RI,True,False
+2053,2053,3,CPLX_MS_02053,Rex Brown,MS,tier3_retired_2018_2025,NG_STEAM,False,True,3,3,ST,ST,RC,True,True
+2053,2053,4,CPLX_MS_02053,Rex Brown,MS,tier3_retired_2018_2025,NG_STEAM,False,True,4,4,ST,ST,RC,True,True
+6073,6073,1,CPLX_MS_06073,Victor J Daniel Jr,MS,tier1_primary_active,COAL,False,True,1,1,ST,ST,RC,True,True
+6073,6073,2,CPLX_MS_06073,Victor J Daniel Jr,MS,tier1_primary_active,COAL,False,True,2,2,ST,ST,RC,True,True
+6073,6073,3A,CPLX_MS_06073,Victor J Daniel Jr,MS,tier1_primary_active,COAL,False,True,3;3A;3B;3CT,3;3ST,CA;CT,NGCC,RI,True,False
+6073,6073,3B,CPLX_MS_06073,Victor J Daniel Jr,MS,tier1_primary_active,COAL,False,True,3;3A;3B;3CT,3CT;3ST,CA;CT,NGCC,RI,True,False
+6073,6073,4A,CPLX_MS_06073,Victor J Daniel Jr,MS,tier1_primary_active,COAL,False,True,4;4A;4B;4CT,4;4ST,CA;CT,NGCC,RI,True,False
+6073,6073,4B,CPLX_MS_06073,Victor J Daniel Jr,MS,tier1_primary_active,COAL,False,True,4;4A;4B;4CT,4CT;4ST,CA;CT,NGCC,RI,True,False
+2706,2706,1,CPLX_NC_02706,Asheville,NC,tier3_retired_2018_2025,COAL,False,True,1,1,ST,ST,RC,True,True
+2706,2706,2,CPLX_NC_02706,Asheville,NC,tier3_retired_2018_2025,COAL,False,True,2,2,ST,ST,RC,True,True
+2706,2706,3,CPLX_NC_02706,Asheville,NC,tier3_retired_2018_2025,COAL,False,True,,GT1,GT,GT_SIMPLE,,False,False
+2706,2706,4,CPLX_NC_02706,Asheville,NC,tier3_retired_2018_2025,COAL,False,True,,GT2,GT,GT_SIMPLE,,False,False
+2706,2706,CT5,CPLX_NC_02706,Asheville,NC,tier3_retired_2018_2025,COAL,False,True,CC1;CT5,CT5;ST6,CA;CT,NGCC,RI,True,False
+2706,2706,CT7,CPLX_NC_02706,Asheville,NC,tier3_retired_2018_2025,COAL,False,True,CC2;CT7,CT7;ST8,CA;CT,NGCC,RI,True,False
+2712,2712,1,CPLX_NC_02712,Roxboro,NC,tier1_primary_active,COAL,False,True,1,1,ST,ST,OC,True,True
+2712,2712,2,CPLX_NC_02712,Roxboro,NC,tier1_primary_active,COAL,False,True,2,2,ST,ST,OC,True,True
+2712,2712,3A,CPLX_NC_02712,Roxboro,NC,tier1_primary_active,COAL,False,True,3A;3B,3,ST,ST,OC,True,True
+2712,2712,3B,CPLX_NC_02712,Roxboro,NC,tier1_primary_active,COAL,False,True,3A;3B,3,ST,ST,OC,True,True
+2712,2712,4A,CPLX_NC_02712,Roxboro,NC,tier1_primary_active,COAL,False,True,4A;4B,4,ST,ST,RI,True,False
+2712,2712,4B,CPLX_NC_02712,Roxboro,NC,tier1_primary_active,COAL,False,True,4A;4B,4,ST,ST,RI,True,False
+58215,2709,01A,CPLX_NC_58215,Lee Combined Cycle Plant,NC,tier1_primary_active,NGCC,False,False,1A;1B;1C;ST1,1A;ST1,CA;CT,NGCC,RC,True,True
+58215,2709,01B,CPLX_NC_58215,Lee Combined Cycle Plant,NC,tier1_primary_active,NGCC,False,False,1A;1B;1C;ST1,1B;ST1,CA;CT,NGCC,RC,True,True
+58215,2709,01C,CPLX_NC_58215,Lee Combined Cycle Plant,NC,tier1_primary_active,NGCC,False,False,1A;1B;1C;ST1,1C;ST1,CA;CT,NGCC,RC,True,True
+58697,2713,01A,CPLX_NC_58697,L V Sutton Combined Cycle,NC,tier1_primary_active,NGCC,False,False,01A;01B;CT1;CT2,CA1;CT1,CA;CT,NGCC,RC,True,True
+58697,2713,01B,CPLX_NC_58697,L V Sutton Combined Cycle,NC,tier1_primary_active,NGCC,False,False,01A;01B;CT1;CT2,CA1;CT2,CA;CT,NGCC,RC,True,True
+58697,2713,4,CPLX_NC_58697,L V Sutton Combined Cycle,NC,tier1_primary_active,NGCC,False,False,,CT004,GT,GT_SIMPLE,,False,False
+58697,2713,5,CPLX_NC_58697,L V Sutton Combined Cycle,NC,tier1_primary_active,NGCC,False,False,,CT005,GT,GT_SIMPLE,,False,False
+2823,2823,B1,CPLX_ND_02823,Milton R Young,ND,tier1_primary_active,COAL,False,False,B1,1,ST,ST,OC,True,True
+2823,2823,B2,CPLX_ND_02823,Milton R Young,ND,tier1_primary_active,COAL,False,False,B2,2,ST,ST,OC,True,True
+6030,6030,1,CPLX_ND_06030,Coal Creek,ND,tier2_extended_active,COAL,False,False,1,1,ST,ST,RI,True,True
+6030,6030,2,CPLX_ND_06030,Coal Creek,ND,tier2_extended_active,COAL,False,False,2,2,ST,ST,RI,True,True
+6077,6077,1,CPLX_NE_06077,Gerald Gentleman,NE,tier1_primary_active,COAL,False,False,1,1,ST,ST,OC,True,True
+6077,6077,2,CPLX_NE_06077,Gerald Gentleman,NE,tier1_primary_active,COAL,False,False,2,2,ST,ST,OC,True,True
+2364,2364,1,CPLX_NH_02364,Merrimack,NH,tier1_primary_active,COAL,False,False,1,1,ST,ST,OC,True,True
+2364,2364,2,CPLX_NH_02364,Merrimack,NH,tier1_primary_active,COAL,False,False,2,2,ST,ST,OC,True,True
+2364,2364,CT1,CPLX_NH_02364,Merrimack,NH,tier1_primary_active,COAL,False,False,,GT1,GT,GT_SIMPLE,,False,False
+2364,2364,CT2,CPLX_NH_02364,Merrimack,NH,tier1_primary_active,COAL,False,False,,GT2,GT,GT_SIMPLE,,False,False
+2442,2442,1,CPLX_NM_02442,Four Corners,NM,tier1_primary_active,COAL,False,False,1,1,ST,ST,RC,True,True
+2442,2442,2,CPLX_NM_02442,Four Corners,NM,tier1_primary_active,COAL,False,False,2,2,ST,ST,RC,True,True
+2442,2442,3,CPLX_NM_02442,Four Corners,NM,tier1_primary_active,COAL,False,False,3,3,ST,ST,RC,True,True
+2442,2442,4,CPLX_NM_02442,Four Corners,NM,tier1_primary_active,COAL,False,False,4,4,ST,ST,RC,True,True
+2442,2442,5,CPLX_NM_02442,Four Corners,NM,tier1_primary_active,COAL,False,False,5,5,ST,ST,RC,True,True
+2330,2330,1,CPLX_NV_02330,Fort Churchill,NV,tier1_primary_active,NG_STEAM,False,False,1,1,ST,ST,RC,True,True
+2330,2330,2,CPLX_NV_02330,Fort Churchill,NV,tier1_primary_active,NG_STEAM,False,False,2,2,ST,ST,RC,True,True
+2336,2336,1,CPLX_NV_02336,Tracy,NV,tier3_retired_2018_2025,NGCC,False,False,1,ST1,ST,ST,RI,True,True
+2336,2336,2,CPLX_NV_02336,Tracy,NV,tier3_retired_2018_2025,NGCC,False,False,2,ST2,ST,ST,RI,True,True
+2336,2336,3,CPLX_NV_02336,Tracy,NV,tier3_retired_2018_2025,NGCC,False,False,3,3,ST,ST,RI,True,True
+2336,2336,4,CPLX_NV_02336,Tracy,NV,tier3_retired_2018_2025,NGCC,False,False,,GT3,GT,GT_SIMPLE,RI,True,False
+2336,2336,5,CPLX_NV_02336,Tracy,NV,tier3_retired_2018_2025,NGCC,False,False,,GT4,GT,GT_SIMPLE,,False,False
+2336,2336,6,CPLX_NV_02336,Tracy,NV,tier3_retired_2018_2025,NGCC,False,False,4,4;5,CA;CT,NGCC,RI,True,True
+2336,2336,8,CPLX_NV_02336,Tracy,NV,tier3_retired_2018_2025,NGCC,False,False,8;9,10;8,CA;CT,NGCC,DC,True,True
+2336,2336,9,CPLX_NV_02336,Tracy,NV,tier3_retired_2018_2025,NGCC,False,False,8;9,10;9,CA;CT,NGCC,DC,True,True
+56224,56224,1,CPLX_NV_56224,TS Power Plant,NV,tier2_extended_active,COAL,False,False,BLR100,1,ST,ST,RI,True,True
+2951,2951,10,CPLX_OK_02951,Horseshoe Lake,OK,tier1_primary_active,NG_STEAM,False,True,,10,GT,GT_SIMPLE,,False,False
+2951,2951,6,CPLX_OK_02951,Horseshoe Lake,OK,tier1_primary_active,NG_STEAM,False,True,6,6,ST,ST,RC,True,True
+2951,2951,7,CPLX_OK_02951,Horseshoe Lake,OK,tier1_primary_active,NG_STEAM,False,True,7,GT7;ST7,GT;ST,ST,RC,True,True
+2951,2951,8,CPLX_OK_02951,Horseshoe Lake,OK,tier1_primary_active,NG_STEAM,False,True,8,8,ST,ST,RI,True,False
+2951,2951,9,CPLX_OK_02951,Horseshoe Lake,OK,tier1_primary_active,NG_STEAM,False,True,,9,GT,GT_SIMPLE,,False,False
+2956,2956,1,CPLX_OK_02956,Seminole,OK,tier1_primary_active,NG_STEAM,False,False,1,1,ST,ST,RC,True,True
+2956,2956,2,CPLX_OK_02956,Seminole,OK,tier1_primary_active,NG_STEAM,False,False,2,2,ST,ST,RC,True,True
+2956,2956,3,CPLX_OK_02956,Seminole,OK,tier1_primary_active,NG_STEAM,False,False,3,3,ST,ST,RC,True,True
+6095,6095,1,CPLX_OK_06095,Sooner,OK,tier1_primary_active,COAL,False,False,1,1,ST,ST,RC,True,True
+6095,6095,2,CPLX_OK_06095,Sooner,OK,tier1_primary_active,COAL,False,False,2,2,ST,ST,RC,True,True
+8059,8059,7251,CPLX_OK_08059,Comanche (OK),OK,tier1_primary_active,NGCC,False,False,1G1;1G2;7251;7252,1G1;1S,CA;CT,NGCC,RC,True,True
+8059,8059,7252,CPLX_OK_08059,Comanche (OK),OK,tier1_primary_active,NGCC,False,False,1G1;1G2;7251;7252,1G2;1S,CA;CT,NGCC,RC,True,True
+6106,6106,1SG,CPLX_OR_06106,Boardman,OR,tier3_retired_2018_2025,COAL,False,False,1SG,1,ST,ST,RC,True,True
+50397,50397,36,CPLX_PA_50397,Pixelle Specialty Solutions LLC - Spring Grove Facility,PA,tier2_extended_active,COAL,False,True,1PB035;3PB033;4PB034;5PB036;6PB038;7PB039;REC037,GEN1;GEN2;GEN3;GEN4;GEN5;GEN6,ST,ST,ON;RC;RF,True,True
+50397,50397,38,CPLX_PA_50397,Pixelle Specialty Solutions LLC - Spring Grove Facility,PA,tier2_extended_active,COAL,False,True,1PB035;3PB033;4PB034;5PB036;6PB038;7PB039;REC037,GEN1;GEN3,ST,ST,ON;RC;RF,True,True
+50397,50397,39,CPLX_PA_50397,Pixelle Specialty Solutions LLC - Spring Grove Facility,PA,tier2_extended_active,COAL,False,True,1PB035;3PB033;4PB034;5PB036;6PB038;7PB039;REC037,GEN1;GEN3;GEN4;GEN6,ST,ST,ON;RC;RF,True,True
+3251,3251,1,CPLX_SC_03251,H B Robinson,SC,tier1_primary_active,NUC,True,False,1,1,ST,ST,RC,True,True
+6249,6249,1,CPLX_SC_06249,Winyah,SC,tier1_primary_active,COAL,False,True,1,1,ST,ST,RC,True,True
+6249,6249,2,CPLX_SC_06249,Winyah,SC,tier1_primary_active,COAL,False,True,2,2,ST,ST,RC,True,True
+6249,6249,3,CPLX_SC_06249,Winyah,SC,tier1_primary_active,COAL,False,True,3,3,ST,ST,RI,True,False
+6249,6249,4,CPLX_SC_06249,Winyah,SC,tier1_primary_active,COAL,False,True,4,4,ST,ST,RI,True,False
+6098,6098,1,CPLX_SD_06098,Big Stone,SD,tier1_primary_active,COAL,False,False,1,1,ST,ST,RC,True,True
+3452,3452,1,CPLX_TX_03452,Lake Hubbard,TX,tier1_primary_active,NG_STEAM,False,False,1,1,ST,ST,RC,True,True
+3452,3452,2,CPLX_TX_03452,Lake Hubbard,TX,tier1_primary_active,NG_STEAM,False,False,2,2,ST,ST,RC,True,True
+3453,3453,6,CPLX_TX_03453,Mountain Creek,TX,tier2_extended_active,NG_STEAM,False,False,6,6,ST,ST,ON,True,True
+3453,3453,7,CPLX_TX_03453,Mountain Creek,TX,tier2_extended_active,NG_STEAM,False,False,7,7,ST,ST,ON,True,True
+3453,3453,8,CPLX_TX_03453,Mountain Creek,TX,tier2_extended_active,NG_STEAM,False,False,8,8,ST,ST,ON,True,True
+3457,3457,1,CPLX_TX_03457,Lewis Creek,TX,tier1_primary_active,NG_STEAM,False,False,1,1,ST,ST,RC,True,True
+3457,3457,2,CPLX_TX_03457,Lewis Creek,TX,tier1_primary_active,NG_STEAM,False,False,2,2,ST,ST,RC,True,True
+3460,3460,CBY1,CPLX_TX_03460,Cedar Bayou,TX,tier1_primary_active,NG_STEAM,False,False,CBY1,1,ST,ST,OC,True,True
+3460,3460,CBY2,CPLX_TX_03460,Cedar Bayou,TX,tier1_primary_active,NG_STEAM,False,False,CBY2,2,ST,ST,OC,True,True
+56806,56806,CBY41,CPLX_TX_03460,Cedar Bayou 4,TX,tier1_primary_active,NGCC,False,False,41;42;CBYB41;CBYB42,4;41,CA;CT,NGCC,OC,True,True
+56806,56806,CBY42,CPLX_TX_03460,Cedar Bayou 4,TX,tier1_primary_active,NGCC,False,False,41;42;CBYB41;CBYB42,4;42,CA;CT,NGCC,OC,True,True
+3470,3470,WAP1,CPLX_TX_03470,W A Parish,TX,tier1_primary_active,COAL,False,True,WAP1,1,ST,ST,OC,True,True
+3470,3470,WAP2,CPLX_TX_03470,W A Parish,TX,tier1_primary_active,COAL,False,True,WAP2,2,ST,ST,OC,True,True
+3470,3470,WAP3,CPLX_TX_03470,W A Parish,TX,tier1_primary_active,COAL,False,True,WAP3,3,ST,ST,OC,True,True
+3470,3470,WAP4,CPLX_TX_03470,W A Parish,TX,tier1_primary_active,COAL,False,True,WAP4,4,ST,ST,OC,True,True
+3470,3470,WAP5,CPLX_TX_03470,W A Parish,TX,tier1_primary_active,COAL,False,True,WAP5,5,ST,ST,OC,True,True
+3470,3470,WAP6,CPLX_TX_03470,W A Parish,TX,tier1_primary_active,COAL,False,True,WAP6,6,ST,ST,OC,True,True
+3470,3470,WAP7,CPLX_TX_03470,W A Parish,TX,tier1_primary_active,COAL,False,True,WAP7,7,ST,ST,RI,True,False
+3470,3470,WAP8,CPLX_TX_03470,W A Parish,TX,tier1_primary_active,COAL,False,True,WAP8,8,ST,ST,RI,True,False
+3476,3476,2,CPLX_TX_03476,Knox Lee,TX,tier1_primary_active,NG_STEAM,False,False,2,2,ST,ST,OC,True,True
+3476,3476,3,CPLX_TX_03476,Knox Lee,TX,tier1_primary_active,NG_STEAM,False,False,3,3,ST,ST,OC,True,True
+3476,3476,4,CPLX_TX_03476,Knox Lee,TX,tier1_primary_active,NG_STEAM,False,False,4,4,ST,ST,OC,True,True
+3476,3476,5,CPLX_TX_03476,Knox Lee,TX,tier1_primary_active,NG_STEAM,False,False,5,5,ST,ST,OC,True,True
+3478,3478,1,CPLX_TX_03478,Wilkes,TX,tier1_primary_active,NG_STEAM,False,False,1,1,ST,ST,RC,True,True
+3478,3478,2,CPLX_TX_03478,Wilkes,TX,tier1_primary_active,NG_STEAM,False,False,2,2,ST,ST,RC,True,True
+3478,3478,3,CPLX_TX_03478,Wilkes,TX,tier1_primary_active,NG_STEAM,False,False,3,3,ST,ST,RC,True,True
+3490,3490,1,CPLX_TX_03490,Graham,TX,tier1_primary_active,NG_STEAM,False,False,1,1,ST,ST,RC,True,True
+3490,3490,2,CPLX_TX_03490,Graham,TX,tier1_primary_active,NG_STEAM,False,False,2,2,ST,ST,RC,True,True
+3491,3491,3,CPLX_TX_03491,Handley,TX,tier1_primary_active,NG_STEAM,False,False,3,3,ST,ST,OC,True,True
+3491,3491,4,CPLX_TX_03491,Handley,TX,tier1_primary_active,NG_STEAM,False,False,4,4,ST,ST,OC,True,True
+3491,3491,5,CPLX_TX_03491,Handley,TX,tier1_primary_active,NG_STEAM,False,False,5,5,ST,ST,OC,True,True
+3504,3504,1,CPLX_TX_03504,Stryker Creek,TX,tier1_primary_active,NG_STEAM,False,False,1,ST1,ST,ST,RC,True,True
+3504,3504,2,CPLX_TX_03504,Stryker Creek,TX,tier1_primary_active,NG_STEAM,False,False,2,ST2,ST,ST,RC,True,True
+3507,3507,9,CPLX_TX_03507,Trinidad (TX),TX,tier1_primary_active,NG_STEAM,False,False,9,6,ST,ST,RC,True,True
+3548,3548,1,CPLX_TX_03548,Decker Creek,TX,tier2_extended_active,NG_STEAM,False,False,1,1,ST,ST,ON,True,True
+3548,3548,2,CPLX_TX_03548,Decker Creek,TX,tier2_extended_active,NG_STEAM,False,False,2,2,ST,ST,ON,True,True
+3548,3548,GT-1A,CPLX_TX_03548,Decker Creek,TX,tier2_extended_active,NG_STEAM,False,False,,GT1,GT,GT_SIMPLE,,False,False
+3548,3548,GT-1B,CPLX_TX_03548,Decker Creek,TX,tier2_extended_active,NG_STEAM,False,False,,GT1,GT,GT_SIMPLE,,False,False
+3548,3548,GT-2A,CPLX_TX_03548,Decker Creek,TX,tier2_extended_active,NG_STEAM,False,False,,GT2,GT,GT_SIMPLE,,False,False
+3548,3548,GT-2B,CPLX_TX_03548,Decker Creek,TX,tier2_extended_active,NG_STEAM,False,False,,GT2,GT,GT_SIMPLE,,False,False
+3548,3548,GT-3A,CPLX_TX_03548,Decker Creek,TX,tier2_extended_active,NG_STEAM,False,False,,GT3,GT,GT_SIMPLE,,False,False
+3548,3548,GT-3B,CPLX_TX_03548,Decker Creek,TX,tier2_extended_active,NG_STEAM,False,False,,GT3,GT,GT_SIMPLE,,False,False
+3548,3548,GT-4A,CPLX_TX_03548,Decker Creek,TX,tier2_extended_active,NG_STEAM,False,False,,GT4,GT,GT_SIMPLE,,False,False
+3548,3548,GT-4B,CPLX_TX_03548,Decker Creek,TX,tier2_extended_active,NG_STEAM,False,False,,GT4,GT,GT_SIMPLE,,False,False
+3601,3601,1,CPLX_TX_03601,Sim Gideon,TX,tier1_primary_active,NG_STEAM,False,False,1,1,ST,ST,OC,True,True
+3601,3601,2,CPLX_TX_03601,Sim Gideon,TX,tier1_primary_active,NG_STEAM,False,False,2,2,ST,ST,OC,True,True
+3601,3601,3,CPLX_TX_03601,Sim Gideon,TX,tier1_primary_active,NG_STEAM,False,False,3,3,ST,ST,OC,True,True
+55154,55154,1,CPLX_TX_03601,Lost Pines 1 Power Project,TX,tier1_primary_active,NGCC,False,False,1;2;CTA;CTB,CTA;ST,CA;CT,NGCC,OC,True,True
+55154,55154,2,CPLX_TX_03601,Lost Pines 1 Power Project,TX,tier1_primary_active,NGCC,False,False,1;2;CTA;CTB,CTB;ST,CA;CT,NGCC,OC,True,True
+3611,3611,1,CPLX_TX_03611,O W Sommers,TX,tier1_primary_active,NG_STEAM,False,False,1,1,ST,ST,RC,True,True
+3611,3611,2,CPLX_TX_03611,O W Sommers,TX,tier1_primary_active,NG_STEAM,False,False,2,2,ST,ST,RC,True,True
+6181,6181,1,CPLX_TX_03611,J T Deely,TX,tier3_retired_2018_2025,COAL,False,False,1,1,ST,ST,RC,True,True
+6181,6181,2,CPLX_TX_03611,J T Deely,TX,tier3_retired_2018_2025,COAL,False,False,2,2,ST,ST,RC,True,True
+7097,7097,**1,CPLX_TX_03611,J K Spruce,TX,tier1_primary_active,COAL,False,False,BLR1,1,ST,ST,RC,True,True
+7097,7097,**2,CPLX_TX_03611,J K Spruce,TX,tier1_primary_active,COAL,False,False,BLR2,2,ST,ST,RC,True,True
+3612,3612,1,CPLX_TX_03612,V H Braunig,TX,tier1_primary_active,NG_STEAM,False,False,1,1,ST,ST,RC,True,True
+3612,3612,2,CPLX_TX_03612,V H Braunig,TX,tier1_primary_active,NG_STEAM,False,False,2,2,ST,ST,RC,True,True
+3612,3612,3,CPLX_TX_03612,V H Braunig,TX,tier1_primary_active,NG_STEAM,False,False,3,3,ST,ST,RC,True,True
+3612,3612,CGT5,CPLX_TX_03612,V H Braunig,TX,tier1_primary_active,NG_STEAM,False,False,,5,GT,GT_SIMPLE,,False,False
+3612,3612,CGT6,CPLX_TX_03612,V H Braunig,TX,tier1_primary_active,NG_STEAM,False,False,,6,GT,GT_SIMPLE,,False,False
+3612,3612,CGT7,CPLX_TX_03612,V H Braunig,TX,tier1_primary_active,NG_STEAM,False,False,,7,GT,GT_SIMPLE,,False,False
+3612,3612,CGT8,CPLX_TX_03612,V H Braunig,TX,tier1_primary_active,NG_STEAM,False,False,,8,GT,GT_SIMPLE,,False,False
+7512,3612,CT01,CPLX_TX_03612,Arthur Von Rosenberg,TX,tier1_primary_active,NGCC,False,False,1;2,1;3,CA;CT,NGCC,RC,True,True
+7512,3612,CT02,CPLX_TX_03612,Arthur Von Rosenberg,TX,tier1_primary_active,NGCC,False,False,1;2,2;3,CA;CT,NGCC,RC,True,True
+4937,4937,1,CPLX_TX_04937,Thomas C Ferguson,TX,tier2_extended_active,NGCC,False,False,1,1,ST,ST,ON,True,True
+4937,4937,CT-1,CPLX_TX_04937,Thomas C Ferguson,TX,tier2_extended_active,NGCC,False,False,CT-1;CT-2,CT-1;STG,CA;CT,NGCC,ON,True,True
+4937,4937,CT-2,CPLX_TX_04937,Thomas C Ferguson,TX,tier2_extended_active,NGCC,False,False,CT-1;CT-2,CT-2;STG,CA;CT,NGCC,ON,True,True
+4939,4939,1,CPLX_TX_04939,Barney M Davis,TX,tier1_primary_active,NGCC,False,False,1,1,ST,ST,OC,True,True
+4939,4939,3,CPLX_TX_04939,Barney M Davis,TX,tier1_primary_active,NGCC,False,False,2;3;4,2;3,CA;CT,NGCC,OC,True,True
+4939,4939,4,CPLX_TX_04939,Barney M Davis,TX,tier1_primary_active,NGCC,False,False,2;3;4,2;4,CA;CT,NGCC,OC,True,True
+6136,6136,1,CPLX_TX_06136,Gibbons Creek,TX,tier3_retired_2018_2025,COAL,False,False,1,1,ST,ST,RC,True,True
+6139,6139,1,CPLX_TX_06139,Welsh,TX,tier1_primary_active,COAL,False,False,1,1,ST,ST,RC,True,True
+6139,6139,2,CPLX_TX_06139,Welsh,TX,tier1_primary_active,COAL,False,False,2,2,ST,ST,RC,True,True
+6139,6139,3,CPLX_TX_06139,Welsh,TX,tier1_primary_active,COAL,False,False,3,3,ST,ST,RC,True,True
+6146,6146,1,CPLX_TX_06146,Martin Lake,TX,tier1_primary_active,COAL,False,False,1,1,ST,ST,RC,True,True
+6146,6146,2,CPLX_TX_06146,Martin Lake,TX,tier1_primary_active,COAL,False,False,2,2,ST,ST,RC,True,True
+6146,6146,3,CPLX_TX_06146,Martin Lake,TX,tier1_primary_active,COAL,False,False,3,3,ST,ST,RC,True,True
+6178,6178,1,CPLX_TX_06178,Coleto Creek,TX,tier1_primary_active,COAL,False,False,1,1,ST,ST,RC,True,True
+6179,6179,1,CPLX_TX_06179,Fayette Power Project,TX,tier1_primary_active,COAL,False,False,1,1,ST,ST,OC,True,True
+6179,6179,2,CPLX_TX_06179,Fayette Power Project,TX,tier1_primary_active,COAL,False,False,2,2,ST,ST,OC,True,True
+6179,6179,3,CPLX_TX_06179,Fayette Power Project,TX,tier1_primary_active,COAL,False,False,3,3,ST,ST,OC,True,True
+6180,6180,1,CPLX_TX_06180,Oak Grove (TX),TX,tier1_primary_active,COAL,False,False,1,OG1,ST,ST,RC,True,True
+6180,6180,2,CPLX_TX_06180,Oak Grove (TX),TX,tier1_primary_active,COAL,False,False,2,OG2,ST,ST,RC,True,True
+6243,6243,1,CPLX_TX_06243,Dansby,TX,tier2_extended_active,NG_STEAM,False,False,1,1,ST,ST,ON,True,True
+6243,6243,2,CPLX_TX_06243,Dansby,TX,tier2_extended_active,NG_STEAM,False,False,,2,GT,GT_SIMPLE,,False,False
+6243,6243,3,CPLX_TX_06243,Dansby,TX,tier2_extended_active,NG_STEAM,False,False,,3,GT,GT_SIMPLE,,False,False
+7902,7902,1,CPLX_TX_07902,Pirkey,TX,tier3_retired_2018_2025,COAL,False,False,1,1,ST,ST,RC,True,True
+55439,55439,CTGDB1,CPLX_VA_55439,Tenaska Virginia Generating Station,VA,tier2_extended_active,NGCC,False,False,CTG1;CTG2;CTG3;HRSG1;HRSG2;HRSG3,CTG1;STG1,CA;CT,NGCC,RI,True,True
+55439,55439,CTGDB2,CPLX_VA_55439,Tenaska Virginia Generating Station,VA,tier2_extended_active,NGCC,False,False,CTG1;CTG2;CTG3;HRSG1;HRSG2;HRSG3,CTG2;STG1,CA;CT,NGCC,RI,True,True
+55439,55439,CTGDB3,CPLX_VA_55439,Tenaska Virginia Generating Station,VA,tier2_extended_active,NGCC,False,False,CTG1;CTG2;CTG3;HRSG1;HRSG2;HRSG3,CTG3;STG1,CA;CT,NGCC,RI,True,True
+8023,8023,1,CPLX_WI_08023,Columbia (WI),WI,tier1_primary_active,COAL,False,False,1,1,ST,ST,RC,True,True
+8023,8023,2,CPLX_WI_08023,Columbia (WI),WI,tier1_primary_active,COAL,False,False,2,2,ST,ST,RC,True,True
+3954,3954,1,CPLX_WV_03954,Mt Storm,WV,tier1_primary_active,COAL,False,False,1,1,ST,ST,OC,True,True
+3954,3954,2,CPLX_WV_03954,Mt Storm,WV,tier1_primary_active,COAL,False,False,2,2,ST,ST,OC,True,True
+3954,3954,3,CPLX_WV_03954,Mt Storm,WV,tier1_primary_active,COAL,False,False,3,3,ST,ST,OC,True,True

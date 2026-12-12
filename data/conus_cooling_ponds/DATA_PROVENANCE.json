@@ -1,0 +1,1718 @@
+{
+  "schema_version": "1.2.0",
+  "created_utc": "2026-12-12T15:44:09.678302+00:00",
+  "study_title": "CONUS Thermoelectric Power Plant Cooling-Pond Thermal Dynamics & Condenser Efficiency Archive",
+  "spatial_coverage": "Contiguous United States (CONUS)",
+  "temporal_coverage": {
+    "start_date": "2018-01-01",
+    "end_date": "2025-12-31"
+  },
+  "fleet_summary": {
+    "total_plants": 99,
+    "tier1_primary_active": 74,
+    "tier2_extended_active": 14,
+    "tier3_retired_2018_2025": 11,
+    "unique_pond_complexes": 94,
+    "states_covered": [
+      "AR",
+      "AZ",
+      "CO",
+      "FL",
+      "IL",
+      "IN",
+      "KS",
+      "LA",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NM",
+      "NV",
+      "OK",
+      "OR",
+      "PA",
+      "SC",
+      "SD",
+      "TX",
+      "VA",
+      "WI",
+      "WV"
+    ],
+    "accepted_landsat_scenes": 2603,
+    "queried_landsat_scenes": 3008,
+    "accepted_ecostress_scenes": 1369,
+    "queried_ecostress_scenes": 4536,
+    "cems_archived_complexes": 84,
+    "cems_pond_linked_complexes": 83,
+    "cems_total_unit_hours": 19667251,
+    "cems_matched_overpass_scenes": 3207,
+    "cems_submonthly_outage_scenes": 283
+  },
+  "primary_data_sources": [
+    {
+      "id": "eia860_eia923_pudl",
+      "name": "U.S. EIA Form 860 & Form 923 via Catalyst Cooperative PUDL Archive",
+      "version": "v2026.11.0",
+      "base_url": "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/v2026.11.0",
+      "tables": [
+        "_core_eia860__cooling_equipment.parquet",
+        "_core_eia923__monthly_cooling_system_information.parquet",
+        "core_eia923__monthly_generation_fuel_nuclear.parquet",
+        "core_eia923__monthly_generation_fuel.parquet",
+        "core_eia860__scd_plants.parquet",
+        "core_eia__entity_plants.parquet",
+        "core_eia860__scd_generators.parquet",
+        "core_eia__codes_cooling_system_types.parquet",
+        "core_eia860__assn_boiler_cooling.parquet",
+        "core_eia860__assn_boiler_generator.parquet"
+      ],
+      "license": "CC-BY-4.0 (PUDL) / U.S. Public Domain (EIA)"
+    },
+    {
+      "id": "nrc_reactor_status",
+      "name": "U.S. Nuclear Regulatory Commission Daily Power Reactor Status Reports",
+      "years": [
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "url_template": "https://www.nrc.gov/reading-rm/doc-collections/event-status/reactor-status/{year}/{year}PowerStatus.txt",
+      "license": "U.S. Public Domain (NRC)"
+    },
+    {
+      "id": "landsat_c2_l2_mpc",
+      "name": "USGS/NASA Landsat 8 & 9 Collection 2 Level-2 Surface Temperature & Optical Bands",
+      "stac_api": "https://planetarycomputer.microsoft.com/api/stac/v1",
+      "collection": "landsat-c2-l2",
+      "platforms": [
+        "landsat-8",
+        "landsat-9"
+      ],
+      "assets": [
+        "lwir11",
+        "qa_pixel",
+        "green",
+        "swir16"
+      ],
+      "calibration": "Single-scaled Collection 2 ST_B10 DN * 0.00341802 + 149.0 - 273.15 (rescale=False)",
+      "qa_rules": "QA_PIXEL Bits 0-5 excluded; water = QA Bit 7 OR MNDWI > 0.05; clear_frac >= 0.70; water_frac >= 0.03; T_water in [-5, 65] degC",
+      "projection": "Auto-selected WGS84 UTM zone EPSG per complex; 64x64 patches at complex-adaptive dx_m in {30,45,60,90,120,150,180} m",
+      "sampling": "Stratified across (year, quarter) buckets (2018-2025), cloud_cover < 20%, lowest cloud first"
+    },
+    {
+      "id": "open_meteo_era5",
+      "name": "ECMWF ERA5 Reanalysis Hourly Meteorology via Open-Meteo Historical Archive API",
+      "api_url": "https://archive-api.open-meteo.com/v1/archive",
+      "variables": [
+        "temperature_2m",
+        "relative_humidity_2m",
+        "shortwave_radiation",
+        "wind_speed_10m",
+        "dew_point_2m"
+      ],
+      "derived_physics": [
+        "WetBulb_C (Stull 2011)",
+        "K_s_W_m2_K & T_eq_C (Edinger/Brady 1968-69)"
+      ],
+      "license": "CC-BY-4.0 / Copernicus C3S ERA5"
+    },
+    {
+      "id": "ecostress_c2_l2t_lpdaac",
+      "name": "NASA/JPL ECOSTRESS Collection 2 Level-2 Tiled Land Surface Temperature & Emissivity (ECO_L2T_LSTE v002)",
+      "cmr_api": "https://cmr.earthdata.nasa.gov/search/granules.umm_json",
+      "short_name": "ECO_L2T_LSTE",
+      "version": "002",
+      "doi": "10.5067/ECOSTRESS/ECO_L2T_LSTE.002",
+      "assets": [
+        "LST",
+        "cloud",
+        "QC",
+        "LST_err"
+      ],
+      "calibration": "Collection 2 TES LST float32 Kelvin - 273.15 (native 70 m UTM COG)",
+      "qa_rules": "cloud == 0; mandatory QC bits 0-1 <= 1; LST_err <= 4.0 K; consensus Landsat water coverage >= 0.70; T_water in [-5, 65] degC; T_med >= 0.5 C; std <= 12 C; cirrus cold floor T_med >= T_eq_72h - 4.0 C",
+      "projection": "Reprojected onto exact per-complex Landsat 64x64 UTM grid (same EPSG, dx_m, and pixel origin)",
+      "sampling": "Diurnal-stratified across 4 local-solar-time bins (00-06, 06-12, 12-18, 18-24h), 4 quarters, and 2018-2023 train / 2024-2025 holdout splits",
+      "license": "NASA Open Data / Earthdata Login"
+    },
+    {
+      "id": "epacamd_cems_hourly_pudl",
+      "name": "U.S. EPA Clean Air Markets Division (CAMD) Hourly Continuous Emissions Monitoring System (CEMS) via Catalyst Cooperative PUDL",
+      "version": "v2026.11.0",
+      "base_url": "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/v2026.11.0",
+      "tables": [
+        "core_epacems__hourly_emissions.parquet",
+        "core_epa__assn_eia_epacamd.parquet"
+      ],
+      "variables": [
+        "operating_datetime_utc",
+        "operating_time_hours",
+        "gross_load_mw",
+        "heat_content_mmbtu",
+        "steam_load_lbs"
+      ],
+      "qa_rules": "Crosswalked via core_epa__assn_eia_epacamd + EIA-860 boiler-cooling linkage; simple-cycle GT peakers and tower-only units on mixed pond+tower plants excluded from pond heat load; strictly causal rolling windows (1h, 24h, 72h, 168h, pond-specific tau)",
+      "license": "CC-BY-4.0 (PUDL) / U.S. Public Domain (EPA CAMD)"
+    }
+  ],
+  "curated_datasets": [
+    {
+      "filename": "cems_complex_coverage.csv",
+      "size_bytes": 14718,
+      "row_count": 94,
+      "columns": [
+        "pond_complex_id",
+        "rep_plant_name",
+        "state",
+        "primary_fuel_group",
+        "has_nuclear",
+        "has_cems_archive",
+        "n_cems_units_total",
+        "n_cems_units_pond_linked",
+        "n_unit_hours",
+        "n_active_pond_hours",
+        "first_cems_utc",
+        "last_cems_utc",
+        "n_months_overlap_eia",
+        "monthly_fuel_r_cems_vs_eia",
+        "monthly_q_reject_r_cems_vs_eia",
+        "median_q_ratio_cems_to_eia"
+      ],
+      "sha256": "f34a59b663d16df32787555864bce700b6843bbe2959fda44f65d6e00686d9af"
+    },
+    {
+      "filename": "cems_overpass_hourly_features.csv",
+      "size_bytes": 2496201,
+      "row_count": 3972,
+      "columns": [
+        "sensor",
+        "pond_complex_id",
+        "item_id",
+        "datetime_utc",
+        "primary_fuel_group",
+        "has_nuclear",
+        "is_mixed_cooling_complex",
+        "pond_tau_hours",
+        "q_reject_eia_monthly_mwth",
+        "first_law_t_lake_eia_monthly_c",
+        "cems_reported_72h",
+        "cems_obs_frac_72h",
+        "cems_heat_mwth_inst",
+        "cems_heat_mwth_24h",
+        "cems_heat_mwth_72h",
+        "cems_heat_mwth_168h",
+        "cems_heat_mwth_tau",
+        "cems_q_reject_direct_inst",
+        "cems_q_reject_direct_24h",
+        "cems_q_reject_direct_72h",
+        "cems_q_reject_direct_168h",
+        "cems_q_reject_direct_tau",
+        "cems_gross_mw_24h",
+        "cems_gross_mw_72h",
+        "cems_op_frac_24h",
+        "cems_op_frac_72h",
+        "cems_monthly_heat_mwth",
+        "cems_monthly_q_reject_direct_mwth",
+        "cems_load_ratio_24h",
+        "cems_load_ratio_72h",
+        "cems_load_ratio_168h",
+        "cems_load_ratio_tau",
+        "cems_matched",
+        "q_reject_cems_direct_24h_mwth",
+        "q_reject_cems_scaled_24h_mwth",
+        "q_reject_cems_hybrid_24h_mwth",
+        "q_reject_cems_direct_72h_mwth",
+        "q_reject_cems_scaled_72h_mwth",
+        "q_reject_cems_hybrid_72h_mwth",
+        "q_reject_cems_direct_168h_mwth",
+        "q_reject_cems_scaled_168h_mwth",
+        "q_reject_cems_hybrid_168h_mwth",
+        "q_reject_cems_direct_tau_mwth",
+        "q_reject_cems_scaled_tau_mwth",
+        "q_reject_cems_hybrid_tau_mwth",
+        "cems_is_submonthly_outage_72h",
+        "cems_is_submonthly_curtail_72h",
+        "cems_is_submonthly_surge_72h",
+        "cems_rel_divergence_72h",
+        "first_law_t_lake_cems_direct_24h_c",
+        "first_law_t_lake_cems_direct_72h_c",
+        "first_law_k_s_eff_cems_direct_72h",
+        "first_law_t_lake_cems_direct_168h_c",
+        "first_law_t_lake_cems_direct_tau_c",
+        "first_law_t_lake_cems_scaled_72h_c",
+        "first_law_t_lake_cems_hybrid_24h_c",
+        "first_law_t_lake_cems_hybrid_72h_c",
+        "first_law_k_s_eff_cems_hybrid_72h",
+        "first_law_t_lake_cems_hybrid_168h_c",
+        "first_law_t_lake_cems_hybrid_tau_c",
+        "first_law_k_s_eff_cems_hybrid_tau"
+      ],
+      "sha256": "6c5439f147cc13e8416e573328358c3f986789b8731eb6c2a32b9bb40451aa1a"
+    },
+    {
+      "filename": "cems_unit_pond_mapping.csv",
+      "size_bytes": 39548,
+      "row_count": 320,
+      "columns": [
+        "plant_id_eia",
+        "plant_id_epa",
+        "emissions_unit_id_epa",
+        "pond_complex_id",
+        "plant_name_eia",
+        "state",
+        "fleet_tier",
+        "primary_fuel_group",
+        "is_nuclear_plant",
+        "is_mixed_cooling_plant",
+        "boiler_ids",
+        "generator_ids",
+        "prime_movers",
+        "unit_prime_mover_class",
+        "unit_cooling_types",
+        "unit_has_cooling_link",
+        "is_pond_linked"
+      ],
+      "sha256": "d5cb376b57cdf0aa364cde19b7e181a86b6a4dec2d33be9e29b4dc67c9daa9ac"
+    },
+    {
+      "filename": "ecostress_overpass_matched.csv",
+      "size_bytes": 1744791,
+      "row_count": 1369,
+      "columns": [
+        "pond_complex_id",
+        "item_id",
+        "datetime_utc",
+        "platform",
+        "sensor",
+        "local_solar_hour",
+        "diurnal_bin",
+        "day_night_flag",
+        "mgrs_tile",
+        "utm_epsg",
+        "dx_m",
+        "accepted",
+        "reason",
+        "water_fraction",
+        "water_pixels",
+        "qa_water_coverage",
+        "lst_err_med_k",
+        "water_p15_c",
+        "water_median_c",
+        "water_mean_c",
+        "water_p95_c",
+        "water_std_c",
+        "npz_relpath",
+        "lst_href",
+        "dt_utc",
+        "report_month",
+        "AirTemp_inst_C",
+        "WetBulb_inst_C",
+        "T_eq_inst_C",
+        "K_s_inst",
+        "Shortwave_inst_Wm2",
+        "Wind_inst_ms",
+        "AirTemp_24h_C",
+        "WetBulb_24h_C",
+        "T_eq_24h_C",
+        "K_s_24h",
+        "Shortwave_24h_Wm2",
+        "Wind_24h_ms",
+        "AirTemp_72h_C",
+        "WetBulb_72h_C",
+        "T_eq_72h_C",
+        "K_s_72h",
+        "Shortwave_72h_Wm2",
+        "AirTemp_168h_C",
+        "T_eq_168h_C",
+        "doy_sin",
+        "doy_cos",
+        "complex_net_mw",
+        "complex_q_reject_mwth",
+        "complex_withdraw_gpm",
+        "complex_discharge_gpm",
+        "eia_intake_avg_c",
+        "eia_disch_avg_c",
+        "nrc_power_pct_monthly",
+        "nrc_power_3d_frac",
+        "nrc_power_7d_frac",
+        "q_reject_effective_mwth",
+        "pond_area_km2",
+        "pond_depth_m",
+        "is_once_through_pond",
+        "has_helper_tower",
+        "river_flush_fraction",
+        "total_complex_capacity_mw",
+        "actual_heat_flux_w_m2",
+        "effective_pond_flux_w_m2",
+        "primary_fuel_group",
+        "fleet_tier",
+        "state",
+        "climate_region",
+        "cooling_type_1",
+        "rep_plant_name",
+        "rep_plant_id_eia",
+        "first_law_t_lake_c",
+        "first_law_k_s_eff_w_m2_k"
+      ],
+      "sha256": "eade21ee649d739c4b538d1abad485e3c4658068b81b9e54a147e6eb7d54d86e"
+    },
+    {
+      "filename": "ecostress_scene_catalog.csv",
+      "size_bytes": 2232851,
+      "row_count": 4536,
+      "columns": [
+        "pond_complex_id",
+        "item_id",
+        "datetime_utc",
+        "platform",
+        "sensor",
+        "local_solar_hour",
+        "diurnal_bin",
+        "day_night_flag",
+        "mgrs_tile",
+        "utm_epsg",
+        "dx_m",
+        "accepted",
+        "reason",
+        "water_fraction",
+        "water_pixels",
+        "qa_water_coverage",
+        "lst_err_med_k",
+        "water_p15_c",
+        "water_median_c",
+        "water_mean_c",
+        "water_p95_c",
+        "water_std_c",
+        "npz_relpath",
+        "lst_href"
+      ],
+      "sha256": "4dbf0f9482efa345839228c989194d02e87fe635f1aac753ba282ac5b447c221"
+    },
+    {
+      "filename": "eia923_monthly_operations.csv",
+      "size_bytes": 3072422,
+      "row_count": 9037,
+      "columns": [
+        "plant_id_eia",
+        "report_date",
+        "mwh_st_fossil",
+        "fuel_mmbtu_st_fossil",
+        "mwh_ca_steam",
+        "mwh_cs_cc",
+        "mwh_ct_other",
+        "fuel_mmbtu_fossil_total",
+        "mwh_nuclear",
+        "fuel_mmbtu_nuclear",
+        "eia_intake_avg_c",
+        "eia_intake_max_c",
+        "eia_disch_avg_c",
+        "eia_disch_max_c",
+        "eia_withdraw_gpm",
+        "eia_discharge_gpm",
+        "eia_consume_gpm",
+        "nrc_power_pct",
+        "hours_in_month",
+        "net_generation_mwh_total",
+        "avg_net_mw_total",
+        "avg_net_mw_nuclear",
+        "avg_net_mw_st_fossil",
+        "avg_net_mw_ca_steam",
+        "plant_name_eia",
+        "pond_complex_id",
+        "state",
+        "fleet_tier",
+        "cooling_type_1",
+        "is_once_through_pond",
+        "primary_fuel_group",
+        "is_nuclear",
+        "licensed_mwth_total",
+        "summer_capacity_mw",
+        "capacity_factor",
+        "fuel_mwth_st_fossil",
+        "observed_fossil_st_eff",
+        "mw_nuclear_norm_100pct",
+        "q_reject_condenser_mwth"
+      ],
+      "sha256": "b86865bdda892af22072e3b4d64837d26ba1d589c6b213bd373b563721fbafa7"
+    },
+    {
+      "filename": "era5_monthly_climatology.csv",
+      "size_bytes": 1227238,
+      "row_count": 9024,
+      "columns": [
+        "pond_complex_id",
+        "report_date",
+        "AirTemp_C",
+        "RH_pct",
+        "Shortwave_Wm2",
+        "Wind_ms",
+        "DewPoint_C",
+        "WetBulb_C",
+        "DewPoint_Calc_C",
+        "K_s_W_m2_K",
+        "T_eq_C",
+        "AirTemp_max_C",
+        "T_eq_p95_C"
+      ],
+      "sha256": "454f59f76a4b42f7d0b14d4da230be6a628aeb9e6e9628fcd05f5625b233343a"
+    },
+    {
+      "filename": "landsat_scene_catalog.csv",
+      "size_bytes": 1154676,
+      "row_count": 3008,
+      "columns": [
+        "pond_complex_id",
+        "item_id",
+        "datetime_utc",
+        "platform",
+        "cloud_cover",
+        "utm_epsg",
+        "dx_m",
+        "accepted",
+        "reason",
+        "water_fraction",
+        "water_pixels",
+        "water_p15_c",
+        "water_median_c",
+        "water_mean_c",
+        "water_p95_c",
+        "water_std_c",
+        "npz_relpath",
+        "stac_self_href"
+      ],
+      "sha256": "83bc3745c51e956fd5d78f017c9da8211e803ee9fa24cf0e4a295c9ad61c0ca7"
+    },
+    {
+      "filename": "nrc_daily_reactor_power.csv",
+      "size_bytes": 2024174,
+      "row_count": 46752,
+      "columns": [
+        "date",
+        "Unit",
+        "power_pct",
+        "plant_id_eia",
+        "short_name"
+      ],
+      "sha256": "06d23833a775dd04fa37f8b79183b99afa8c8250dd7e2fe6e850900163913c74"
+    },
+    {
+      "filename": "overpass_matched_dataset.csv",
+      "size_bytes": 2780482,
+      "row_count": 2603,
+      "columns": [
+        "pond_complex_id",
+        "item_id",
+        "datetime_utc",
+        "platform",
+        "cloud_cover",
+        "utm_epsg",
+        "dx_m",
+        "accepted",
+        "reason",
+        "water_fraction",
+        "water_pixels",
+        "water_p15_c",
+        "water_median_c",
+        "water_mean_c",
+        "water_p95_c",
+        "water_std_c",
+        "npz_relpath",
+        "stac_self_href",
+        "dt_utc",
+        "report_month",
+        "AirTemp_inst_C",
+        "WetBulb_inst_C",
+        "T_eq_inst_C",
+        "K_s_inst",
+        "Shortwave_inst_Wm2",
+        "Wind_inst_ms",
+        "AirTemp_24h_C",
+        "WetBulb_24h_C",
+        "T_eq_24h_C",
+        "K_s_24h",
+        "Shortwave_24h_Wm2",
+        "Wind_24h_ms",
+        "AirTemp_72h_C",
+        "WetBulb_72h_C",
+        "T_eq_72h_C",
+        "K_s_72h",
+        "Shortwave_72h_Wm2",
+        "AirTemp_168h_C",
+        "T_eq_168h_C",
+        "doy_sin",
+        "doy_cos",
+        "complex_net_mw",
+        "complex_q_reject_mwth",
+        "complex_withdraw_gpm",
+        "complex_discharge_gpm",
+        "eia_intake_avg_c",
+        "eia_disch_avg_c",
+        "nrc_power_pct_monthly",
+        "nrc_power_3d_frac",
+        "nrc_power_7d_frac",
+        "q_reject_effective_mwth",
+        "pond_area_km2",
+        "pond_depth_m",
+        "is_once_through_pond",
+        "has_helper_tower",
+        "river_flush_fraction",
+        "total_complex_capacity_mw",
+        "actual_heat_flux_w_m2",
+        "effective_pond_flux_w_m2",
+        "primary_fuel_group",
+        "fleet_tier",
+        "state",
+        "climate_region",
+        "cooling_type_1",
+        "rep_plant_name",
+        "rep_plant_id_eia",
+        "first_law_t_lake_c",
+        "first_law_k_s_eff_w_m2_k"
+      ],
+      "sha256": "ee15571e63fe642fc8cd3a23b0fd8f5db084a57c046e4504d87b909b83ab0977"
+    },
+    {
+      "filename": "plant_catalog.csv",
+      "size_bytes": 42067,
+      "row_count": 99,
+      "columns": [
+        "plant_id_eia",
+        "plant_name_eia",
+        "state",
+        "county",
+        "climate_region",
+        "latitude",
+        "longitude",
+        "utm_epsg",
+        "fleet_tier",
+        "cooling_status_latest",
+        "last_pond_op_year",
+        "cooling_type_1",
+        "cooling_type_2",
+        "is_once_through_pond",
+        "has_helper_tower",
+        "n_cooling_systems",
+        "primary_fuel_group",
+        "primary_prime_mover",
+        "is_nuclear",
+        "nrc_prefix",
+        "licensed_mwth_total",
+        "summer_capacity_mw",
+        "eia_pond_area_single_acres",
+        "eia_pond_area_sum_acres",
+        "eia_pond_vol_single_acft",
+        "eia_pond_vol_sum_acft",
+        "eia_pond_depth_m",
+        "design_intake_gpm",
+        "eia923_mean_withdraw_gpm",
+        "eia923_mean_discharge_gpm",
+        "eia923_mean_consume_gpm",
+        "river_flush_fraction",
+        "eia923_n_intake_temp_months",
+        "eia923_n_disch_temp_months",
+        "eia923_intake_mean_c",
+        "eia923_intake_p95_c",
+        "eia923_disch_mean_c",
+        "cooling_water_source",
+        "pond_complex_id",
+        "discovery_status",
+        "pond_center_lat",
+        "pond_center_lon",
+        "centroid_offset_km",
+        "sat_water_area_km2",
+        "sat_water_area_acres",
+        "eia_area_audit_status",
+        "reconciled_pond_area_acres",
+        "recommended_dx_m"
+      ],
+      "sha256": "83b593780c7b39004a095d4450b6ec81e25b5baffbe8ad6b21d94e9bcf9bb651"
+    },
+    {
+      "filename": "pond_complexes.csv",
+      "size_bytes": 38882,
+      "row_count": 94,
+      "columns": [
+        "pond_complex_id",
+        "rep_plant_id_eia",
+        "rep_plant_name",
+        "member_plant_ids",
+        "member_plant_names",
+        "n_member_plants",
+        "state",
+        "climate_region",
+        "plant_latitude",
+        "plant_longitude",
+        "utm_epsg",
+        "fleet_tier",
+        "has_active_plant",
+        "cooling_type_1",
+        "is_once_through_pond",
+        "has_helper_tower",
+        "primary_fuel_group",
+        "has_nuclear",
+        "total_active_capacity_mw",
+        "total_all_capacity_mw",
+        "eia_pond_area_single_acres",
+        "eia_pond_area_sum_acres",
+        "eia_pond_depth_m",
+        "mean_withdraw_gpm",
+        "mean_discharge_gpm",
+        "river_flush_fraction",
+        "cooling_water_source",
+        "reconciled_pond_area_acres",
+        "reconciled_pond_area_m2",
+        "discovery_status",
+        "pond_center_lat",
+        "pond_center_lon",
+        "centroid_offset_km",
+        "min_shore_dist_m",
+        "sat_water_area_km2",
+        "sat_water_area_acres",
+        "bbox_span_m",
+        "recommended_dx_m",
+        "eia_area_audit_status",
+        "discovery_scenes_used",
+        "n_landsat_scenes",
+        "landsat_first_year",
+        "landsat_last_year",
+        "landsat_mean_water_frac"
+      ],
+      "sha256": "d4fdbcb64a578a119017b22d45bc1fa1cf11fd7fc4a78db5294b3d897859f87f"
+    }
+  ],
+  "raw_archive_inventory": {
+    "pudl_v2026.11.0": {
+      "file_count": 11,
+      "total_bytes": 64837492,
+      "files": [
+        {
+          "filename": "_core_eia860__cooling_equipment.parquet",
+          "size_bytes": 523266,
+          "sha256": "1679dac15aa42d8bb0d05967c441776bd53a59a5587557d7e0f2d8b29af4243b"
+        },
+        {
+          "filename": "_core_eia923__monthly_cooling_system_information.parquet",
+          "size_bytes": 5167873,
+          "sha256": "d79695d157c7166d787ff76f9e127e97c927070d847fcadacd4fc2abc419f84f"
+        },
+        {
+          "filename": "core_eia860__assn_boiler_cooling.parquet",
+          "size_bytes": 107639,
+          "sha256": "8eda590bf9a029434116cdfc5be6e1714622bb1e9ef4d4ffc8eef86eab969766"
+        },
+        {
+          "filename": "core_eia860__assn_boiler_generator.parquet",
+          "size_bytes": 191372,
+          "sha256": "8b5c3bcc087c0061111a246c0ed3f201b3f1375377b2489773dbb96856395efc"
+        },
+        {
+          "filename": "core_eia860__scd_generators.parquet",
+          "size_bytes": 7718170,
+          "sha256": "3e6deef548e22a6bd242b5cb01bd3d8bb6e0be4b37703f23cee8274989f32b34"
+        },
+        {
+          "filename": "core_eia860__scd_plants.parquet",
+          "size_bytes": 2689482,
+          "sha256": "d099b12f7bbf8de7d677b10c8be59fa971f10e4f50a3f5a6e213c001ed037970"
+        },
+        {
+          "filename": "core_eia923__monthly_generation_fuel.parquet",
+          "size_bytes": 46730984,
+          "sha256": "ecbca5ccdfac3108baa55f09184cacc610973f377f484455b1abe7b7e09e0f1c"
+        },
+        {
+          "filename": "core_eia923__monthly_generation_fuel_nuclear.parquet",
+          "size_bytes": 525321,
+          "sha256": "fde60b6b36fcbb9ee4b6c13ea46d71d6d5583369d8c40cdc444f7e253803d6a5"
+        },
+        {
+          "filename": "core_eia__codes_cooling_system_types.parquet",
+          "size_bytes": 4307,
+          "sha256": "6c52a57dc1d9c5bc14f3dd35cb75eace59481b9dd807235c58810ca8e1da267e"
+        },
+        {
+          "filename": "core_eia__entity_plants.parquet",
+          "size_bytes": 988838,
+          "sha256": "b5c8ffa0144c25b663101cb5a2f6903b7b1635394885ce8bc1d1cb4a452f072d"
+        },
+        {
+          "filename": "core_epa__assn_eia_epacamd.parquet",
+          "size_bytes": 190240,
+          "sha256": "0c770bf16dda2187f35503d23581518089adcae6b5624f0d5387e47fdc720972"
+        }
+      ]
+    },
+    "nrc_reactor_status": {
+      "file_count": 8,
+      "total_bytes": 9900797,
+      "files": [
+        {
+          "filename": "2018PowerStatus.txt",
+          "size_bytes": 1016809,
+          "sha256": "32eb52298ba20cdc9bdba8cd7e5ce5a4f34a03a4d40557e175be8fc588808062"
+        },
+        {
+          "filename": "2019PowerStatus.txt",
+          "size_bytes": 1008098,
+          "sha256": "b23ea781e98df53f68d2b955a49875a05afcffadf64c34d45b91eb3c19121d37"
+        },
+        {
+          "filename": "2020PowerStatus.txt",
+          "size_bytes": 1354814,
+          "sha256": "00426c0a25c598b3fce716712d3ceaff25451a8bccec0786f6d643ff7c7d9cd2"
+        },
+        {
+          "filename": "2021PowerStatus.txt",
+          "size_bytes": 1319803,
+          "sha256": "7499fc956a9089fbbd2847ded3d1b01ec9017c2f564d52b3002e90385644e1cb"
+        },
+        {
+          "filename": "2022PowerStatus.txt",
+          "size_bytes": 1287951,
+          "sha256": "586214b1c55ef3adba215764368070d2e9ccf17bc5a5d837621fd70ad4483b85"
+        },
+        {
+          "filename": "2023PowerStatus.txt",
+          "size_bytes": 1296511,
+          "sha256": "3843bd8d6f00baf0a671f75299cbd4d3c2f17ccc191f551feeb10436eb7f8443"
+        },
+        {
+          "filename": "2024PowerStatus.txt",
+          "size_bytes": 1308249,
+          "sha256": "02596dfbd9397fce4e0fa34f619a03276c9a5262c43036107ebbbedb40acd97b"
+        },
+        {
+          "filename": "2025PowerStatus.txt",
+          "size_bytes": 1308562,
+          "sha256": "66e9efb9f8542ec4b5a06c3c5b7e75eb6b315d27452ad91e09186f63ed3f2cba"
+        }
+      ]
+    },
+    "era5_hourly": {
+      "file_count": 94,
+      "total_bytes": 216311696,
+      "files": [
+        {
+          "filename": "CPLX_AR_00202_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2308144,
+          "sha256": "c577a7c2702cefeda78ab28c4bb6c1c37a40e40d0d3f8d807ca503ec997cdc57"
+        },
+        {
+          "filename": "CPLX_AR_00203_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2303482,
+          "sha256": "dd5700a77978544b42ae7d393ee263aace43dcd512194be14b6099f23bf28142"
+        },
+        {
+          "filename": "CPLX_AR_06138_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2322480,
+          "sha256": "298c695c4e791a2176a7b41752f832e0753caf88c78864f51fa82593a18105ac"
+        },
+        {
+          "filename": "CPLX_AZ_00113_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2339442,
+          "sha256": "fb240d61ac6c29612057130f762e115f5b8c6bbe151a1e3595d01ff7eba0ab46"
+        },
+        {
+          "filename": "CPLX_AZ_56812_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2303659,
+          "sha256": "069499be6e1a346383897f8e00799ab7cd09d261766dc43e354353d1c5ee60de"
+        },
+        {
+          "filename": "CPLX_CO_06761_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2352839,
+          "sha256": "39bfcdb1fd06163f91b9e640fa43a5b04eee08c7192039ed50755f28ff5dc339"
+        },
+        {
+          "filename": "CPLX_FL_00564_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2213006,
+          "sha256": "969a9325a875c779eafa83c522cf8c218f0ddfc876834c1dd46c21abbe7109f7"
+        },
+        {
+          "filename": "CPLX_FL_00620_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2217031,
+          "sha256": "973cf958e0ef36b248a4703923ca0cd17beb63b2f256718d21434854fd33ddc6"
+        },
+        {
+          "filename": "CPLX_FL_00621_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2173131,
+          "sha256": "e8e348f1a39e93458eea7c93d98dec41e2fe428e88b37672421036bda286f134"
+        },
+        {
+          "filename": "CPLX_FL_06042_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2212095,
+          "sha256": "f5b7e6d7937986fc858537c617988f84eef7fe99f056ba75f10698da7a2b0d78"
+        },
+        {
+          "filename": "CPLX_FL_06043_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2184327,
+          "sha256": "bc1d71a2b7a1bbbd51386585cb9376ca3f505d0aa850b78f6cc55124f7c738c0"
+        },
+        {
+          "filename": "CPLX_FL_07242_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2220751,
+          "sha256": "ce72df538a96d7e2710eae898160aa42ddbd43222466ca8e94644fbecf967a48"
+        },
+        {
+          "filename": "CPLX_FL_07302_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2219286,
+          "sha256": "b651e0df0d2d5371eacba32c150b9d0071bee8804c36b71483a1a597b6a2d2c2"
+        },
+        {
+          "filename": "CPLX_FL_07380_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2220401,
+          "sha256": "b498ed9466f55df1dac6c603c30379296c7b1985d83c1c0dc9068086fa1cdc3c"
+        },
+        {
+          "filename": "CPLX_IL_00204_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2345489,
+          "sha256": "3f287e41b0e9bbe2414e4c618d12955322809afc3db283ce693efebac7f4c372"
+        },
+        {
+          "filename": "CPLX_IL_00861_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2337976,
+          "sha256": "60f08f29307637096468263b4fc7ba1b8152098e77c35249c21922d5c56b3faa"
+        },
+        {
+          "filename": "CPLX_IL_00869_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2344202,
+          "sha256": "1ecf38996aef463b974c73375412ebcb7ccc3f1f17a2578113427e426917eca5"
+        },
+        {
+          "filename": "CPLX_IL_00876_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2341015,
+          "sha256": "ef653d405ab49572844844ea586b534fcaf70d726d371fb5a03e211a926b1384"
+        },
+        {
+          "filename": "CPLX_IL_00879_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2346603,
+          "sha256": "76961c5406a34abfb99275912b7b8e6f48d0cbf4c7f9703938d10829c1d7477e"
+        },
+        {
+          "filename": "CPLX_IL_00889_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2332565,
+          "sha256": "87ee205cc2cf9bea87415aeb66ff1ff755d12b23965ed46860f0c98540c575bc"
+        },
+        {
+          "filename": "CPLX_IL_00963_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2340182,
+          "sha256": "8803d971818d58c70da87e26e5e6f5b3d41ed79dd441ea97dae0c189fedf0df6"
+        },
+        {
+          "filename": "CPLX_IL_00976_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2326166,
+          "sha256": "a34174658f0205cdfa9a5191abf8b881d5c6ca7a3d1c1b12542d6e9762426021"
+        },
+        {
+          "filename": "CPLX_IL_06016_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2340488,
+          "sha256": "495d3f6df92c63dbba0156b7beff5dfef1c52355779bed01d2a7bcb52d0fc5e5"
+        },
+        {
+          "filename": "CPLX_IL_06017_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2335102,
+          "sha256": "3f32b66dba05c872ffe2164050e0d98ed5671bd592e625559bfbb0c2ed32fc70"
+        },
+        {
+          "filename": "CPLX_IL_06022_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2348403,
+          "sha256": "6e830538b4a82d19ad98da714a781f680d7feeec9c2ef69420fe3745d3b8e9fd"
+        },
+        {
+          "filename": "CPLX_IL_06026_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2355130,
+          "sha256": "501c4cbbe433aca4614eed83b9aa6d730690c70b909f1c60e2b75e7946bcab94"
+        },
+        {
+          "filename": "CPLX_IN_06113_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2325758,
+          "sha256": "aaa5281d2e6df58a1f3fa3807db8a84dc929e2687afa7ba265488afbfbdcba84"
+        },
+        {
+          "filename": "CPLX_IN_06213_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2329568,
+          "sha256": "e597464f561dabb40637277238f075367a2393408239827269ea92de5f6f76d2"
+        },
+        {
+          "filename": "CPLX_KS_00210_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2343177,
+          "sha256": "b059aaafa86f3200e945adedba4d784e7b7d8675bb56736e58c4ab2acecec803"
+        },
+        {
+          "filename": "CPLX_KS_01241_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2337287,
+          "sha256": "569b5e067650f0273ce8fac578c88bc9fd9b419faa74c53cdb3b66b6e95a01d1"
+        },
+        {
+          "filename": "CPLX_LA_01396_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2263248,
+          "sha256": "a6c1dd383071b4e850ad798924d9795a16e663ef2041864a84948ca5795adf6b"
+        },
+        {
+          "filename": "CPLX_LA_01400_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2242233,
+          "sha256": "72b5e0de896fffd672c31bc446f70e14b95f24098b74a0e715f46a45e69e8837"
+        },
+        {
+          "filename": "CPLX_LA_01416_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2278760,
+          "sha256": "aecf85635521fb679abaf5a6e57a8dc7f41000765936775fdd7ddf771b69e665"
+        },
+        {
+          "filename": "CPLX_LA_01417_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2274406,
+          "sha256": "a38afdfe1fbdce3e0b1134e3cb20e7a9e5d0f698f652a6bb93366f5bbe1af119"
+        },
+        {
+          "filename": "CPLX_LA_06190_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2274267,
+          "sha256": "6deb54350e7817b834cbf9e79d62492ca86e479f5242c8b04225c0ad76c62a7f"
+        },
+        {
+          "filename": "CPLX_MI_06035_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2328207,
+          "sha256": "647d78024c251b82e8caccb8ed495436569c1e67af958266e9a9b0a9290aeaa7"
+        },
+        {
+          "filename": "CPLX_MI_10745_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2338500,
+          "sha256": "c290644c5735895d15c973bec2fcc975fdbd13742ded9112df4018c3b32a452d"
+        },
+        {
+          "filename": "CPLX_MN_01904_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2354956,
+          "sha256": "8079850af8e4a8576c54ad741f2765eb10d4f4512d2e18f84f158e9e4133aeb1"
+        },
+        {
+          "filename": "CPLX_MO_02161_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2332054,
+          "sha256": "92bf84be9ee871ca25d3101e547f34202119b2c6df1949dd1445e98df5532e71"
+        },
+        {
+          "filename": "CPLX_MO_06768_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2320217,
+          "sha256": "9d05f7d593f379737a11907c1fa8e1f5a805f8904d7345a41f5ed80538312f6c"
+        },
+        {
+          "filename": "CPLX_MS_02053_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2273165,
+          "sha256": "c6812c93ca4ed5427965206b93826683256414958f1b780bcb67dabcb99f0bf5"
+        },
+        {
+          "filename": "CPLX_MS_06073_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2256270,
+          "sha256": "aa9862b44ab2e0ce3fbbe2e62afea90fbf597aa8984edc6647aa1ec8949a5400"
+        },
+        {
+          "filename": "CPLX_NC_02706_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2296600,
+          "sha256": "90518024c7709f258aa006a4a0070e6b268e7c94b6541249df8a125cfdc11139"
+        },
+        {
+          "filename": "CPLX_NC_02712_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2303150,
+          "sha256": "89fc04dd4ef15b38a7b6020f7d3ab3ae6594b7d39abc1183bb6481999231e124"
+        },
+        {
+          "filename": "CPLX_NC_58215_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2292648,
+          "sha256": "04717a539b7de2da9595ce68db20a342b6dc3699fe1d80a22e595cbc0b648696"
+        },
+        {
+          "filename": "CPLX_NC_58697_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2275148,
+          "sha256": "e18da6197c4cb198cc94f0a9f860c23392ccb8d83b77add93191ad74361409ae"
+        },
+        {
+          "filename": "CPLX_ND_02823_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2372707,
+          "sha256": "11aa7496edb04c722acec06c2c2c1b9b2c571f667ddc60176ddfddd6405203d6"
+        },
+        {
+          "filename": "CPLX_ND_06030_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2367125,
+          "sha256": "45c2ced67be4fbe05b3aa0f8a3af604d5e95a27e40dcd22775e0543b1df14f4f"
+        },
+        {
+          "filename": "CPLX_NE_06077_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2374099,
+          "sha256": "84b50ee722107026a35e9caaa36d6994a64ad020a03a986184cdf5b15b65fbc2"
+        },
+        {
+          "filename": "CPLX_NH_02364_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2348895,
+          "sha256": "7bc28e5f088bf973d7d4895bbf6036efd89c0fed1e5c870797643d23662dea7e"
+        },
+        {
+          "filename": "CPLX_NM_02442_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2339879,
+          "sha256": "cd50b6813fb943fe18b8800ea1be59be9191eb070431f1f57c78e53de1526cbf"
+        },
+        {
+          "filename": "CPLX_NV_02330_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2289519,
+          "sha256": "6f2f479350caa7687e296d6731b656cd30f30addeb71748bb262211fdb04de71"
+        },
+        {
+          "filename": "CPLX_NV_02336_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2293952,
+          "sha256": "c157847709a27181e8d8570f52dde6cd6f8786b0c694dd45741dbe39f863a885"
+        },
+        {
+          "filename": "CPLX_NV_56224_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2305613,
+          "sha256": "96930a1d3be09be2fd8ee893eba1f7055fa0105b643094502858d569404b031e"
+        },
+        {
+          "filename": "CPLX_OK_02951_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2330154,
+          "sha256": "ba8c01dbc076bd1d6bca55245ff3b31f81b603ec4bf2dbf524f8d110dcab1d86"
+        },
+        {
+          "filename": "CPLX_OK_02956_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2317880,
+          "sha256": "804e08ebea06264475ab8dded3ec814fb8336db4acfde8faa05a1d68c023933b"
+        },
+        {
+          "filename": "CPLX_OK_06095_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2337736,
+          "sha256": "4daf81ba1582dc2512ea0c31855fcce8508ec51ee4b0ce2019c697cf8e68c7f8"
+        },
+        {
+          "filename": "CPLX_OK_08059_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2346952,
+          "sha256": "7efe0bf2dbdce9b21f26c5e61b72c219fd36dac4168f7046428ffc08e05716e1"
+        },
+        {
+          "filename": "CPLX_OR_06106_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2301214,
+          "sha256": "11c8ad070fe14679a1e038e96e774ed72574b8ba1e307b08a723f1738ac0aad5"
+        },
+        {
+          "filename": "CPLX_PA_50397_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2326250,
+          "sha256": "1528669e01b83cbbe6bea381f7ec0c58bb29bd58e4da8c1f0b69f55e214523dd"
+        },
+        {
+          "filename": "CPLX_SC_03251_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2295414,
+          "sha256": "239d488968fe5c8878d604e24341e82b0ac87099cfb6dce87f311d13ada52de2"
+        },
+        {
+          "filename": "CPLX_SC_06127_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2283282,
+          "sha256": "40d2fc68879f8b132e01cc204037814fe32372a2c92750333b6ab3213bb0c1ca"
+        },
+        {
+          "filename": "CPLX_SC_06249_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2265412,
+          "sha256": "1337c8a030894a39e7fdc29537ea9f9cc8803470a06a4a5893bb7890ce9b5504"
+        },
+        {
+          "filename": "CPLX_SD_06098_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2369581,
+          "sha256": "a7922d05d156e9b3edcb5c852c0fc91e0d420520be84033fee1575d8a9475a36"
+        },
+        {
+          "filename": "CPLX_TX_03452_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2293276,
+          "sha256": "b0ab89fcfeed0ac160b245366ede76449334811472729d7b232306252785eafb"
+        },
+        {
+          "filename": "CPLX_TX_03453_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2312022,
+          "sha256": "73e19d231bc2cd55303565856a12796facb679eb47679b46b6d55144211630d0"
+        },
+        {
+          "filename": "CPLX_TX_03457_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2268942,
+          "sha256": "27a0317c1fb384276fbf2c8a44da9d4c3443054279ab1288989650db09949b36"
+        },
+        {
+          "filename": "CPLX_TX_03460_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2239199,
+          "sha256": "001705b6c7a1a559ac889854275db01eb9ad13d8c4b587005d2349775bdc8f13"
+        },
+        {
+          "filename": "CPLX_TX_03470_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2252114,
+          "sha256": "790de04b86edecb0fab0d04d622e1149589c9c71bc621645c508f563d9448e58"
+        },
+        {
+          "filename": "CPLX_TX_03476_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2290859,
+          "sha256": "d44b2b40df44837568e97b866d1724f34a3df53d03da4f76db07c5629ca69d2a"
+        },
+        {
+          "filename": "CPLX_TX_03478_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2295208,
+          "sha256": "d2177ee5f7930af5579cdca24f64c7af7ba565911808c2447057c687f741e0e8"
+        },
+        {
+          "filename": "CPLX_TX_03490_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2339131,
+          "sha256": "1033a94baa92db328ea3d553720bf16e6b7da002c9bb5f31748ea6025dd9c9df"
+        },
+        {
+          "filename": "CPLX_TX_03491_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2318066,
+          "sha256": "684fda69c8e1e41f3625fa907f5becb7a9316fb596387743320e1f9b04bb135f"
+        },
+        {
+          "filename": "CPLX_TX_03504_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2290310,
+          "sha256": "ce9d5dbac37aecc7bd751577e0ead764ffcfb94dc6d762ccae552a50780b223f"
+        },
+        {
+          "filename": "CPLX_TX_03507_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2299114,
+          "sha256": "6c2b1fb8c5d4e0d5a0ca2db93d5ed59b311d436e98d7842519918d3fd43f8faf"
+        },
+        {
+          "filename": "CPLX_TX_03548_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2297093,
+          "sha256": "ee06b28825bff2cf92237eeaaa2f244d9c16fe9cdd727e0bd2573baf2dae36ce"
+        },
+        {
+          "filename": "CPLX_TX_03601_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2292736,
+          "sha256": "742b482e6099dc617db4418c94824aff92feaf8a9c8bafce6dae5915af2d1b54"
+        },
+        {
+          "filename": "CPLX_TX_03611_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2279017,
+          "sha256": "a3a6491ae287136677ba88969c83ccc72bb1573916a00c876b26cbbd5397ef31"
+        },
+        {
+          "filename": "CPLX_TX_03612_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2279549,
+          "sha256": "61397aaf1618f090c8951e59f3b46256275b13893d4bdb43136a3085526f3d9a"
+        },
+        {
+          "filename": "CPLX_TX_04937_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2305240,
+          "sha256": "141748f09073b1e8228e1791bb9fc4c616677897956d299e5086284c35177b0d"
+        },
+        {
+          "filename": "CPLX_TX_04939_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2220965,
+          "sha256": "d8d7b08ed8ac73ae08e7dc38cfaff435e2ac296a2d6f05ebca3fee21356f1e41"
+        },
+        {
+          "filename": "CPLX_TX_06136_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2280751,
+          "sha256": "b32b4f5f9196dcb773f4d4816f5191d213b935b165bc922323e51b2ddc676839"
+        },
+        {
+          "filename": "CPLX_TX_06139_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2296549,
+          "sha256": "930d1be481fdd323934a677965d432cec7c37be734b68a663d0b1bc06a44d2e1"
+        },
+        {
+          "filename": "CPLX_TX_06145_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2320130,
+          "sha256": "4bb625d30365d22ca9008a71322e2c486631c33d78ae0be208eb55affdb22724"
+        },
+        {
+          "filename": "CPLX_TX_06146_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2282254,
+          "sha256": "deba58c3de4f258437c6cff0bfa9c80a75e50061ab814ad6a06df5a6b495624f"
+        },
+        {
+          "filename": "CPLX_TX_06178_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2265759,
+          "sha256": "f9462038c61dc54abf637183b904d2a97c7962e9e0a12a8ed95d43bb84819bb6"
+        },
+        {
+          "filename": "CPLX_TX_06179_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2281697,
+          "sha256": "f2588cccba8ab95a3d5f720d2fd5dc5e40c78b80b3f7a706a8944a839b539d4b"
+        },
+        {
+          "filename": "CPLX_TX_06180_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2301881,
+          "sha256": "1951ee9a04f7fc0acf843a7f70583d18a47a192b29cf8a43920d0e3aa0a3822d"
+        },
+        {
+          "filename": "CPLX_TX_06243_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2295879,
+          "sha256": "cab396774c341d9da9280111c77dde98f35eece3b43595150d5f00e748d03692"
+        },
+        {
+          "filename": "CPLX_TX_06251_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2230508,
+          "sha256": "e39c1f8d860d72d703d7e0730a7714d8545ff46031837d85fbe694fadb9e14fd"
+        },
+        {
+          "filename": "CPLX_TX_07902_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2291361,
+          "sha256": "e38fee4501bf1e4cfb14b805c962e7cb05c5d9d1fc94737588e50445ae62bc80"
+        },
+        {
+          "filename": "CPLX_VA_55439_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2331219,
+          "sha256": "776169774963da0d2bbad6be5f04269855735cf8e029544095a868d55bcaea0a"
+        },
+        {
+          "filename": "CPLX_WI_08023_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2346536,
+          "sha256": "7efac0c86a2739618368a24dc64aa9de064f249006cc8961c09d51d00a907381"
+        },
+        {
+          "filename": "CPLX_WV_03954_era5_hourly_2018_2025.parquet",
+          "size_bytes": 2325653,
+          "sha256": "efcdc5ca2032f7f50ba72878193bd39c2fcd3158c98baf3db25179164d941213"
+        }
+      ]
+    },
+    "epacems_hourly": {
+      "file_count": 84,
+      "total_bytes": 176207098,
+      "files": [
+        {
+          "filename": "CPLX_AR_00202_cems_hourly_2018_2025.parquet",
+          "size_bytes": 649239,
+          "sha256": "dbd70a66acc52d3e2465f26a721de963aaa7a25c1a16bb115201424731a2b256"
+        },
+        {
+          "filename": "CPLX_AR_00203_cems_hourly_2018_2025.parquet",
+          "size_bytes": 746433,
+          "sha256": "99ca062b2a2f396a69fd4cb6503060b00e5e3ed7ad4f153926506efec49e182a"
+        },
+        {
+          "filename": "CPLX_AR_06138_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1404865,
+          "sha256": "d6e789adfe22d2512bbe07e8d1c7a0fbce5ef9afd12cab1abc4f3ce086176ce5"
+        },
+        {
+          "filename": "CPLX_AZ_00113_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1976787,
+          "sha256": "6e98b229955900f424401d60277624c6770b173d371a42edefa16907e6085d1b"
+        },
+        {
+          "filename": "CPLX_CO_06761_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2310831,
+          "sha256": "6bc43e808b339fe054847c1aeb945a6181ba82e0f2ed8eadae2232e98bb7fb55"
+        },
+        {
+          "filename": "CPLX_FL_00564_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2917764,
+          "sha256": "f045ab65776860c9222e5c12dc4f12cd502ff4a0a78a02c67fe508ca111c2b92"
+        },
+        {
+          "filename": "CPLX_FL_00620_cems_hourly_2018_2025.parquet",
+          "size_bytes": 4091994,
+          "sha256": "34d096fa1f8b11477a75ab06088b20e7b8cb6ba422136ac0965c84d55ee1c227"
+        },
+        {
+          "filename": "CPLX_FL_00621_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2178988,
+          "sha256": "16cbecc2580499868c93b936a731d68862f094beabcfe066364759c6b34ca949"
+        },
+        {
+          "filename": "CPLX_FL_06042_cems_hourly_2018_2025.parquet",
+          "size_bytes": 3822587,
+          "sha256": "c4ecad9c0089f494dcf0ac09a17de216bb60d2a476d4f646296602a90c0feedd"
+        },
+        {
+          "filename": "CPLX_FL_06043_cems_hourly_2018_2025.parquet",
+          "size_bytes": 3941536,
+          "sha256": "e7185e64cca6a400f099e313a7abe34cc8b8d828db84af6728fda8608b3200f0"
+        },
+        {
+          "filename": "CPLX_FL_07242_cems_hourly_2018_2025.parquet",
+          "size_bytes": 3121245,
+          "sha256": "83f9e47d3a9aaab5e76261bde077b93072c0394363bea8e2725c07e261e12462"
+        },
+        {
+          "filename": "CPLX_FL_07302_cems_hourly_2018_2025.parquet",
+          "size_bytes": 3975817,
+          "sha256": "4bb09db53a12a7ee78a5a57c1c08bcece5dafd42673b8f3abe54ca3b1d0c7383"
+        },
+        {
+          "filename": "CPLX_FL_07380_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2638397,
+          "sha256": "a154d0e6964efa3ba7f0fcc7f448948282cd53314476dc02d54c7c7abfdbbec7"
+        },
+        {
+          "filename": "CPLX_IL_00861_cems_hourly_2018_2025.parquet",
+          "size_bytes": 572369,
+          "sha256": "55a7fa2ced7cd1f0246a38054e8e8a2d87ecd1012d6f20368ddb2d191c8336a7"
+        },
+        {
+          "filename": "CPLX_IL_00876_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1842554,
+          "sha256": "95bc2ad53ffb3dcaab246b8e6bc4abb945c9d3931ca27fc25f128fb586f540e7"
+        },
+        {
+          "filename": "CPLX_IL_00879_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2171719,
+          "sha256": "c1bce34a880aed60a504eaa71a62caa5d3211a0796c2ccf9785a4c2130116438"
+        },
+        {
+          "filename": "CPLX_IL_00889_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2472306,
+          "sha256": "019399fb80e1c343b73fbb7bf0799416a73083ce329661b650d56088035b1129"
+        },
+        {
+          "filename": "CPLX_IL_00963_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1688547,
+          "sha256": "3db8835a7f7f7591463c8ee3310c0152ac16c7248d259052854db7678bfafa11"
+        },
+        {
+          "filename": "CPLX_IL_00976_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1946915,
+          "sha256": "8fa4c4f60046b47659cc03ada519328c968d5ea71362df4ba2ff03a4f6f328cb"
+        },
+        {
+          "filename": "CPLX_IL_06016_cems_hourly_2018_2025.parquet",
+          "size_bytes": 420591,
+          "sha256": "4a45bce4acc8e6228350ad645590a2a8dede6bebc03c9666e9a39e46095445cd"
+        },
+        {
+          "filename": "CPLX_IL_06017_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1592295,
+          "sha256": "ab1c0c1514199a74020b550e36d54358684cd951f29a5ffe9f50ab3f87c72d88"
+        },
+        {
+          "filename": "CPLX_IN_06113_cems_hourly_2018_2025.parquet",
+          "size_bytes": 4249923,
+          "sha256": "a46e309a54d4dcfeb40038168b1f1ebc5cd1e8dccdb093cd44af2615f3298365"
+        },
+        {
+          "filename": "CPLX_IN_06213_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2177670,
+          "sha256": "099325738f43917adc98a93bc5f567cc13f50ed5d75a566dcea17c216c9e187b"
+        },
+        {
+          "filename": "CPLX_KS_01241_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2352338,
+          "sha256": "085648f2ab9d8b2eb1bd32a44746bdd8b435ff8168fa122d4a2803c60b225fa3"
+        },
+        {
+          "filename": "CPLX_LA_01396_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1987300,
+          "sha256": "ba63d166cbbb76aa98f4dcd35fe396d660034d66aeb6105ffbca391a364e6608"
+        },
+        {
+          "filename": "CPLX_LA_01400_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1103333,
+          "sha256": "97f10be2920ca6d12ad0cbe2ca268bb4d0403ebbace988bed00e025386dd133a"
+        },
+        {
+          "filename": "CPLX_LA_01416_cems_hourly_2018_2025.parquet",
+          "size_bytes": 814606,
+          "sha256": "d80e32662b917c03612115bc0f0cff362342085b2f4557a7e5f7fbc3da206896"
+        },
+        {
+          "filename": "CPLX_LA_01417_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1043419,
+          "sha256": "6e81cbd817cfddaacf214c7eff378a2f439803a475ea0092213579adc5ed585e"
+        },
+        {
+          "filename": "CPLX_LA_06190_cems_hourly_2018_2025.parquet",
+          "size_bytes": 3189840,
+          "sha256": "ccf6a61a867a54ff0031be6b813814c7ab97d8220f5c9ced6925a8341abc7c13"
+        },
+        {
+          "filename": "CPLX_MI_06035_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1553476,
+          "sha256": "1dede5e64436a55f838e661fe8d29687c928010465e5ca839375f6c8482349ae"
+        },
+        {
+          "filename": "CPLX_MI_10745_cems_hourly_2018_2025.parquet",
+          "size_bytes": 6733406,
+          "sha256": "e2d875c41ff0c297b8d4097ea1d11c2595c8c7bc77c38d0290e4f1cad77c7de2"
+        },
+        {
+          "filename": "CPLX_MN_01904_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1429107,
+          "sha256": "0e811a5f33719d02cd4850716d43b0a17985b7be9c10ec82798f9c2cc5eb4a8e"
+        },
+        {
+          "filename": "CPLX_MO_02161_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1067260,
+          "sha256": "f3d4b9f857ede222ff82d66190eb88a26136540cdb03d17717e8069706ea206a"
+        },
+        {
+          "filename": "CPLX_MO_06768_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1289183,
+          "sha256": "6686bfc484f6e24bef1b266c41e18a2bc8e810f6db46c67e87dc384557e86c7f"
+        },
+        {
+          "filename": "CPLX_MS_02053_cems_hourly_2018_2025.parquet",
+          "size_bytes": 178062,
+          "sha256": "0db2e11cef5ee6b9333bfb921bbf872b6980ce4aa7b858f050487e250a2c871b"
+        },
+        {
+          "filename": "CPLX_MS_06073_cems_hourly_2018_2025.parquet",
+          "size_bytes": 3550635,
+          "sha256": "dcd07d907a16c13c62bf99739a2ec21bc38ec6942a6bd2bd5155c6457e527cae"
+        },
+        {
+          "filename": "CPLX_NC_02706_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2015031,
+          "sha256": "defdf3255ed949c6a24473e6bcf3c32da185581dd6934092ec66155833a4bce7"
+        },
+        {
+          "filename": "CPLX_NC_02712_cems_hourly_2018_2025.parquet",
+          "size_bytes": 3405250,
+          "sha256": "ad0f38b2ceb12c69fec49b5490fe0fe3c5b0bdc9d0bf6f92463dc8f926e373f4"
+        },
+        {
+          "filename": "CPLX_NC_58215_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2135452,
+          "sha256": "8e0c6e9326b1e4255fd7502915c7ff9bf2f702da7d035cf2fd54dbcd9e9c3a55"
+        },
+        {
+          "filename": "CPLX_NC_58697_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2123323,
+          "sha256": "65d2eaae526e82519b20b4dddd5afa22a09d11a1d8f3f965a738d16cf087466e"
+        },
+        {
+          "filename": "CPLX_ND_02823_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2240726,
+          "sha256": "286be6cb7ef693cb8c16acd298d742c09854d5173a4442734246c86aa7874298"
+        },
+        {
+          "filename": "CPLX_ND_06030_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2157318,
+          "sha256": "80f31fdf3ed07c05cdc0a226db9e60054f17442704b770db2d83c627882c80ec"
+        },
+        {
+          "filename": "CPLX_NE_06077_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2400092,
+          "sha256": "72a7e6c4f6c2c24a29a1e16597d56a9d47b9c2c6198203636b0ab474f2e515bf"
+        },
+        {
+          "filename": "CPLX_NH_02364_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1137367,
+          "sha256": "3399d03235f9bda8917ed0c6a25650c821c1843fbda52203a41f239fb00be330"
+        },
+        {
+          "filename": "CPLX_NM_02442_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2274898,
+          "sha256": "4f9880bbd0e875a1189e5504b2ecaf5a1d54062f706612dd295b925c4d791093"
+        },
+        {
+          "filename": "CPLX_NV_02330_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1728239,
+          "sha256": "da8b955503447a7aebfc5ee72e148a791ad0078b0df619744586f7f3390781e5"
+        },
+        {
+          "filename": "CPLX_NV_02336_cems_hourly_2018_2025.parquet",
+          "size_bytes": 3376543,
+          "sha256": "52f2ebdef5e522604d56c89ccdc09cf5e526eadaebc8725b422a234c29d566f3"
+        },
+        {
+          "filename": "CPLX_NV_56224_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1294730,
+          "sha256": "02a6b496cc2bc1af6a38e820ba290b6ba6b6ae03aaf88830ac1adfdcc2a47412"
+        },
+        {
+          "filename": "CPLX_OK_02951_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1889461,
+          "sha256": "b805e179fcf7d2dc8058294f0f92e6002b402a5b47d0f2d1aebd1e8679147446"
+        },
+        {
+          "filename": "CPLX_OK_02956_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2017894,
+          "sha256": "0e3e3a1c39c980b068a78533f456504430e0fc192175df4e3430c92bc15e8b06"
+        },
+        {
+          "filename": "CPLX_OK_06095_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1780833,
+          "sha256": "323b61441afddef0bf7caca5224cb0c0db33af25e81dc1ddf88a88fa9cce82b4"
+        },
+        {
+          "filename": "CPLX_OK_08059_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1015569,
+          "sha256": "b561fbc2705b5af6e803473e792b14ec74f2d5f41ffff0a41bcdc8514552de2f"
+        },
+        {
+          "filename": "CPLX_OR_06106_cems_hourly_2018_2025.parquet",
+          "size_bytes": 527896,
+          "sha256": "0fbed599e5bfd3f74d355b06a852b4eea07cbc5e5d8225df962a4f7029b24fca"
+        },
+        {
+          "filename": "CPLX_PA_50397_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1611578,
+          "sha256": "ea8811cd9edbda7c56f0f8fd397bccfc26ce871c783e40125e4c1d96781470e6"
+        },
+        {
+          "filename": "CPLX_SC_06249_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2458718,
+          "sha256": "2e21e833e1af9a80abe48d4bc3eff3ea8568cde423b148c5a2e7eac4e556b96a"
+        },
+        {
+          "filename": "CPLX_SD_06098_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1427115,
+          "sha256": "77706efb46e924d08fca0518228d1cded0a4a83fb91429c8146a6c3b4ebea5d6"
+        },
+        {
+          "filename": "CPLX_TX_03452_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1344832,
+          "sha256": "ca332b8e0fc1e14896c1737c6aedfdd14d1d47d346957373656826ea20bee2c8"
+        },
+        {
+          "filename": "CPLX_TX_03453_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1469974,
+          "sha256": "3df6993bd09b6a12fc426152ef750e9a62d109273f7730fe648f98c9cfea0b28"
+        },
+        {
+          "filename": "CPLX_TX_03457_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1999667,
+          "sha256": "74006b7ff08d6d1d0bb1b24376dcdfa7871eaa783689e0369af656052f19f10e"
+        },
+        {
+          "filename": "CPLX_TX_03460_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2510493,
+          "sha256": "1a4f64348e590870a7ed348306c9112f14babe38fffc2bf32ffcc7299627a264"
+        },
+        {
+          "filename": "CPLX_TX_03470_cems_hourly_2018_2025.parquet",
+          "size_bytes": 4584596,
+          "sha256": "e9b76ef2eb87f1ce5cbd6685a0effeeef1ac8584dc4ba70fe3f72d4154e60d41"
+        },
+        {
+          "filename": "CPLX_TX_03476_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1032621,
+          "sha256": "846f4659db4b6ec195d9aa9276934eadd94ce74b3e0e5201e9295440dfc240ea"
+        },
+        {
+          "filename": "CPLX_TX_03478_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2027024,
+          "sha256": "df8aa232211edf22e4e92416942e85862f29bd98292df1c636c4190cf914a13f"
+        },
+        {
+          "filename": "CPLX_TX_03490_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1276001,
+          "sha256": "e36a5bde02314d2022f7f8ef69cd4056ffc70a1bde9cabb068979db5da4577ce"
+        },
+        {
+          "filename": "CPLX_TX_03491_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1702547,
+          "sha256": "88401f29fb8126878994fc95369b89f70d0f333be7f7baf657902805a2b29b82"
+        },
+        {
+          "filename": "CPLX_TX_03504_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1299507,
+          "sha256": "ccbb8e4ae5650bcd5b445f14abd1eba0cf543b219c234c557b3cc32e71fffa1b"
+        },
+        {
+          "filename": "CPLX_TX_03507_cems_hourly_2018_2025.parquet",
+          "size_bytes": 836803,
+          "sha256": "56a3273543432e6f87b68aec8b6fd63f80633e253eca8d2b06bd98fc72e433e4"
+        },
+        {
+          "filename": "CPLX_TX_03548_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1378731,
+          "sha256": "097201b6b555eba259de251f86f31f5700e1a1c31f0689faca3d18c17553a342"
+        },
+        {
+          "filename": "CPLX_TX_03601_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2923076,
+          "sha256": "834fd4a4538433eec57a1525fdf7ff5e1fe241b82da46b19c374332dbb7b0633"
+        },
+        {
+          "filename": "CPLX_TX_03611_cems_hourly_2018_2025.parquet",
+          "size_bytes": 4011511,
+          "sha256": "cf4e6bd2a9be81d19a870c7cf44b254b02e3fb6f0d7304eed6a0d66889bf005d"
+        },
+        {
+          "filename": "CPLX_TX_03612_cems_hourly_2018_2025.parquet",
+          "size_bytes": 3344392,
+          "sha256": "c1d1d5e683b0df9d583870f50cad17c493fc92c4e7a18a181ffb8f824a6c122f"
+        },
+        {
+          "filename": "CPLX_TX_04937_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1641452,
+          "sha256": "f5a6051d0c46a8e23ec16eabc0b06e25abe041f6b912339abc4303a421be6eed"
+        },
+        {
+          "filename": "CPLX_TX_04939_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1727305,
+          "sha256": "6b45779584d64f3f514737a001062987c60055814fc978988c856e2a1ba08b93"
+        },
+        {
+          "filename": "CPLX_TX_06136_cems_hourly_2018_2025.parquet",
+          "size_bytes": 284707,
+          "sha256": "926972e2c4b477b3db417f27b7018f54943be1cc2e081d8dc07cd1336b720117"
+        },
+        {
+          "filename": "CPLX_TX_06139_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2263534,
+          "sha256": "538c6e9c8bc68371e825032ec3804ace6e7750b3af857196f34eefa012c7a265"
+        },
+        {
+          "filename": "CPLX_TX_06146_cems_hourly_2018_2025.parquet",
+          "size_bytes": 3412364,
+          "sha256": "ecb3d0fb64f661e136fed2f9c41ac93fb8b4338e9ebbefa24382ac2becd65ed6"
+        },
+        {
+          "filename": "CPLX_TX_06178_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1521236,
+          "sha256": "2fdfb709297028d022f3a40cfff751229939327fb9b22bdd0c887a751c330192"
+        },
+        {
+          "filename": "CPLX_TX_06179_cems_hourly_2018_2025.parquet",
+          "size_bytes": 3383259,
+          "sha256": "7f60bf53adcb7081aa3cc4d0d1d0cbf3a7b627317d54c189ab12c40d55ccff00"
+        },
+        {
+          "filename": "CPLX_TX_06180_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2481468,
+          "sha256": "a55964f61eb8de64f33e4d3801cd225a51578145c79f74d01f8d8f1dd4df50e6"
+        },
+        {
+          "filename": "CPLX_TX_06243_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1504417,
+          "sha256": "b71047710e6ee6139d1fd2e58372d23dd487c1c099bb7e8a04cae497d1e496c9"
+        },
+        {
+          "filename": "CPLX_TX_07902_cems_hourly_2018_2025.parquet",
+          "size_bytes": 1100829,
+          "sha256": "e65cb702fee5c04af9e3910bc8a8dcac05658ff18b17a42f0ec89bd25ba84fde"
+        },
+        {
+          "filename": "CPLX_VA_55439_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2092045,
+          "sha256": "d90fe60a1d378e40754ef58fbb553ef0da0fe60a6cb67c8819b62e3f4070cc9b"
+        },
+        {
+          "filename": "CPLX_WI_08023_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2453576,
+          "sha256": "7575a3803542757571bb7508f570ae7c1b7d3c384a93d6edb1bb54de9fd58e85"
+        },
+        {
+          "filename": "CPLX_WV_03954_cems_hourly_2018_2025.parquet",
+          "size_bytes": 2377761,
+          "sha256": "6c11ae4027f1ae8c030840bcbd8d2a4d422c5af284adb3536127e987aa1ccd0d"
+        }
+      ]
+    },
+    "landsat_discovery": {
+      "file_count": 188,
+      "total_bytes": 1317572,
+      "tree_sha256": "4fa9adb0e2d61ee78e7b7c3b0e3d0c7f0b6bbbf695631f2ff121b7d438b2118c"
+    },
+    "landsat_scenes": {
+      "file_count": 2697,
+      "total_bytes": 70999951,
+      "tree_sha256": "bdff1538e8717a647ec7572d12e21d517a04d7f4df222fade85d2061a3e9e54f"
+    },
+    "ecostress_scenes": {
+      "file_count": 1696,
+      "total_bytes": 12363364,
+      "tree_sha256": "f821e839391753e238ebf59b4e0c370a5bed9a95600154d5ea6aeb0a404e6559"
+    }
+  }
+}

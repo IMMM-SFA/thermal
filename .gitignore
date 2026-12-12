@@ -1,9 +1,12 @@
 artifacts/
+data/archive/raw/
 .python-version
 .env
 
 .DS_Store
-
+~$*
+.claude/
+proposal/*.md
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

@@ -1,0 +1,699 @@
+{
+ "presentation_type": "scientific_publication",
+ "title": "Hot Water, Lost Power",
+ "subtitle": "Physics-guided machine learning for cooling ponds, rivers, and power plant efficiency",
+ "kicker": "IM3 · thermal feasibility study",
+ "organization": "Integrated Multisector Multiscale Modeling (IM3)",
+ "date": "December 2026",
+ "footer": "IM3 · thermal · preliminary feasibility results",
+ "options": {
+  "image_generation": false,
+  "animation": true
+ },
+ "slides": [
+  {
+   "type": "image",
+   "layout": "Title Only",
+   "title": "Hot water, lost power",
+   "image": "figures/hero_braidwood.png",
+   "image_side": "left",
+   "image_width": 0.5,
+   "bullets": [
+    "**Physics-guided machine learning** for cooling ponds, rivers and power plant efficiency",
+    "Feasibility results on real satellite, river, weather and power plant data",
+    "IM3 · Integrated Multisector Multiscale Modeling · December 2026"
+   ],
+   "animation": "auto",
+   "notes": "This talk walks through what the thermal software is for, how it works, and what we learned when we tested it against real satellite, river, weather and power plant data. Roughly 25 minutes. The short version: physics plus machine learning works very well for rivers and for estimating lost power; some of the original ideas did not work, and we will say why. Cover image: real Landsat surface temperature of Braidwood's cooling lake on 5 July 2020 (36–40 °C water), overlaid on Esri World Imagery."
+  },
+  {
+   "type": "statement",
+   "title": "The bottom line",
+   "text": "Pairing physics with machine learning predicts river temperatures below power plants to under **0.75 °C**, and real plant records confirm warm water costs about **3%** of summer output.",
+   "subtext": [
+    "**Works today:** river networks with plants, weather-driven pond maps, condenser power losses",
+    "**Not yet:** forecasting a lake from satellite images alone, or jumping to a new plant without its operating data",
+    "**Next:** scale from three Illinois plants to the 75 U.S. plants that use cooling ponds"
+   ],
+   "notes": "Lead with the answer. The 0.5–0.75 °C figure is root-mean-square error on a held-out 2024–25 period at three river gauges (Channahon 0.52, Seneca 0.63, Starved Rock 0.74 °C). The ~3% is the observed summer drop in net output at Braidwood (2.81%), LaSalle (3.15%) and Dresden (3.46%) in EIA-923 records when the reactor ran at full power. The 'not yet' items are honest negatives we will show evidence for."
+  },
+  {
+   "type": "cards",
+   "title": "Why it matters: power plants need cool water, and heat waves take it away",
+   "cards": [
+    {
+     "heading": "Steam must be cooled",
+     "text": "Nuclear and fossil plants turn steam back into water in a condenser, using lake or river water."
+    },
+    {
+     "heading": "Warm water means lost power",
+     "text": "Warmer cooling water raises condenser pressure, so the turbine extracts less work from the same steam."
+    },
+    {
+     "heading": "The worst possible timing",
+     "text": "Heat waves bring peak electricity demand, warm water and low river flow all at once."
+    },
+    {
+     "heading": "Planning models can't see it",
+     "text": "Water and energy models run on coarse, daily grids, too coarse to resolve a pond's hot plume.",
+     "highlight": true
+    }
+   ],
+   "takeaway": "Goal: a fast, physically honest model of water temperature and lost power that can plug into large-scale planning models.",
+   "notes": "Plain-language setup. A thermal power plant is a heat engine: it boils water, spins a turbine, then must condense the steam back to water. The colder the cooling water, the lower the condenser pressure and the more work the turbine can extract. In a heat wave, the water is warm exactly when electricity demand peaks. The project's longer-term aim is to give the E3SM / MOSART-WM river and water-management models a way to represent this, which they cannot do from their coarse grids alone."
+  },
+  {
+   "type": "process",
+   "title": "thermal links weather, water and the power plant in one learnable chain",
+   "steps": [
+    {
+     "title": "Weather",
+     "text": "Air temperature, humidity, wind, sunlight (ERA5)"
+    },
+    {
+     "title": "Surface heat loss",
+     "text": "How fast the water sheds heat to the air"
+    },
+    {
+     "title": "Water temperature",
+     "text": "2D pond maps and 1D river reaches"
+    },
+    {
+     "title": "Condenser",
+     "text": "Intake temperature sets steam pressure"
+    },
+    {
+     "title": "Power output",
+     "text": "MW lost, and waste heat returned to the water"
+    }
+   ],
+   "takeaway": "Every link is written so a neural network can learn through it, and the plant's waste heat feeds back into the water.",
+   "notes": "This is the architecture of the package. Each step is a physics module (thermodynamics.py: EdingerSurfaceHeatExchange and RankineCondenserModel) written in PyTorch so it is differentiable: machine learning can be trained end to end while the physics stays in place. The loop closes because the plant's waste heat warms the pond or river that it draws from."
+  },
+  {
+   "type": "image",
+   "title": "Test bed: three nuclear plants along 83 km of the Upper Illinois River",
+   "image": "figures/map_illinois_system.png",
+   "image_width": 0.66,
+   "bullets": [
+    "**Dresden** returns heat to the river; **Braidwood** and **LaSalle** use cooling lakes",
+    "USGS gauges measure temperature and flow, 2021–2025",
+    "Three reaches, 20–32 km each, chain the plants together",
+    "**Clinton** (central Illinois) adds a fourth lake for satellite and plant checks"
+   ],
+   "source": "USGS NWIS gauges; EIA-860 plant locations; basemap Esri World Shaded Relief",
+   "notes": "Orientation map. Water flows west. Reach 1: Des Plaines at Joliet to Channahon (20 km). Reach 2: the Kankakee and Des Plaines confluence past Dresden to Seneca (31 km). Reach 3: Seneca past LaSalle to Starved Rock (32 km). Marseilles has flow but no temperature sensor; the original code defaulted to it and silently fell back to synthetic sine waves, which is one of the bugs we fixed. Capacities: Dresden 1,845 MWe (registry); Braidwood 2,330 and LaSalle 2,238 MWe summer capacity (EIA-860). Dresden's marker is the cooling-lake centre from the package registry; the other two use EIA-860 plant coordinates.",
+   "layout": "Title Only"
+  },
+  {
+   "type": "cards",
+   "title": "Five open data sources, cross-checked against each other",
+   "cards": [
+    {
+     "heading": "Landsat 8/9",
+     "tag": "satellite",
+     "text": "139 calibrated 30 m thermal images of four cooling lakes, 2018–2025"
+    },
+    {
+     "heading": "USGS river gauges",
+     "tag": "in-river",
+     "text": "12,147 hourly and 1,217 daily aligned temperature and flow records"
+    },
+    {
+     "heading": "ERA5 weather",
+     "tag": "reanalysis",
+     "text": "Hourly air temperature, humidity, wind and sunlight via Open-Meteo"
+    },
+    {
+     "heading": "EIA-860/923 + NRC",
+     "tag": "plant records",
+     "text": "Cooling design, monthly intake temperatures, generation, daily reactor power"
+    },
+    {
+     "heading": "Simulated ponds",
+     "tag": "physics",
+     "text": "140 baffled ponds from our 2D heat-and-flow solver, for training and stress tests"
+    },
+    {
+     "heading": "Cross-check",
+     "tag": "validation",
+     "highlight": true,
+     "text": "Landsat tracks the plants' own intake thermometers (r = 0.88–0.94); the surface skin runs up to 6.5 °C warmer than deep intakes"
+    }
+   ],
+   "notes": "All inputs are public. EIA-860/923 come through Catalyst Cooperative's PUDL archive (v2026.11.0); NRC daily reactor power status comes from nrc.gov. The simulated ponds come from CoolingPondSimulator2D, a stable 2D advection-diffusion solver with surface cooling and flow around baffle dikes. Cross-checks: Landsat lake temperatures track the plants' own intake thermometers with r = 0.88–0.94. Skin-minus-intake bias: Braidwood +6.5 °C and LaSalle +4.6 °C (deep skimmer-wall intakes draw cooler water than the satellite sees), Dresden +0.7 °C, Clinton −0.9 °C."
+  },
+  {
+   "type": "comparison",
+   "title": "First finding: silent bugs had lakes reading −123 °C",
+   "columns": [
+    {
+     "heading": "Before: the original code",
+     "tone": "neutral",
+     "bullets": [
+      "Satellite scaling applied twice: lakes at **−123 °C**",
+      "87% of 'water' pixels were actually land",
+      "River model could see the future it was predicting",
+      "A plant trip created a **10-terawatt** heat spike"
+     ]
+    },
+    {
+     "heading": "After: repaired and tested",
+     "tone": "accent",
+     "bullets": [
+      "Calibrated lake temperatures, **−1 to 39 °C**",
+      "Cloud and water masks, true 30 m map projection",
+      "Strictly causal models; time-ordered splits with gaps",
+      "Trip means 0 MW; **15 fixes** locked in by 21 tests"
+     ]
+    }
+   ],
+   "takeaway": "Lesson: physical sanity checks belong inside the model-building process, not after it.",
+   "notes": "Why this matters: these bugs made earlier results meaningless, some looking too bad and some too good. The satellite library already converted to Kelvin, then our code converted again, so every lake read about −123 °C. The river FNO used a global Fourier transform that let input at time k+1 see the target at time k, and normalized over all data before splitting. The safety-trip code divided by a near-zero efficiency and produced 10,000,000 MW of waste heat. All 15 defects are fixed and covered by 21 regression and physics-invariant tests."
+  },
+  {
+   "type": "section",
+   "number": 1,
+   "title": "The physics we build on",
+   "subtitle": "Two equations, checked against real power plant records"
+  },
+  {
+   "type": "two_column",
+   "title": "Two equations carry the story: how a lake sheds heat, and how heat costs power",
+   "columns": [
+    {
+     "heading": "Lake energy balance",
+     "image": "figures/eq_pond_energy.png",
+     "bullets": [
+      "Plant waste heat **Q** warms the lake; it cools toward the weather's equilibrium temperature **Tₑ**",
+      "**Kₛ**: how fast heat escapes (wind, humidity, sun)",
+      "**τ**: the lake's memory, about 4–6 days in summer"
+     ]
+    },
+    {
+     "heading": "Condenser backpressure",
+     "image": "figures/eq_rankine.png",
+     "bullets": [
+      "Warmer intake water makes a hotter condenser and higher steam pressure",
+      "Above design pressure, output falls; below it, no penalty",
+      "At a safety limit (40 °C intake here), the unit trips to 0 MW"
+     ]
+    }
+   ],
+   "notes": "Left: rho c_p h dT/dt = −K_s (T − T_e) + Q/A. Rho c_p h is the heat the water column can store per square metre, K_s is the surface exchange coefficient from Edinger et al. (1968) with the Brady wind function, T_e is the temperature the lake would settle to under the current weather, and Q/A is waste heat per unit area. Dividing storage by K_s gives the e-folding memory tau; with the package's own Edinger model for typical Illinois summer weather (K_s ≈ 31–37 W/m²K) and 3–3.5 m depths, tau is about 4–6 days (longer in winter). The feasibility report quotes 2–4 days; either way it is far shorter than the satellite revisit. Right: condenser saturation temperature is intake temperature plus the condenser rise and terminal difference; saturation vapor pressure (Magnus–Tetens) gives the backpressure; output loss grows with excess pressure above design."
+  },
+  {
+   "type": "image",
+   "title": "Real plant records confirm it: summer cooling water costs 2.8–3.5% of output",
+   "image": "figures/rankine_real_vs_model.png",
+   "image_width": 0.58,
+   "bullets": [
+    "266 full-power plant-months, 2018–2025 (reactor at ≥98%)",
+    "Output falls as intake warms: **r = −0.89 to −0.95**",
+    "Model follows the curve but runs ~0.6–1.0 points low in summer",
+    "Clinton, with a helper cooling tower, loses only 1.5%"
+   ],
+   "takeaway": "That is roughly 59–73 MW of output lost per plant in summer months.",
+   "source": "EIA-923 generation and Schedule 8D intake temperatures; NRC daily reactor power status",
+   "notes": "Each dot is one month at one plant, kept only when NRC reports the reactor at 98% power or more, so the drop is due to cooling water rather than throttling. Loss is measured against the median of that plant's cold months (intake ≤ 14 °C). Observed summer drops (intake ≥ 25 °C): Braidwood 2.81% (~68 MWe), LaSalle 3.15% (~73 MWe), Dresden 3.46% (~59 MWe). Model-predicted drops were 2.18%, 2.52% and 2.48%, so the model has the right shape but underestimates the summer loss; monthly output RMSE is 0.58–1.22% of rated output. Clinton's helper tower masks the signal (r = −0.35), and the model over-predicts its loss (2.65% vs 1.53%). A data detail: EIA imputes nuclear fuel use with a fixed heat rate, so efficiency must come from generation, not fuel.",
+   "layout": "Title Only"
+  },
+  {
+   "type": "section",
+   "number": 2,
+   "title": "Cooling lakes in 2D",
+   "subtitle": "What satellites can and cannot tell us"
+  },
+  {
+   "type": "image",
+   "title": "From space, Braidwood's heat pattern holds steady while the season shifts it ~33 °C",
+   "image": "figures/map_braidwood_landsat.png",
+   "takeaway": "The dikes set the pattern; the weather sets the level. That clue shapes every model that follows.",
+   "notes": "Real Landsat 8/9 Collection 2 surface temperature over Braidwood's cooling lake, water pixels only, overlaid on Esri World Imagery. Note the separate color scales: summer spans about 36–40 °C, winter about 2–9 °C, yet the warmest and coolest channels are in the same places. Lake medians: 38.5 °C on 5 July 2020 and 5.7 °C on 9 Feb 2019. The dashed box is the 64 × 64 pixel (1.9 km) analysis patch the models use. We checked the georeferencing by tracing the water mask over the imagery; it follows the shorelines.",
+   "layout": "Title Only",
+   "source": "Landsat 8/9 Collection 2 surface temperature, 30 m water pixels; imagery Esri, Maxar, Earthstar Geographics. Dashed box: 1.9 km analysis patch"
+  },
+  {
+   "type": "image",
+   "title": "The original idea, forecasting from the last image, fails: the lake forgets in days",
+   "image": "figures/pond_memory_vs_revisit.png",
+   "image_width": 0.56,
+   "bullets": [
+    "Landsat passes every 8–16 days, and clouds remove many",
+    "Only **13** usable image pairs in 7 years at Braidwood",
+    "By the next pass, most of today's state is gone",
+    "Error stayed at **3.6–5.4 °C**, so we changed the question"
+   ],
+   "takeaway": "Reframe: predict the lake from the weather and plant load, not from last week's picture.",
+   "notes": "The curve is exp(−t/τ) with τ = ρ c_p h / K_s from the previous slide, shaded for τ = 4–6 days. After 8 days, 14–26% of the starting anomaly remains; after 16 days, 2–7%. In the meantime weather and reactor output, which the original formulation never saw, set the temperature. Results on Braidwood: persistence (assume nothing changes) 5.40 °C RMSE; an unforced FNO2d 3.64 °C, and only 13 image pairs 16 days apart or less were available to train and test on. Physically ill-posed, not just data-poor.",
+   "layout": "Title Only"
+  },
+  {
+   "type": "chart",
+   "title": "Driven by weather instead, error falls 3–4×, and a simple model wins on 28 images",
+   "chart_type": "stacked_bar",
+   "categories": [
+    "Climatology (seasonal average)",
+    "Unforced: assume no change",
+    "Physics solver alone (no ML)",
+    "Unforced FNO2d (original idea)",
+    "U-Net + physics prior",
+    "GeoThermalOperator + physics prior",
+    "FNO2d + physics prior",
+    "Weather + typical plume pattern"
+   ],
+   "series": [
+    {
+     "name": "Baselines",
+     "values": [
+      8.97,
+      null,
+      5.35,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "color": "#8C9096"
+    },
+    {
+     "name": "Unforced (from previous image)",
+     "values": [
+      null,
+      5.4,
+      null,
+      3.64,
+      null,
+      null,
+      null,
+      null
+     ],
+     "color": "#1C82B0"
+    },
+    {
+     "name": "Weather-forced",
+     "values": [
+      null,
+      null,
+      null,
+      null,
+      1.95,
+      1.71,
+      1.65,
+      1.16
+     ],
+     "color": "#E25D3C"
+    }
+   ],
+   "number_format": "0.0",
+   "x_label": "Lake water temperature error, RMSE (°C)",
+   "data_labels": true,
+   "bullets": [
+    "Trained on 2018–2023, tested on unseen 2024–25",
+    "Few images: the simplest model wins (**1.16 °C**)",
+    "Neural nets need more data or simulation pretraining"
+   ],
+   "source": "thermal-benchmark Exp 2 (artifacts/benchmarks/results.json); Braidwood, 30 m Landsat 8/9",
+   "notes": "Lower is better. The weather-forced models get ERA5 averages over the preceding 24, 72 and 168 hours. The winner is deliberately low-complexity: a ridge regression on weather plus the lake's typical spatial plume pattern from training images, with 0.52 °C error at the plant intake. That fits the previous map: the pattern is fixed by the dikes, the level follows the weather. With only 28 training scenes, high-capacity 2D networks overfit slightly even with a physics prior. Caveat: the two unforced bars are scored on the 13 short-gap image pairs, the rest on the 10 held-out 2024–25 scenes, so compare the groups qualitatively."
+  },
+  {
+   "type": "image",
+   "title": "On simulated ponds, FNO ripples across the lake; our operator keeps the plume's shape",
+   "image": "figures/exp1_pond_example.png",
+   "image_width": 0.56,
+   "bullets": [
+    "140 simulated ponds: varied dikes, flows, weather and plant heat",
+    "FNO learns in smooth global waves, which ripple at sharp edges",
+    "**GeoThermalOperator** adds a local, water-only path, weather inputs and a physics penalty",
+    "Not perfect: here it runs too hot in the outfall basin"
+   ],
+   "notes": "Simulations let us test what real data cannot: many pond shapes and exactly known answers. A Fourier Neural Operator represents a field as a sum of smooth waves across the whole domain; at a sharp dike that produces ringing (Gibbs artifacts). GeoThermalOperator keeps a factorized spectral path for long-range transport, adds a convolution that is gated by the water mask so heat cannot leak through land, conditions on weather with FiLM layers, and is trained with an extra penalty for violating the steady heat equation (PINO loss) plus multi-resolution consistency. The example is the first pond of the held-out test set, the same one the benchmark's own diagnostic figure shows. Models were retrained with the identical seeded Exp 1 protocol (presentations/extract_exp1_example.py) and reproduce the benchmark's 45 m errors exactly (FNO2d 3.85 °C, GeoThermalOperator 2.50 °C across the test set). In this pond both models miss the smooth gradient in the hot basin: FNO2d is speckled, GeoThermalOperator saturates warm; the right-hand basin and the dike are where it does clearly better. At 360 m it still separates the hot and cool basins.",
+   "layout": "Title Only"
+  },
+  {
+   "type": "chart",
+   "title": "Coarsen the grid 8×: our operator holds up, FNO and U-Net errors roughly double",
+   "chart_type": "line",
+   "categories": [
+    "45 m (64×64)",
+    "90 m (32×32)",
+    "180 m (16×16)",
+    "360 m (8×8)"
+   ],
+   "series": [
+    {
+     "name": "FNO2d (Fourier operator)",
+     "values": [
+      3.85,
+      4.06,
+      6.51,
+      7.31
+     ],
+     "color": "#1C82B0"
+    },
+    {
+     "name": "U-Net (image CNN)",
+     "values": [
+      3.85,
+      4.18,
+      5.24,
+      8.14
+     ],
+     "color": "#8A63C2"
+    },
+    {
+     "name": "DeepONet",
+     "values": [
+      7.03,
+      6.67,
+      7.15,
+      6.28
+     ],
+     "color": "#4E9A5F"
+    },
+    {
+     "name": "GeoThermalOperator (ours)",
+     "values": [
+      2.5,
+      2.59,
+      3.01,
+      3.78
+     ],
+     "color": "#E25D3C"
+    }
+   ],
+   "number_format": "0.0",
+   "y_label": "Water temperature error, RMSE (°C)",
+   "y_min": 0,
+   "bullets": [
+    "Trained only at 45 m; coarser grids never seen",
+    "Coarse grids are where planning models live",
+    "DeepONet ignores grid size, but is too blurry"
+   ],
+   "source": "thermal-benchmark Exp 1: 21 unseen simulated ponds",
+   "notes": "Zero-shot means no retraining at the coarser resolutions. GeoThermalOperator with the multi-resolution physics loss: 2.50 → 3.78 °C. FNO2d: 3.85 → 7.31 °C. U-Net: 3.85 → 8.14 °C; its fixed 3 × 3 filters lose meaning when each pixel is 8× larger. DeepONet is truly resolution-invariant but cannot resolve flow paths around unseen dikes. A single-resolution GeoThermalOperator was slightly better at 45 m (2.24 °C) but degraded more (4.33 °C at 360 m). Intake temperature error at 180 m: 2.41 °C (ours) vs 4.19 (FNO) and 3.74 (U-Net)."
+  },
+  {
+   "type": "chart",
+   "title": "On real Landsat scenes, only our operator stays flat from 30 m to 240 m",
+   "chart_type": "line",
+   "categories": [
+    "30 m",
+    "60 m",
+    "120 m",
+    "240 m"
+   ],
+   "series": [
+    {
+     "name": "U-Net + physics prior",
+     "values": [
+      1.95,
+      2.04,
+      2.31,
+      2.89
+     ],
+     "color": "#8A63C2"
+    },
+    {
+     "name": "FNO2d + physics prior",
+     "values": [
+      1.65,
+      1.7,
+      1.86,
+      2.52
+     ],
+     "color": "#1C82B0"
+    },
+    {
+     "name": "GeoThermalOperator + physics prior",
+     "values": [
+      1.71,
+      1.68,
+      1.64,
+      1.67
+     ],
+     "color": "#E25D3C"
+    }
+   ],
+   "number_format": "0.00",
+   "y_label": "Water temperature error, RMSE (°C)",
+   "y_min": 0,
+   "y_max": 3.2,
+   "bullets": [
+    "At 240 m: FNO2d **+53%**, U-Net **+48%** error",
+    "GeoThermalOperator: 1.71 → 1.67 °C",
+    "At native 30 m, FNO2d is slightly better"
+   ],
+   "source": "thermal-benchmark Exp 2C: Braidwood 2024–25 holdout",
+   "notes": "Same held-out Braidwood scenes, coarsened by averaging water pixels. All three models learn a correction on top of the 2D physics solver ('sim-to-real'). The honest reading: at the satellite's native resolution, FNO2d (1.65 °C) edges out GeoThermalOperator (1.71 °C), and the simple weather model from two slides ago is better than both (1.16 °C). GeoThermalOperator's value appears when the grid changes, which is what coupling to coarse planning models requires."
+  },
+  {
+   "type": "chart",
+   "title": "A new lake is still hard: plant operating data helps more than a bigger model",
+   "chart_type": "stacked_bar",
+   "categories": [
+    "Physics solver",
+    "FNO2d",
+    "GeoThermalOperator",
+    "Physics + plant data (no ML)",
+    "FNO2d + plant data",
+    "GeoThermalOperator + plant data"
+   ],
+   "series": [
+    {
+     "name": "Lake geometry and weather only",
+     "values": [
+      7.04,
+      6.98,
+      5.95,
+      null,
+      null,
+      null
+     ],
+     "color": "#1C82B0"
+    },
+    {
+     "name": "Adds EIA-860/923 + NRC plant data",
+     "values": [
+      null,
+      null,
+      null,
+      5.73,
+      6.47,
+      6.02
+     ],
+     "color": "#E25D3C"
+    }
+   ],
+   "number_format": "0.0",
+   "x_label": "Error on unseen Dresden lake, RMSE (°C)",
+   "data_labels": true,
+   "bullets": [
+    "Train on other lakes, predict Dresden cold",
+    "Dresden mixes river and lake cooling",
+    "Best: physics + plant records, no ML",
+    "~6 °C error: needs many more plants"
+   ],
+   "source": "thermal-benchmark Exp 2C and Exp 4C",
+   "notes": "Zero-shot cross-plant transfer. Dresden is a helper-cycle system that flushes with river water and runs about 6 °C cooler than the closed lakes at Braidwood and LaSalle. Without plant data, GeoThermalOperator was best (5.95 °C; intake error 1.98 vs 3.12 °C for FNO2d). Adding EIA-860/923 cooling design and flow plus NRC 3-day reactor load to a first-law energy balance, with Ryan–Harleman (1974) heated-pond convection and river flushing, gave 5.73 °C with zero machine learning. The neural models with plant data were trained on three closed-cycle lakes (Braidwood, LaSalle, Clinton) and could not learn the closed-to-once-through difference from so few examples. The two groups had slightly different training lakes."
+  },
+  {
+   "type": "section",
+   "number": 3,
+   "title": "Rivers and plant cascades",
+   "subtitle": "Where the approach works best today"
+  },
+  {
+   "type": "chart",
+   "title": "Trained hourly, a causal FNO predicts daily river temperature within 0.57 °C",
+   "chart_type": "bar",
+   "categories": [
+    "Upstream mixing only (no plant)",
+    "6-parameter physics model",
+    "Physics ODE (energy-conserving)",
+    "Recurrent network (GRU)",
+    "Causal FNO (repaired)"
+   ],
+   "series": [
+    {
+     "name": "Error at Seneca, 24-hour steps",
+     "values": [
+      2.07,
+      1.07,
+      0.9,
+      0.72,
+      0.57
+     ],
+     "color": "#E25D3C"
+    }
+   ],
+   "number_format": "0.00",
+   "x_label": "Seneca river temperature error at 24-hour steps, RMSE (°C)",
+   "bullets": [
+    "Predict below Dresden from upstream gauges and weather",
+    "Trained on 1-hour steps; tested at 6 h and 24 h",
+    "**0.47 °C** error on hot days (above 25 °C)",
+    "Physics ODE: steady 0.90 °C at every step size"
+   ],
+   "source": "thermal-benchmark Exp 3A: 12,147 hourly records, May 2023 to Oct 2024",
+   "notes": "Daily steps matter because MOSART-WM routes rivers daily. All models are causal (no future data) and use time-ordered splits with 72-hour gaps. Causal FNO error across step sizes: 0.66 (1 h), 0.61 (6 h), 0.57 °C (24 h). It wins because it learns the different travel delays from the Kankakee (9 km upstream) and Des Plaines (24 km) at once. The 6-parameter physics model recovered about 1,108 MW of heat entering the river and a ~5-hour base travel time from water temperature alone, which is physically plausible for Dresden. The differentiable ODE conserves energy exactly, which makes it the safest choice for climates outside the training data."
+  },
+  {
+   "type": "image",
+   "title": "A river-network model tracks 83 km below two plants to within 0.52–0.74 °C",
+   "image": "figures/gno_holdout.png",
+   "image_width": 0.58,
+   "bullets": [
+    "One shared reach operator, scaled by reach length and flow",
+    "Plants are nodes with condenser physics built in",
+    "Each reach feeds its own prediction downstream",
+    "Learned river heat share: Dresden **40%**, LaSalle **11%**"
+   ],
+   "takeaway": "R² above 0.995 at all three gauges on the unseen June 2024 to March 2025 period.",
+   "source": "USGS NWIS daily data; RiverThermalGNO rerun with the Exp 3B protocol",
+   "notes": "This is RiverThermalGNO, a graph neural operator: the river is a graph of reaches, and one learned operator handles any reach given its length and flow. There is no teacher forcing: Starved Rock is predicted from the model's own Seneca prediction, so errors could compound, yet stay at 0.74 °C. The dotted grey line shows what upstream water alone would give at Seneca (1.50 °C error, computed for this slide); the gap is Dresden's heat. The learned fractions of plant waste heat sent to the river (40% Dresden helper cycle, 11% LaSalle closed lake) were not given to the model and match how the two cooling systems work. Figure regenerated by rerunning the benchmark protocol; it reproduced 0.52 / 0.63 / 0.74 °C exactly.",
+   "layout": "Title Only"
+  },
+  {
+   "type": "chart",
+   "title": "In a hotter, drier summer, Dresden's peak power loss doubles",
+   "chart_type": "column",
+   "categories": [
+    "Observed 2024–25",
+    "+2 °C air, −20% flow",
+    "+4 °C air, −40% flow",
+    "+6 °C air, −50% flow"
+   ],
+   "series": [
+    {
+     "name": "Peak loss (MW)",
+     "values": [
+      28.4,
+      37.1,
+      47.7,
+      59.8
+     ],
+     "color": "#E25D3C"
+    },
+    {
+     "name": "Average summer loss (MW)",
+     "values": [
+      14.2,
+      19.9,
+      26.7,
+      31.0
+     ],
+     "color": "#1C82B0"
+    }
+   ],
+   "number_format": "0",
+   "y_label": "Dresden output lost to warm water (MW)",
+   "y_min": 0,
+   "bullets": [
+    "Stress test replays 2024–25 with warmer air, less flow",
+    "Extreme case: Seneca above 32 °C on **55 days**",
+    "Peak loss 1.5% → **3.2%** of output"
+   ],
+   "source": "thermal-benchmark Exp 3B compound heat-wave + drought scenarios",
+   "notes": "These are model scenarios, not observations: the trained river-network model is driven with the held-out year's weather and flow, shifted. Peak river temperature at Seneca rises from 30.2 to 35.6 °C; days above 32 °C go 0, 1, 17, 55. Dresden peak condenser backpressure goes 2.36 → 3.07 inHg. Days above 35 °C appear only in the extreme case (3 days). Use for direction and rough scale; the condenser model underestimated observed summer losses earlier, so these may be conservative."
+  },
+  {
+   "type": "image",
+   "title": "75 U.S. plants use cooling ponds: the path from one river to a national model",
+   "image": "figures/map_conus_fleet.png",
+   "image_width": 0.63,
+   "bullets": [
+    "EIA-860: **51** recirculating ponds, **24** once-through with ponds",
+    "Clustered in Texas, Florida and the Midwest",
+    "Already cataloged in the package, with design and flow data",
+    "Training across this fleet is the fix for the new-lake gap"
+   ],
+   "source": "EIA-860 cooling equipment via PUDL v2026.11.0; basemap Esri World Shaded Relief",
+   "notes": "Active cooling systems of type RC (recirculating pond) or OC (once-through with a pond), status operating, aggregated per plant; marker size is summer capacity. The catalog (thermal.eia_data.load_conus_cooling_pond_catalog) carries pond area and volume, intake flow and cooling-water source. This is the natural next training set: the cross-plant experiment showed three lakes are not enough to learn the differences between cooling designs.",
+   "layout": "Title Only"
+  },
+  {
+   "type": "status",
+   "title": "Feasibility verdict: what works today, and what needs more data",
+   "items": [
+    {
+     "name": "River networks with plants",
+     "status": "done",
+     "label": "Works today",
+     "detail": "0.52–0.74 °C over 83 km and three reaches; R² > 0.995"
+    },
+    {
+     "name": "Hourly-to-daily river transfer",
+     "status": "done",
+     "label": "Works today",
+     "detail": "0.57 °C at 24-hour steps with no retraining (causal FNO)"
+    },
+    {
+     "name": "Power lost to warm water",
+     "status": "done",
+     "label": "Confirmed",
+     "detail": "266 plant-months; r = −0.89 to −0.95; summer loss 2.8–3.5%"
+    },
+    {
+     "name": "Weather-driven lake maps",
+     "status": "on_track",
+     "label": "Works, data-limited",
+     "detail": "1.16 °C at 30 m; GeoThermalOperator flat to 240 m"
+    },
+    {
+     "name": "A new lake without retraining",
+     "status": "at_risk",
+     "label": "Needs fleet data",
+     "detail": "5.7–6.0 °C on unseen Dresden"
+    },
+    {
+     "name": "Forecast from last satellite image",
+     "status": "blocked",
+     "label": "Out of reach",
+     "detail": "3.6–5.4 °C; the lake forgets long before the next pass"
+    }
+   ],
+   "notes": "Summary of the evidence. 'Blocked' is a physical limit, not an engineering one: with 8–16 day revisits and a lake memory of days, no model architecture can recover the missing weather and plant information. The at-risk item is a data problem with a clear fix (next slide)."
+  },
+  {
+   "type": "cards",
+   "title": "Next steps: from one Illinois river to a national water–energy capability",
+   "cards": [
+    {
+     "heading": "Couple to MOSART-WM",
+     "tag": "ready",
+     "highlight": true,
+     "text": "Embed the river-network model and plant nodes in daily river routing"
+    },
+    {
+     "heading": "Train across the fleet",
+     "tag": "data",
+     "text": "Simulate hundreds of real pond shapes; add plant records for all 75 plants"
+    },
+    {
+     "heading": "Better eyes on the water",
+     "tag": "sensors",
+     "text": "Add ECOSTRESS day and night thermal images to Landsat's 10:30 am snapshot"
+    },
+    {
+     "heading": "Teach the flow path",
+     "tag": "model",
+     "text": "Give the 2D model the distance water travels from outfall to intake"
+    }
+   ],
+   "takeaway": "Keep the simple weather baseline as a permanent sanity check on every new model.",
+   "notes": "These follow from the evidence. The river work is ready for a MOSART-WM pilot. The cross-plant gap is a training-data problem: pretrain GeoThermalOperator on a large simulation corpus of real pond outlines (NHDPlus or Landsat masks) and condition it on EIA-860/923 data for the whole fleet, adding EPA CEMS for hourly unit output. ECOSTRESS sees about 70 m thermal imagery at different times of day, removing Landsat's fixed morning bias. A geodesic outfall-to-intake path-length feature should help the 2D model on unseen dike layouts. The low-complexity weather + template model stays as a baseline that any new model must beat."
+  },
+  {
+   "type": "closing",
+   "title": "Questions?",
+   "message": [
+    "Code, tests and benchmarks: the thermal repository (feat/thermal-redesign-feasibility)",
+    "Full results: docs/FEASIBILITY_REPORT.md",
+    "Reproduce every number: thermal-benchmark --suite all"
+   ],
+   "notes": "Reproduce every number with `thermal-benchmark --suite all`; deck figures with presentations/extract_deck_data.py, presentations/extract_exp1_example.py and presentations/make_deck_figures.py."
+  }
+ ]
+}

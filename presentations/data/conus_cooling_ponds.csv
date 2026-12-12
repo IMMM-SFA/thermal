@@ -1,0 +1,76 @@
+plant_id_eia,plant_name_eia,state,county,cooling_type_1,cooling_type_2,n_cooling_systems,plant_summer_capacity_mw,pond_surface_area_acres,pond_volume_acre_feet,intake_rate_100pct_gpm,cooling_water_source,latitude,longitude
+6043,Martin,FL,Martin,RC,,1,3770.0,6600.0,100000.0,400357.4,St. Lucie Canal,27.0536,-80.5628
+3470,W A Parish,TX,Fort Bend,OC,,6,3664.0,15000.0,114000.0,1388683.64,Smithers Lake,29.4828,-95.6311
+6113,Gibson,IN,Gibson,RC,,5,3131.0,14750.0,191750.0,1427675.0,Gibson Lake,38.372222,-87.765833
+6042,Manatee,FL,Manatee,RC,,1,2735.0,4000.0,44000.0,1096000.0,Little Manatee River,27.6058,-82.3456
+6251,South Texas Project,TX,Matagorda,RC,,1,2560.0,7000.0,202600.0,269280.0,Colorado River,28.795,-96.0481
+6146,Martin Lake,TX,Rusk,RC,,1,2425.0,5020.0,77619.0,2114443.64,Martin Lake,32.2606,-94.5706
+2712,Roxboro,NC,Person,OC,ON,3,2417.0,11250.0,231000.0,791900.0,Hyco Lake (Hyco River),36.4833,-79.0731
+6145,Comanche Peak,TX,Somervell,RC,,1,2406.0,3228.0,151047.0,2276000.0,Squaw Creek Reservoir,32.298365,-97.785515
+6022,Braidwood Generation Station,IL,Will,RC,,2,2330.0,2538.0,22834.0,40394.8,Braidwood Lake,41.2435,-88.2286
+6026,LaSalle Generating Station,IL,La Salle,RC,,2,2238.0,2058.0,27564.0,41292.46,Illinois River Cooling Lake,41.245498,-88.669066
+2442,Four Corners,NM,San Juan,RC,,2,2100.0,2550.0,78000.0,817770.38,SAN JUAN RIVER/MORGAN LAKE,36.69,-108.4814
+620,Sanford,FL,Volusia,RC,,1,2050.0,1100.0,9200.0,494000.0,St. Johns River,28.8419,-81.3256
+6073,Victor J Daniel Jr,MS,Jackson,RC,,1,1992.0,1200.0,8400.0,460000.0,Municipality,30.5322,-88.5553
+7302,Hines Energy Complex,FL,Polk,RC,OT,1,1912.0,1192.0,23840.0,480000.0,Cooling Ponds,27.788215,-81.869983
+10745,Midland Cogeneration Venture,MI,Midland,RC,,1,1848.6,800.0,13200.0,264270.0,Tittabawasse River,43.5861,-84.2242
+889,Baldwin Energy Complex,IL,Randolph,RC,,1,1785.0,2000.0,27000.0,1314000.0,"Baldwin Lake, Kaskaskia River",38.205,-89.8544
+869,Dresden Generating Station,IL,Grundy,OC,RC,2,1734.0,1276.0,12276.0,939852.46,Kankakee River,41.39,-88.27
+6179,Fayette Power Project,TX,Fayette,OC,,3,1641.0,7200.0,210000.0,810589.08,Lake Fayette,29.9172,-96.7506
+6139,Welsh,TX,Titus,RC,HT,1,1584.0,1365.0,23661.0,564000.0,Swauano Creek Reservoir,33.05522,-94.839993
+3954,Mt Storm,WV,Grant,OC,,3,1571.0,3360.0,142800.0,823380.78,Mt Storm Lake,39.2008,-79.2636
+879,Powerton,IL,Tazewell,RC,,2,1538.0,2852.0,31200.0,690302.34,Illinois River,40.5408,-89.6786
+2956,Seminole (OK),OK,Seminole,RC,,1,1503.7,1350.0,23000.0,846495.58,South Canadian River/ Wells,34.96645,-96.7258
+3460,Cedar Bayou,TX,Chambers,OC,,2,1495.0,5500.0,27500.0,675939.74,Upper Galveston Bay,29.75,-94.9256
+6190,Brame Energy Center,LA,Rapides,OC,,3,1423.0,10500.0,105000.0,708413.0,Rodemacher Lake,31.395,-92.716667
+1241,La Cygne,KS,Linn,OC,,2,1418.0,5200.0,80000.0,832132.98,La Cygne Lake,38.3481,-94.6456
+6077,Gerald Gentleman,NE,Lincoln,OC,OC,2,1365.0,434.0,4638.0,527825.0,Sutherland Supply Canal,41.0808,-101.1408
+7097,J K Spruce,TX,Bexar,RC,,3,1330.0,10500.0,188400.0,1319114.8094472,San Antonio River,29.309722,-98.3203
+3491,Handley,TX,Tarrant,OC,,1,1265.0,2200.0,24600.0,888685.71,Lake Arlington,32.7283,-97.2192
+6017,Newton,IL,Jasper,OC,,1,1197.0,2021.0,29144.0,279172.99,"Laws Creek, Sandy Creek",38.9361,-88.2781
+210,Wolf Creek Generating Station,KS,Coffey,RC,,1,1160.0,5090.0,111280.0,500086.0,Coffey County Lake,38.23926,-95.68978
+6249,Winyah,SC,Georgetown,RC,HT,2,1130.0,800.0,4400.0,341000.0,Wadmacon Creek,33.33184,-79.357236
+8023,Columbia (WI),WI,Columbia,RC,RI,2,1118.0,940.0,6580.0,366660.0,Wisconsin River,43.4864,-89.4203
+204,Clinton Power Station,IL,De Witt,RC,HT,1,1065.0,4895.0,74200.0,610000.0,Salt Creek,40.1719,-88.8339
+3612,V H Braunig,TX,Bexar,RC,,3,1050.0,4050.0,79500.0,642277.4,Braunig Lake,29.2567,-98.3825
+6095,Sooner,OK,Noble,RC,,1,1046.0,5400.0,149000.0,548022.86,Sooner Lake,36.45307,-97.05279
+4939,Barney M Davis,TX,Nueces,OC,OC,2,1032.2,2200.0,13200.0,234289.88,Laguna Madre,27.6064,-97.3117
+113,Cholla,AZ,Navajo,RC,,2,1027.0,720.0,2902.0,186264.94,Lake Wells,34.9394,-110.3033
+6213,Merom,IN,Sullivan,RC,,2,1005.0,3200.0,25600.0,339316.36,Turtle Creek Reservoir,39.0694,-87.5108
+6035,Greenwood (MI),MI,St Clair,RC,,1,997.0,200.0,1728.0,235636.36,Municipal,43.1056,-82.6964
+6127,V C Summer,SC,Fairfield,RC,OC,1,966.0,6800.0,400000.0,533100.0,Monticello Reservoir,34.2983,-81.3153
+3452,Lake Hubbard,TX,Dallas,RC,,1,921.0,22745.0,490000.0,659000.0,Lake Ray Hubbard,32.8358,-96.5458
+3251,H B Robinson,SC,Darlington,RC,,2,912.0,4500.0,62000.0,678575.0,Lake Robinson,34.4017,-80.1589
+3478,Wilkes,TX,Marion,RC,RC,1,883.0,651.0,9600.0,392100.0,Johnson Creek Reservoir,32.848163,-94.547986
+3611,O W Sommers,TX,Bexar,RC,,2,880.0,7000.0,125600.0,485635.32,Calaveras Lake,29.308056,-98.3242
+2951,Horseshoe Lake,OK,Oklahoma,RC,,1,857.0,300.0,900.0,277377.66,Horseshoe Lake,35.50866,-97.17969
+6180,Oak Grove (TX),TX,Robertson,RC,,1,820.0,2330.0,30319.0,1118038.44,Twin Oak Reservoir,31.1803,-96.4866
+7380,Midulla Generating Station,FL,Hardee,OC,,1,754.0,570.0,5708.1,112508.51,Storm Water Run Off,27.641667,-81.9625
+1396,Coughlin Power Station,LA,Evangeline,OC,OC,2,732.0,1300.0,8260.0,163374.55,Bayou Cocodrie,30.8439,-92.261111
+2823,Milton R Young,ND,Oliver,OC,,2,697.0,1320.0,20800.0,367998.95999999996,Nelson Lake,47.065854,-101.213093
+3504,Stryker Creek,TX,Cherokee,RC,,1,677.0,1920.0,16930.0,399459.74,Stryker Creek Reservoir,31.93985,-94.989834
+6761,Rawhide,CO,Larimer,RC,OT,1,666.0,505.0,15400.0,189900.0,Municipal,40.860905,-105.021207
+3490,Graham,TX,Young,RC,,1,630.0,2550.0,52386.0,351434.81,Lake Graham Reservoir,33.1344,-98.6117
+3601,Sim Gideon,TX,Bastrop,OC,,3,620.0,2718.0,49779.0,430429.1,Lake Bastrop,30.1456,-97.2708
+6178,Coleto Creek,TX,Goliad,RC,,1,592.4,3200.0,35000.0,372529.87,Coleto Creek Reservoir,28.7128,-97.214167
+963,Dallman,IL,Sangamon,OC,,1,556.0,4234.0,61039.0,130161.04,Municipal,39.754803,-89.602389
+6138,Flint Creek,AR,Benton,RC,,1,528.0,530.0,18300.0,281865.97,Flint Creek Reservoir,36.2561,-94.5241
+55154,Lost Pines 1 Power Project,TX,Bastrop,OC,,1,516.0,906.0,16593.0,239496.31,Lake Bastrop,30.1478,-97.2714
+56806,Cedar Bayou 4,TX,Chambers,OC,,2,502.0,5500.0,27500.0,667860.78,Upper Galveston Bay,29.751645,-94.92312
+3476,Knox Lee,TX,Gregg,OC,,1,488.0,3987.0,46700.0,395420.26,LAKE CHEROKEE,32.3766,-94.6415
+2364,Merrimack,NH,Merrimack,OC,ON,1,484.5,16.0,100.0,130161.04,Merrimack River,43.1411,-71.4692
+1904,Black Dog,MN,Dakota,OC,,1,484.0,500.0,1660.0,248203.64,Minnesota River,44.8108,-93.2501
+6098,Big Stone,SD,Grant,RC,,1,475.6,350.0,4911.0,175941.82,Big Stone Lake,45.303652,-96.510067
+7512,Arthur Von Rosenberg,TX,Bexar,RC,,1,465.0,1350.0,26500.0,200178.7,Braunig Lake,29.257046,-98.384045
+3457,Lewis Creek,TX,Montgomery,RC,,1,460.0,1000.0,17000.0,12118.44,Lake Conroe,30.4356,-95.5214
+976,Marion,IL,Williamson,OC,,1,430.0,2300.0,42550.0,101000.0,Lake Egypt,37.619747,-88.953114
+1417,Lieberman,LA,Caddo,RC,,1,268.0,26800.0,129000.0,186713.77,Caddo Lake,32.7047,-93.9597
+8059,Comanche (OK),OK,Comanche,RC,,1,264.0,205.0,1583.0,2244.16,City Of Lawton Treat,34.5431,-98.3244
+3507,Trinidad (TX),TX,Henderson,RC,,1,230.0,740.0,6200.0,295330.91,Trinidad Lake Reservoir,32.124519,-96.101277
+2330,Fort Churchill,NV,Lyon,RC,,1,226.0,200.0,2200.0,98294.03,Wells,39.1281,-119.1322
+1416,Arsenal Hill,LA,Caddo,RC,,1,116.0,38.0,330.0,70017.66,Arsenal Hill Cooling Pond,32.5181,-93.7611
+621,Turkey Point,FL,,RC,,1,,3850.0,16069.0,3000000.0,Miami-Dade Municipal Water,25.4356,-80.3308
+861,Coffeen,IL,,OC,RI,2,,2200.0,44000.0,397215.58438799996,McDavid Branch,39.0586,-89.4031
+7242,Polk,FL,,RC,RI,1,,755.0,10741.1,185367.27,Florida Aquifer,27.7286,-81.9897
+58215,Lee Combined Cycle Plant,NC,,RC,,1,,575.0,3800.0,249998.96,Quaker Neck Lake,35.373611,-78.089444
+58697,L V Sutton Combined Cycle,NC,,RC,,1,,1110.0,12093.0,288000.0,"Sutton Cooling Pond, Cape Fear Riv",34.283056,-77.985278
