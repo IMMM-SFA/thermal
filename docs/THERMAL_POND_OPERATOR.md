@@ -1,7 +1,7 @@
 # `ThermalPondOperator`: Architecture, Usage, `mosartwmpy` Integration, Validation & Tutorial
 
 > **Implementation:** [`thermal/operators_2d.py`](../thermal/operators_2d.py) (`ThermalPondOperator`, `ThermalPondBlock`, `FactorizedSpectralConv2d`, `FiLM2d`, `load_pretrained_thermal_pond_operator`; backward-compatible alias `GeoThermalOperator`)  
-> **CONUS Training, ECOSTRESS Fusion & Benchmarks:** [`thermal/conus_operators.py`](../thermal/conus_operators.py) · [`thermal/conus_dataset.py`](../thermal/conus_dataset.py) · [`thermal/ecostress.py`](../thermal/ecostress.py)  
+> **CONUS Training, ECOSTRESS Fusion, EPA CAMD CEMS & Benchmarks:** [`thermal/conus_operators.py`](../thermal/conus_operators.py) · [`thermal/conus_dataset.py`](../thermal/conus_dataset.py) · [`thermal/ecostress.py`](../thermal/ecostress.py) · [`thermal/cems.py`](../thermal/cems.py)  
 > **Companion Studies:** [`docs/CONUS_COOLING_POND_STUDY.md`](CONUS_COOLING_POND_STUDY.md) · [`docs/FEASIBILITY_REPORT.md`](FEASIBILITY_REPORT.md)  
 > **Data Archive & Provenance:** [`data/conus_cooling_ponds/README.md`](../data/conus_cooling_ponds/README.md) · [`DATA_PROVENANCE.json`](../data/conus_cooling_ponds/DATA_PROVENANCE.json)
 
@@ -90,10 +90,12 @@ Built by `_extract_forcing_matrix(df, include_diurnal=...)` in [`thermal/conus_d
 
 | Checkpoint | Repository / Path | Parameters | Size | SHA-256 | Training Corpus & Role |
 |---|---|---:|---:|---|---|
-| **`thermal_pond_conus_diurnal_v2.pt`** *(Recommended)* | `thermal`: [`thermal/checkpoints/thermal_pond_conus_diurnal_v2.pt`](../thermal/checkpoints/thermal_pond_conus_diurnal_v2.pt) & `mosartwmpy`: `mosartwmpy/thermal_pond/data/thermal_pond_conus_diurnal_v2.pt` | **28,064** | 212.0 KB | `acc207089f4d17ea631f2a51033b077c80399018f4e0c5b38c7bee50e7d48061` | 2018–2023 **Landsat + ECOSTRESS** (2,882 scenes, 7-ch, 40-dim diurnal forcing, seed 504). Packaged identically in both `thermal` and `mosartwmpy.thermal_pond`. |
-| **`thermal_pond_conus_zeroshot_diurnal_v2.pt`** | `thermal`: [`thermal/checkpoints/thermal_pond_conus_zeroshot_diurnal_v2.pt`](../thermal/checkpoints/thermal_pond_conus_zeroshot_diurnal_v2.pt) | **28,004** | 209.4 KB | `b7429fc8527279fd09b65a9ea4c33ef1aea31f8b5c49c58843bb1f17f3bcabad` | 2018–2023 **Landsat + ECOSTRESS** (4-ch static geometry only, 40-dim diurnal forcing, seed 505). Ready for zero-shot unseen cooling ponds. |
+| **`thermal_pond_conus_diurnal_v2_cems.pt`** *(Recommended, Drop-In `mosartwmpy`)* | `thermal`: [`thermal/checkpoints/thermal_pond_conus_diurnal_v2_cems.pt`](../thermal/checkpoints/thermal_pond_conus_diurnal_v2_cems.pt) (`load_pretrained_thermal_pond_operator("diurnal_v2_cems")`) | **28,064** | 215.4 KB | `4af7f68e00b239b48b0ef4412bceb2cb1b50c4892b372899cb3ab46dae4baa9f` | 2018–2023 **Landsat + ECOSTRESS + EPA CAMD Hourly CEMS (`hybrid_tau`)** (2,882 scenes, 7-ch, exact **40-dim** `mosartwmpy`-compatible diurnal forcing, seed 504). Cuts `8×8` combined RMSE to `2.47 °C` (`1.79 °C` Landsat, `2.17 °C` NGCC, `2.58 °C` Coal, `−0.20 °C` on mixed pond+tower stations). |
+| **`thermal_pond_conus_zeroshot_diurnal_v2_cems.pt`** | `thermal`: [`thermal/checkpoints/thermal_pond_conus_zeroshot_diurnal_v2_cems.pt`](../thermal/checkpoints/thermal_pond_conus_zeroshot_diurnal_v2_cems.pt) (`load_pretrained_thermal_pond_operator("zeroshot_diurnal_v2_cems")`) | **28,004** | 212.1 KB | `90a6ec6bb5f7fde87f25b4e059f5b58924479c451e35dd6007eea9c68deee86e` | 2018–2023 **Landsat + ECOSTRESS + EPA CAMD Hourly CEMS (`hybrid_tau`)** (4-ch static geometry only, 40-dim diurnal forcing, seed 505). Cuts 5-fold unseen-lake RMSE from `3.35 → 3.28 °C` (`2.97 °C` unseen fossil Landsat). |
+| **`thermal_pond_conus_diurnal_v2.pt`** *(Bundled Baseline in `mosartwmpy`)* | `thermal`: [`thermal/checkpoints/thermal_pond_conus_diurnal_v2.pt`](../thermal/checkpoints/thermal_pond_conus_diurnal_v2.pt) & `mosartwmpy`: `mosartwmpy/thermal_pond/data/thermal_pond_conus_diurnal_v2.pt` | **28,064** | 212.0 KB | `acc207089f4d17ea631f2a51033b077c80399018f4e0c5b38c7bee50e7d48061` | 2018–2023 **Landsat + ECOSTRESS** (monthly EIA fossil forcing, 2,882 scenes, 7-ch, 40-dim diurnal forcing, seed 504). Byte-identical in both `thermal` and `mosartwmpy.thermal_pond`. |
+| **`thermal_pond_conus_zeroshot_diurnal_v2.pt`** | `thermal`: [`thermal/checkpoints/thermal_pond_conus_zeroshot_diurnal_v2.pt`](../thermal/checkpoints/thermal_pond_conus_zeroshot_diurnal_v2.pt) | **28,004** | 209.4 KB | `b7429fc8527279fd09b65a9ea4c33ef1aea31f8b5c49c58843bb1f17f3bcabad` | 2018–2023 **Landsat + ECOSTRESS** (monthly EIA fossil forcing, 4-ch static geometry only, 40-dim diurnal forcing, seed 505). |
 
-*Note:* Both v2 checkpoints in `thermal/checkpoints/` are self-contained PyTorch dictionaries containing `state_dict`, `config`, `forcing_mean`, `forcing_std`, `forcing_names`, `spatial_channels`, and embedded held-out `validation_metrics`. They can be regenerated reproducibly via `python3 -m thermal.conus_study --stage ecostress` and re-exported into `mosartwmpy` via `python scripts/export_thermal_artifacts.py`.
+*Note:* All four checkpoints in `thermal/checkpoints/` are self-contained PyTorch dictionaries sharing the **exact 40-dim diurnal forcing schema** (`state_dict`, `config`, `forcing_mean`, `forcing_std`, `forcing_names`, `spatial_channels`, and embedded held-out `validation_metrics`). Regenerate Exp G via `python3 -m thermal.conus_study --stage ecostress` or Exp H CEMS checkpoints via `python3 -m thermal.conus_study --stage cems`, and pass `thermal_pond.ml_operators.checkpoint_path: /path/to/thermal_pond_conus_diurnal_v2_cems.pt` inside `mosartwmpy` for zero-change drop-in usage (or re-export via `python scripts/export_thermal_artifacts.py`).
 
 ---
 
@@ -102,7 +104,7 @@ Built by `_extract_forcing_matrix(df, include_diurnal=...)` in [`thermal/conus_d
 `ThermalPondOperator` v2 is integrated into `mosartwmpy` as the primary cooling-pond neural operator inside the **`mosartwmpy.thermal_pond`** extension (on `mosartwmpy`'s `feat/thermal-integration` branch; see `mosartwmpy/docs/THERMAL_POND.md` for full documentation). **Pond-only mode is the default (`thermal_pond.river_heat.enabled: false`), while pure-Numba 1D river & GRanD reservoir heat transport can be opted into (`thermal_pond.river_heat.enabled: true`) without requiring `RiverThermalGNO`**:
 
 - **Zero-Regression Default:** `thermal_pond.enabled` defaults to `false`, preserving bit-identical hydrology relative to `mosartwmpy v1.0.0`.
-- **Layered Optional Extra (`pond_model: auto`):** Core `mosartwmpy.thermal_pond` uses pure NumPy/Numba kernels (transient Ryan–Harleman cooling ponds, Rankine dispatch, exact mass-conserving evaporative feedback, and optional 1D river heat routing) with no PyTorch dependency. Installing `pip install -e '.[thermal]'` activates `ThermalPondAdapter` (`mosartwmpy/thermal_pond/ml_operators.py`), which lazily loads the bundled byte-identical **`thermal_pond_conus_diurnal_v2.pt`** (`28,064` params) and fused `conus_pond_geometries_8x8.npz` (`93` CONUS complexes).
+- **Layered Optional Extra (`pond_model: auto`):** Core `mosartwmpy.thermal_pond` uses pure NumPy/Numba kernels (transient Ryan–Harleman cooling ponds, Rankine dispatch, exact mass-conserving evaporative feedback, and optional 1D river heat routing) with no PyTorch dependency. Installing `pip install -e '.[thermal]'` activates `ThermalPondAdapter` (`mosartwmpy/thermal_pond/ml_operators.py`), which lazily loads the bundled byte-identical **`thermal_pond_conus_diurnal_v2.pt`** (`28,064` params) and fused `conus_pond_geometries_8x8.npz` (`93` CONUS complexes). Because the EPA CAMD hourly CEMS upgrade (**`thermal_pond_conus_diurnal_v2_cems.pt`**) preserves the **exact 40-dim diurnal forcing interface and 28,064-parameter architecture**, it works as a 100% drop-in override via `thermal_pond.ml_operators.checkpoint_path`.
 - **How It Runs Inside a Timestep:**
   1. For each matched active cooling pond (`78` of `84` active CONUS complexes), `ThermalPondAdapter` updates rolling `24h`/`72h`/`168h` meteorological EMAs, computes `local_solar_hour` from MOSART's UTC timestamp and pond longitude, and builds the exact **40-feature diurnal forcing vector** (`is_ecostress = 0.0` by default under `sensor_calibration: landsat` for unbiased bulk/intake temperatures with full learned diurnal phase).
   2. `ThermalPondOperator` predicts the `8×8` sub-grid water temperature field anchored on the live transient Ryan–Harleman bulk temperature plus train-only PDE plume anomaly.
@@ -207,10 +209,13 @@ from thermal.operators_2d import (
 )
 
 # 1. Load fused CONUS Landsat + ECOSTRESS diurnal archive (40 forcing features)
+# Set `use_cems=True, cems_mode="hybrid_tau"` to train with hourly EPA CAMD CEMS fossil heat rejection (Exp H)
 ds = load_conus_scene_dataset(
     min_scenes=8,
     include_ecostress=True,
     include_diurnal_features=True,
+    use_cems=True,
+    cems_mode="hybrid_tau",
 )
 df = ds["df"]
 
@@ -300,7 +305,8 @@ from thermal.operators_2d import load_pretrained_thermal_pond_operator
 from thermal.thermodynamics import RankineCondenserModel
 
 # 1. Load packaged v2 multi-sensor diurnal checkpoint (28,064 params, 40 forcing features)
-model, ckpt = load_pretrained_thermal_pond_operator("diurnal_v2")
+# Use `"diurnal_v2_cems"` for the EPA CAMD hourly CEMS-trained checkpoint or `"diurnal_v2"` for the Exp G baseline
+model, ckpt = load_pretrained_thermal_pond_operator("diurnal_v2_cems")
 
 f_mu = torch.as_tensor(ckpt["forcing_mean"], dtype=torch.float32)
 f_sd = torch.as_tensor(ckpt["forcing_std"], dtype=torch.float32)
@@ -442,6 +448,10 @@ thermal_pond:
   enabled: true
   two_way_coupling: true
   pond_model: thermal_pond_operator  # Runs 78 CONUS ponds at 8x8 diurnal scale (or 'auto' / 'first_law_transient')
+  ml_operators:
+    # Optional: override bundled v2 baseline with the drop-in 40-dim EPA CAMD CEMS checkpoint
+    # checkpoint_path: /path/to/thermal/thermal/checkpoints/thermal_pond_conus_diurnal_v2_cems.pt
+    sensor_calibration: landsat
   river_heat:
     enabled: false                   # Default pond-only; set true to couple pure-Numba 1D river & reservoir heat routing
   meteorology:
@@ -458,7 +468,7 @@ thermal_pond:
 
 ### 6.1 Automated Unit & Integration Tests
 
-In this repository (`python -m unittest discover -s tests -v`), [`tests/test_pond_physics_and_2d.py`](../tests/test_pond_physics_and_2d.py) and [`tests/test_ecostress.py`](../tests/test_ecostress.py) verify:
+In this repository (`python -m unittest discover -s tests -v`, **43 tests passing**), [`tests/test_pond_physics_and_2d.py`](../tests/test_pond_physics_and_2d.py), [`tests/test_ecostress.py`](../tests/test_ecostress.py), and [`tests/test_cems.py`](../tests/test_cems.py) verify:
 
 | Test Case | What It Verifies |
 |---|---|
@@ -468,7 +478,10 @@ In this repository (`python -m unittest discover -s tests -v`), [`tests/test_pon
 | `test_local_solar_hour_and_diurnal_bins` & `test_decode_ecostress_c2_qa` | Local solar hour conversion, 4 diurnal windows, ECOSTRESS Kelvin-to-Celsius bounds, Collection 2 cloud + mandatory QC bits `0–1` + `LST_err` filtering. |
 | `test_landsat_patch_utm_transform_consistency` | Pixel-aligned UTM grid origin matching `stackstac` Landsat `64×64` patches within `< 1 px`. |
 | `test_diurnal_40dim_forcing_and_multires_thermal_pond_operator` | 40-feature diurnal forcing construction and 28,064-param `ThermalPondOperator` inference across `64, 32, 16, 8`. |
-| `test_exp_g_results_and_exported_diurnal_checkpoints` | Verifies SHA-256 checksums, loading, and `64→8` inference of both exported v2 checkpoints plus Exp G quantitative win gates. |
+| `test_exp_g_results_and_exported_diurnal_checkpoints` | Verifies SHA-256 checksums, loading, and `64→8` inference of both exported Exp G v2 checkpoints plus Exp G quantitative win gates. |
+| `test_causal_cems_features_zero_future_leakage_and_outage_detection` | Strictly zero future leakage in causal CEMS windows (`1h/24h/72h/168h/tau`), exact sub-monthly outage detection, and faster $\tau$ response on shallow `OC` vs. deep `RC` ponds. |
+| `test_unit_pond_table_and_40dim_mosartwmpy_forcing_parity` | Verifies unit-level pond vs. tower/peaker classification (e.g., W A Parish `WAP1–6` vs. `WAP7–8`, Turkey Point `TPCT5A` excluded, 3 EIA≠EPA IDs) and exact 40-dim `mosartwmpy` forcing parity. |
+| `test_exp_h_results_and_figure8_integrity` | Verifies Exp H coverage, causal outage cooling, First-Law `hybrid_tau` gain, `ThermalPondOperator` 40f wins over U-Net/FNO2d, Figure 8, and SHA-256 integrity of both `*_v2_cems.pt` checkpoints. |
 
 In `mosartwmpy` (`feat/thermal-integration`), **139 tests pass** (120 baseline + 19 thermal tests, including `NUMBA_BOUNDSCHECK=1 pytest`), passing all integration gates:
 - `heat.enabled = false` vs. `v1.0.0`: **bit-identical** (`rtol 1e-9, atol 0`).
@@ -546,16 +559,45 @@ Layering **1,369 QA-verified diurnal ECOSTRESS scenes** (89 CONUS complexes, bal
 
 ![ECOSTRESS Diurnal Fusion & Multi-Sensor Validation](figures/conus_07_ecostress_diurnal_fusion.png)
 
+#### F. Hourly EPA CAMD CEMS Fossil Heat Input & Sub-Monthly Outage Resolution (Exp H)
+
+To resolve fossil sub-monthly dispatch dynamics invisible to monthly EIA-923, we archived **19,667,251 hourly EPA CAMD CEMS unit records** (`2018–2025`, PUDL `v2026.11.0`) across **84 CONUS complexes / 90 plants / 320 units**, linked through EIA-860 `assn_boiler_cooling` (`245` pond-linked units; excluding `48` simple-cycle `GT` peakers and `27` cooling-tower boilers across `13` mixed pond+tower stations; median monthly fuel correlation vs. EIA-923 **`r = 0.9946`**; matching **3,207 / 3,535 = 90.7%** of fossil satellite overpasses).
+
+**1. Physical & Observational Outcomes (Exp H1–H4):**
+- **Sub-Monthly Outage & Surge Exposure:** **283 scenes (`11.0%` of EIA-active fossil overpasses; `19.0%` of NG-steam)** occur during CEMS-detected sub-monthly outages (`<15%` load over 72h), with **1,001 scenes (`31.2%`)** diverging `≥40%` from monthly EIA-923.
+- **Causal Outage Cooling & Surge Warming from Space:** Strictly inside EIA-active months, short sub-monthly outages cool ponds by **`−2.31 °C`** in Landsat (Welch $t = -9.54$; hotspot `−2.81 °C`; plume spread `−1.22 °C`) and **`−1.79 °C`** combined ($t = -7.33$; plume spread `−1.30 °C`, $t = -5.25$). Strictly within-lake paired differences confirm **`−1.68 °C`** cooling across 38 Landsat lakes (paired $t = -4.27$, `71%` cool; `81.8%` of 44 lakes cool on curtailments) and **`+0.84 °C`** warming on surge days across 49 combined lakes ($t = +3.54$).
+- **Physical Relaxation $\tau_k$ Beats Fixed Windows:** Exponential thermal-memory weighting using each pond's physical time constant $\tau_k = \rho c_p D_k A_k / (K_s A_k + \rho c_p Q_{\text{flush},k})$ (`hybrid_tau`) beats monthly EIA-923 and fixed `24h / 72h / 168h` boxcars on calibrated First-Law RMSE across all fossil scenes (`2.851 → 2.798 °C`), outages (`2.624 → 2.522 °C`, $r = 0.893 → 0.921$), and **mixed pond+tower stations (`3.337 → 2.936 °C`)**.
+- **Hourly Full-Load Fossil Rankine Recovery:** Filtering **129 pond-linked fossil steam units (`1.71M` full-load hours `≥85%` peak)** eliminates monthly load-following confounding, lifting **Coal Steam (`88` units)** from `0.71% → 1.66%` observed summer efficiency loss (`79.5%` negative $r$, recovering **72%** of `2.31%` theoretical full-load Rankine loss).
+
+**2. Paired 2D Neural Operator Outcomes (`40-dim` `mosartwmpy`-Compatible Schema, Exp H5):**
+
+| Paired Benchmark (`cems_mode = hybrid_tau`, Identical Splits & Seeds) | Monthly EIA-923 | **Hourly EPA CAMD CEMS** | Delta |
+|---|---:|---:|---:|
+| **3-Seed Fused Holdout (`40f`, `28,064` params) — Combined `64×64 / 8×8`** | `2.442 / 2.506 °C` | **`2.422 / 2.481 °C`** | **`−0.020 / −0.026 °C`** |
+| **3-Seed Fused Holdout (`40f`) — Fossil All `64×64 / 8×8`** | `2.382 / 2.442 °C` | **`2.359 / 2.412 °C`** | **`−0.023 / −0.029 °C`** |
+| **3-Seed Fused Holdout (`40f`) — Fossil Landsat `64×64 / 8×8`** | `1.810 / 1.895 °C` | **`1.783 / 1.841 °C`** | **`−0.027 / −0.054 °C`** |
+| **3-Seed Fused Holdout (`40f`) — Sub-Monthly Outages `8×8`** | `2.469 ± 0.033 °C` | **`2.432 ± 0.070 °C`** | **`−0.036 °C`** *(seed 504: `−0.084 °C`)* |
+| **3-Seed Fused Holdout (`40f`) — Mixed Pond+Tower `8×8`** | `2.994 ± 0.055 °C` | **`2.798 ± 0.015 °C`** | **`−0.196 °C` (`>3.5σ`)** |
+| **Seed 504 Checkpoint (`40f`, `8×8`) — Combined / Coal / NGCC** | `2.502 / 2.646 / 2.320 °C` | **`2.465 / 2.578 / 2.170 °C`** | **`−0.037 / −0.068 / −0.150 °C`** |
+| **Landsat-Only Holdout (`34f`, `64×64 / 8×8`) — All / Fossil / Outages (`64`)** | `1.798 / 1.821` · `1.862` · `1.959 °C` | **`1.762 / 1.790` · `1.815` · `1.899 °C`** | **`−0.036 / −0.031` · `−0.047` · `−0.060 °C`** |
+| **5-Fold Zero-Shot Unseen Lakes (`4-ch`, `40f`) — All / Fossil / Fossil LS** | `3.350 / 3.283 / 3.077 °C` | **`3.282 / 3.189 / 2.972 °C`** | **`−0.068 / −0.094 / −0.105 °C`** |
+| **5-Fold Zero-Shot Unseen Lakes (`4-ch`, `40f`) — High-Div `≥40%` / `p15` MAE** | `3.263 / 1.881 °C` | **`3.139 / 1.826 °C`** | **`−0.124 / −0.055 °C`** |
+
+- **Why 40-Dim `mosartwmpy` Parity Wins:** An ablation appending 3 extra CEMS ramp features (`43f`, breaking `mosartwmpy` schema compatibility) degrades sub-monthly outages (`2.338 → 2.665 °C`) and fossil Landsat (`1.778 → 1.845 °C`), whereas keeping the **exact 40-dim `28,064`-param architecture** improves every held-out `8×8` fossil slice and continues to beat `UNet2d` (`3.048 °C`) by **19%** and `FNO2d` (`3.488 °C`) by **29%** at MOSART-WM `8×8` scale.
+
+![EPA CAMD Hourly CEMS Integration & Validation](figures/conus_08_epacamd_cems_hourly.png)
+
 ---
 
 ## 7. Training Data Sources & Provenance
 
-The CONUS cooling-pond archive covers **99 power plants / 94 physical pond complexes / 27 states / 104.64 GW** (`2018–2025`): 74 Tier 1 primary active (`90.37 GW`), 14 Tier 2 extended active (`7.45 GW`), and 11 Tier 3 retired (`6.82 GW`). The **375.5 MB** raw archive is 100% SHA-256 verified in [`data/conus_cooling_ponds/DATA_PROVENANCE.json`](../data/conus_cooling_ponds/DATA_PROVENANCE.json).
+The CONUS cooling-pond archive covers **99 power plants / 94 physical pond complexes / 27 states / 104.64 GW** (`2018–2025`): 74 Tier 1 primary active (`90.37 GW`), 14 Tier 2 extended active (`7.45 GW`), and 11 Tier 3 retired (`6.82 GW`). The **551.9 MB** raw archive is 100% SHA-256 verified in [`data/conus_cooling_ponds/DATA_PROVENANCE.json`](../data/conus_cooling_ponds/DATA_PROVENANCE.json).
 
 | Data Source | Version / Endpoint | Coverage & Role | Key QA / Processing Rules |
 |---|---|---|---|
 | **U.S. EIA-860 & EIA-923** (via Catalyst Cooperative PUDL) | `v2026.11.0` (`pudl.catalyst.coop`) | 9,037 monthly rows (2018–2025); capacity, cooling type (`RC`/`OC`), powerhouse coords, intake/discharge temps | Audited against Landsat: corrected **23 of 26** multi-unit complexes where EIA-860 duplicated total pond area per unit. |
 | **U.S. NRC Daily Power Reactor Status** | `nrc.gov/.../{year}PowerStatus.txt` (2018–2025) | 46,752 daily records across all 10 U.S. nuclear cooling-pond stations | Exact overpass-day reactor load (`nrc_power_pct`) and full-power (`≥98%`) Rankine validation. |
+| **U.S. EPA CAMD Hourly CEMS** (via Catalyst Cooperative PUDL) | `v2026.11.0` (`core_epacems__hourly_emissions.parquet` + `core_epa__assn_eia_epacamd.parquet`) | **19.67M hourly unit records** (`2018–2025`) across 84 complexes / 90 plants / 320 units (`3,207/3,535` = `90.7%` fossil overpasses matched) | Crosswalked via EIA-860 `assn_boiler_cooling`; excludes 48 `GT` peakers & 27 tower-only boilers on 13 mixed stations; resolves 3 EIA≠EPA IDs & 2 cross-plant ORISPL collisions; strictly causal rolling windows (`1h/24h/72h/168h`) & pond-specific thermal-relaxation $\tau_k$ (`hybrid_tau`); median monthly fuel $r = 0.9946$ vs. EIA-923. |
 | **USGS/NASA Landsat 8 & 9 Collection 2 L2** | Microsoft Planetary Computer STAC (`landsat-c2-l2`) | **2,603 accepted 64×64 UTM scenes** across 93 complexes (from 3,008 queries) | Single-scaled `ST_B10` (`rescale=False`, `DN*0.00341802 + 149.0 - 273.15`); QA Bits 0–5 excluded; water = QA Bit 7 OR `MNDWI > 0.05`; `clear_frac ≥ 0.70`, `water_frac ≥ 0.03`; adaptive `dx_m ∈ {30..180} m`. |
 | **NASA/JPL ECOSTRESS Collection 2 L2T** | NASA LP DAAC CMR UMM + Earthdata Cloud COGs (`ECO_L2T_LSTE` v002, DOI `10.5067/ECOSTRESS/ECO_L2T_LSTE.002`) | **1,369 QA-verified diurnal 70 m UTM scenes** across 89 complexes (from 4,536 stratified candidates across all 4 local solar windows) | Float32 TES `LST - 273.15` reprojected onto exact per-complex Landsat `64×64` UTM grid; `cloud == 0`, mandatory `QC` bits `0–1 ≤ 1`, `LST_err ≤ 4.0 K`, consensus water coverage `≥ 0.70`, `T_med ≥ 0.5 °C`, cirrus guard `T_med ≥ T_eq_72h − 4.0 °C`. |
 | **ECMWF ERA5 Hourly Meteorology** | Open-Meteo Historical Archive API | 94 sites, 6.6M station-hours (`temperature_2m`, `relative_humidity_2m`, `shortwave_radiation`, `wind_speed_10m`, `dew_point_2m`) | Computes Stull (2011) wet-bulb and Edinger/Brady (1968–69) `K_s` and `T_eq` over inst / 24h / 72h / 168h windows. |
@@ -565,10 +607,12 @@ To re-hydrate the full raw + curated archive locally (requires NASA Earthdata Lo
 ```bash
 python -m thermal.conus_fleet --stage all
 python -m thermal.conus_fleet --stage ecostress
+python -m thermal.conus_fleet --stage cems
 python -m thermal.conus_fleet --stage manifest
 python -m thermal.conus_study --stage ecostress
+python -m thermal.conus_study --stage cems
 ```
 
 ### Known Limitations
-- **Fossil temporal resolution:** Unlike nuclear stations (daily NRC), fossil steam and NGCC plants report monthly in EIA-923, which can miss short sub-monthly outages on exact satellite overpass days (adding EPA CAMD hourly CEMS heat input is the highest-leverage next step).
+- **Non-CEMS & Industrial CHP Edge Cases (Hourly Fossil Resolution Resolved in Exp H):** EPA CAMD hourly CEMS now resolves sub-monthly fossil outages (`283` scenes) and mixed pond+tower unit separation (`13` stations) across `90.7%` of fossil overpasses (Section 6.2.F). Only non-combustion facilities (`Solana` Solar CSP, 51 scenes) and industrial CHP process-steam hosts (where total CEMS boiler fuel includes non-electric process steam reconciled via EIA-923) fall back to monthly EIA-923 scaling.
 - **70 m Nighttime Land Adjacency on Narrow Ponds:** While ECOSTRESS resolves the full 24-hour diurnal cycle and cuts non-10:30 AM error by 18–50%, ECOSTRESS's 70 m native IFOV and ~50–100 m ISS geolocation jitter can bleed cooler nighttime shoreline land into the outer water pixels of very small (`< 0.5 km²`) auxiliary holding ponds (evident in nighttime `p15` vs. interior-water diagnostics). Using interior water weighting or optical-thermal sharpening can tighten nighttime `p15` on narrow canals even further.
