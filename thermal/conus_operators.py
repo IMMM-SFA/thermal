@@ -790,6 +790,478 @@ def run_exp_g_ecostress_diurnal_fusion(
     }
 
 
+def _eval_cems_slices(
+    preds_by_res: Dict[int, np.ndarray],
+    y_by_res: Dict[int, np.ndarray],
+    m_by_res: Dict[int, np.ndarray],
+    te_df: pd.DataFrame,
+) -> Dict[str, Any]:
+    """Comprehensive paired evaluation across resolutions, sensors, fuels, outages, and mixed plants."""
+    is_eco = (te_df["sensor"] == "ecostress").to_numpy()
+    is_ls = ~is_eco
+    is_nuc = te_df["primary_fuel_group"].isin(["NUC", "NUCLEAR"]).to_numpy()
+    is_fos = ~is_nuc
+    is_cems = te_df["cems_matched"].fillna(False).astype(bool).to_numpy()
+    is_out = te_df["cems_is_submonthly_outage_72h"].fillna(False).astype(bool).to_numpy()
+    is_curt = te_df["cems_is_submonthly_curtail_72h"].fillna(False).astype(bool).to_numpy()
+    is_srg = te_df["cems_is_submonthly_surge_72h"].fillna(False).astype(bool).to_numpy()
+    is_div = is_cems & (te_df["cems_rel_divergence_72h"].fillna(0.0).abs().to_numpy() >= 0.40)
+    is_mix = te_df["is_mixed_cooling_complex"].fillna(False).astype(bool).to_numpy() & is_cems
+
+    out: Dict[str, Any] = {
+        "combined_by_res": {},
+        "landsat_by_res": {},
+        "ecostress_by_res": {},
+        "fossil_by_res": {},
+        "fossil_landsat_by_res": {},
+        "fossil_ecostress_by_res": {},
+        "nuclear_by_res": {},
+        "submonthly_outage": {},
+        "submonthly_curtail": {},
+        "submonthly_surge": {},
+        "high_divergence_40pct": {},
+        "mixed_cooling_complexes": {},
+        "by_fuel_64": {},
+        "by_fuel_8": {},
+        "ecostress_by_diurnal_8": {},
+        "eia923_intake_p15": {},
+    }
+
+    for sz in (64, 32, 16, 8):
+        if sz not in preds_by_res:
+            continue
+        p, y, m = preds_by_res[sz], y_by_res[sz], m_by_res[sz]
+        rk = f"{sz}x{sz}"
+        out["combined_by_res"][rk] = evaluate_predictions_np(p, y, m)
+        if is_fos.any():
+            out["fossil_by_res"][rk] = evaluate_predictions_np(p[is_fos], y[is_fos], m[is_fos])
+        if sz in (64, 8):
+            if is_ls.any():
+                out["landsat_by_res"][rk] = evaluate_predictions_np(p[is_ls], y[is_ls], m[is_ls])
+            if is_eco.any():
+                out["ecostress_by_res"][rk] = evaluate_predictions_np(p[is_eco], y[is_eco], m[is_eco])
+            if (is_fos & is_ls).any():
+                out["fossil_landsat_by_res"][rk] = evaluate_predictions_np(p[is_fos & is_ls], y[is_fos & is_ls], m[is_fos & is_ls])
+            if (is_fos & is_eco).any():
+                out["fossil_ecostress_by_res"][rk] = evaluate_predictions_np(p[is_fos & is_eco], y[is_fos & is_eco], m[is_fos & is_eco])
+            if is_nuc.any():
+                out["nuclear_by_res"][rk] = evaluate_predictions_np(p[is_nuc], y[is_nuc], m[is_nuc])
+            for key, mask_k in (
+                ("submonthly_outage", is_out),
+                ("submonthly_curtail", is_curt),
+                ("submonthly_surge", is_srg),
+                ("high_divergence_40pct", is_div),
+                ("mixed_cooling_complexes", is_mix),
+            ):
+                if mask_k.sum() >= 3:
+                    out[key][rk] = evaluate_predictions_np(p[mask_k], y[mask_k], m[mask_k])
+
+    for fg, g in te_df.groupby("primary_fuel_group"):
+        idx = g.index.to_numpy()
+        if len(idx) >= 3:
+            if 64 in preds_by_res:
+                out["by_fuel_64"][str(fg)] = evaluate_predictions_np(preds_by_res[64][idx], y_by_res[64][idx], m_by_res[64][idx])
+            if 8 in preds_by_res:
+                out["by_fuel_8"][str(fg)] = evaluate_predictions_np(preds_by_res[8][idx], y_by_res[8][idx], m_by_res[8][idx])
+
+    if 8 in preds_by_res:
+        for b in ("night_00_06", "morning_06_12", "afternoon_12_18", "evening_18_24"):
+            bm = is_eco & (te_df["diurnal_bin"].to_numpy() == b)
+            if bm.sum() >= 3:
+                out["ecostress_by_diurnal_8"][b] = evaluate_predictions_np(preds_by_res[8][bm], y_by_res[8][bm], m_by_res[8][bm])
+
+    has_eia = te_df["eia_intake_avg_c"].notna().to_numpy()
+    if has_eia.sum() >= 10:
+        eia_obs = te_df.loc[has_eia, "eia_intake_avg_c"].to_numpy(dtype=np.float64)
+        fos_eia = is_fos[has_eia]
+        for sz in (64, 8):
+            if sz not in preds_by_res:
+                continue
+            p_arr, m_arr = preds_by_res[sz][has_eia, 0], m_by_res[sz][has_eia, 0] > 0.5
+            p15_pred = np.array(
+                [float(np.percentile(p_arr[i][m_arr[i]], 15)) if m_arr[i].sum() >= 4 else np.nan for i in range(len(p_arr))],
+                dtype=np.float64,
+            )
+            out["eia923_intake_p15"][f"{sz}x{sz}_all"] = _reg_metrics(eia_obs, p15_pred)
+            if fos_eia.sum() >= 10:
+                out["eia923_intake_p15"][f"{sz}x{sz}_fossil"] = _reg_metrics(eia_obs[fos_eia], p15_pred[fos_eia])
+    return out
+
+
+def _worker_fold_exp_h_zeroshot(payload: Tuple[Any, ...]) -> Tuple[int, Dict[str, np.ndarray]]:
+    fold_id, s_tr, f_eia_tr, a_eia_tr, f_cems_tr, a_cems_tr, y_tr, m_tr, s_te, f_eia_te, a_eia_te, f_cems_te, a_cems_te, y_te, m_te, epochs = payload
+    fe_tr, fe_te = _zscore(f_eia_tr, f_eia_te)
+    fc_tr, fc_te = _zscore(f_cems_tr, f_cems_te)
+    res_eia = _train_and_predict_model(
+        "geo", s_tr, fe_tr, y_tr, m_tr, a_eia_tr, s_te, fe_te, y_te, m_te, a_eia_te,
+        epochs=epochs, batch_size=64, lr=3e-3, multires=True,
+        eval_resolutions=(64,), seed=600 + fold_id, num_threads=3,
+    )
+    res_cems = _train_and_predict_model(
+        "geo", s_tr, fc_tr, y_tr, m_tr, a_cems_tr, s_te, fc_te, y_te, m_te, a_cems_te,
+        epochs=epochs, batch_size=64, lr=3e-3, multires=True,
+        eval_resolutions=(64,), seed=600 + fold_id, num_threads=3,
+    )
+    return fold_id, {
+        "ThermalPondOperator_ZeroShot_40f_MonthlyEIA": res_eia["pred_64"],
+        "ThermalPondOperator_ZeroShot_40f_HourlyCEMS": res_cems["pred_64"],
+    }
+
+
+def run_exp_h_cems_operators(
+    data_dir: Path = DEFAULT_DATA_DIR,
+    raw_dir: Path = DEFAULT_RAW_DIR,
+    cems_mode: str = "hybrid_tau",
+    epochs: int = 36,
+    epochs_cv: int = 28,
+    max_workers: int = 4,
+    seeds: Tuple[int, ...] = (504, 514, 524),
+    update_v2_checkpoints: bool = False,
+) -> Dict[str, Any]:
+    """
+    Exp H (Part H5): Strictly Paired Monthly EIA-923 vs. Hourly EPA CAMD CEMS 2D Neural Operator
+    Evaluation preserving the exact 40-dim `mosartwmpy`-compatible forcing interface (28,064 params):
+      1. Paired 2024-2025 Fused Landsat+ECOSTRESS Diurnal Holdout (64->32->16->8) across 3 seeds,
+         plus UNet2d/FNO2d CEMS baselines and a 43-dim CEMS ramp-feature ablation.
+      2. Paired 2024-2025 Landsat-Only Holdout (34-dim, 64->8).
+      3. Paired 5-Fold Complex-Grouped Zero-Shot Unseen-Plant CV (4-ch, 40-dim).
+    """
+    t0 = time.time()
+    ds_eia = load_conus_scene_dataset(
+        data_dir=data_dir, raw_dir=raw_dir, min_scenes=8,
+        include_ecostress=True, include_diurnal_features=True, use_cems=False,
+    )
+    ds_cems = load_conus_scene_dataset(
+        data_dir=data_dir, raw_dir=raw_dir, min_scenes=8,
+        include_ecostress=True, include_diurnal_features=True, use_cems=True, cems_mode=cems_mode,
+    )
+    ds_ramp = load_conus_scene_dataset(
+        data_dir=data_dir, raw_dir=raw_dir, min_scenes=8,
+        include_ecostress=True, include_diurnal_features=True, use_cems=True, cems_mode=cems_mode,
+        include_cems_ramp_features=True,
+    )
+
+    df = ds_cems["df"]
+    assert len(ds_eia["df"]) == len(df)
+    qual_cids = {
+        cid for cid, g in df.groupby("pond_complex_id")
+        if (g["year"] <= 2023).sum() >= 2 and (g["year"] >= 2024).sum() >= 1
+    }
+    keep = df["pond_complex_id"].isin(qual_cids).to_numpy()
+    tr_all = (df["year"] <= 2023).to_numpy() & keep
+    te_all = (df["year"] >= 2024).to_numpy() & keep
+    te_df = df.loc[te_all].reset_index(drop=True)
+
+    # Build train-only physics channels & calibrated PDE anchors for both Monthly EIA and Hourly CEMS
+    extra3_eia, _pa_e, cal_a_eia, _ = build_chronological_physics_channels(ds_eia, tr_all)
+    extra3_cems, _pa_c, cal_a_cems, _ = build_chronological_physics_channels(ds_cems, tr_all)
+    spatial7_eia = np.concatenate([ds_eia["spatial4"], extra3_eia], axis=1).astype(np.float32)
+    spatial7_cems = np.concatenate([ds_cems["spatial4"], extra3_cems], axis=1).astype(np.float32)
+
+    f_eia_tr, f_eia_te = _zscore(ds_eia["forcing"][tr_all], ds_eia["forcing"][te_all])
+    f_cems_raw_tr = ds_cems["forcing"][tr_all]
+    f_cems_mu = f_cems_raw_tr.mean(axis=0, keepdims=True)
+    f_cems_sd = np.where(f_cems_raw_tr.std(axis=0, keepdims=True) < 1e-6, 1.0, f_cems_raw_tr.std(axis=0, keepdims=True))
+    f_cems_tr = ((f_cems_raw_tr - f_cems_mu) / f_cems_sd).astype(np.float32)
+    f_cems_te = ((ds_cems["forcing"][te_all] - f_cems_mu) / f_cems_sd).astype(np.float32)
+    f_ramp_tr, f_ramp_te = _zscore(ds_ramp["forcing"][tr_all], ds_ramp["forcing"][te_all])
+
+    y_tr, m_tr = ds_cems["temps"][tr_all], ds_cems["water_masks"][tr_all]
+    y_te, m_te = ds_cems["temps"][te_all], ds_cems["water_masks"][te_all]
+
+    # Coarsened ground-truth & anchors across (64, 32, 16, 8)
+    S_te_t = torch.from_numpy(spatial7_cems[te_all])
+    Y_te_t, M_te_t = torch.from_numpy(y_te), torch.from_numpy(m_te)
+    A_eia_t, A_cems_t = torch.from_numpy(cal_a_eia[te_all]), torch.from_numpy(cal_a_cems[te_all])
+    y_by_res, m_by_res, a_eia_by_res, a_cems_by_res = {}, {}, {}, {}
+    for sz in (64, 32, 16, 8):
+        _, yc, mc, ae = downsample_batch_masked(S_te_t, Y_te_t, M_te_t, A_eia_t, sz)
+        _, _, _, ac = downsample_batch_masked(S_te_t, Y_te_t, M_te_t, A_cems_t, sz)
+        y_by_res[sz], m_by_res[sz] = yc.numpy(), mc.numpy()
+        a_eia_by_res[sz], a_cems_by_res[sz] = ae.numpy(), ac.numpy()
+
+    chron_models: Dict[str, Any] = {
+        "FirstLaw_PDE_Prior_MonthlyEIA": {
+            "n_params": 0,
+            **_eval_cems_slices(a_eia_by_res, y_by_res, m_by_res, te_df),
+        },
+        "FirstLaw_PDE_Prior_HourlyCEMS": {
+            "n_params": 0,
+            **_eval_cems_slices(a_cems_by_res, y_by_res, m_by_res, te_df),
+        },
+    }
+
+    # Primary seed-504 comparison + ramp ablation + UNet2d/FNO2d CEMS baselines
+    primary_seed = int(seeds[0])
+    payloads = [
+        (
+            "ThermalPondOperator_40f_MonthlyEIA", "geo", True,
+            spatial7_eia[tr_all], f_eia_tr, y_tr, m_tr, cal_a_eia[tr_all],
+            spatial7_eia[te_all], f_eia_te, y_te, m_te, cal_a_eia[te_all], epochs, primary_seed, False,
+        ),
+        (
+            "ThermalPondOperator_40f_HourlyCEMS", "geo", True,
+            spatial7_cems[tr_all], f_cems_tr, y_tr, m_tr, cal_a_cems[tr_all],
+            spatial7_cems[te_all], f_cems_te, y_te, m_te, cal_a_cems[te_all], epochs, primary_seed, True,
+        ),
+        (
+            "ThermalPondOperator_43f_HourlyCEMS_Ramp", "geo", True,
+            spatial7_cems[tr_all], f_ramp_tr, y_tr, m_tr, cal_a_cems[tr_all],
+            spatial7_cems[te_all], f_ramp_te, y_te, m_te, cal_a_cems[te_all], epochs, primary_seed, False,
+        ),
+        (
+            "UNet2d_40f_HourlyCEMS", "unet", False,
+            spatial7_cems[tr_all], f_cems_tr, y_tr, m_tr, cal_a_cems[tr_all],
+            spatial7_cems[te_all], f_cems_te, y_te, m_te, cal_a_cems[te_all], epochs, 502, False,
+        ),
+        (
+            "FNO2d_40f_HourlyCEMS", "fno", False,
+            spatial7_cems[tr_all], f_cems_tr, y_tr, m_tr, cal_a_cems[tr_all],
+            spatial7_cems[te_all], f_cems_te, y_te, m_te, cal_a_cems[te_all], epochs, 503, False,
+        ),
+    ]
+
+    best_cems_sd = None
+    with ProcessPoolExecutor(max_workers=min(max_workers, 4)) as ex:
+        for name, res in ex.map(_worker_model_exp_g, payloads):
+            chron_models[name] = {
+                "n_params": res["n_params"],
+                **_eval_cems_slices(res["preds_by_res"], y_by_res, m_by_res, te_df),
+            }
+            if name == "ThermalPondOperator_40f_HourlyCEMS":
+                best_cems_sd = res.get("state_dict")
+
+    # Multi-seed paired stability check (extra seeds beyond primary_seed)
+    seed_runs: Dict[str, List[Dict[str, Any]]] = {
+        "MonthlyEIA": [chron_models["ThermalPondOperator_40f_MonthlyEIA"]],
+        "HourlyCEMS": [chron_models["ThermalPondOperator_40f_HourlyCEMS"]],
+    }
+    extra_payloads = []
+    for sd in seeds[1:]:
+        extra_payloads.append((
+            f"MonthlyEIA_s{sd}", "geo", True,
+            spatial7_eia[tr_all], f_eia_tr, y_tr, m_tr, cal_a_eia[tr_all],
+            spatial7_eia[te_all], f_eia_te, y_te, m_te, cal_a_eia[te_all], epochs, int(sd), False,
+        ))
+        extra_payloads.append((
+            f"HourlyCEMS_s{sd}", "geo", True,
+            spatial7_cems[tr_all], f_cems_tr, y_tr, m_tr, cal_a_cems[tr_all],
+            spatial7_cems[te_all], f_cems_te, y_te, m_te, cal_a_cems[te_all], epochs, int(sd), False,
+        ))
+    if extra_payloads:
+        with ProcessPoolExecutor(max_workers=min(max_workers, 4)) as ex:
+            for name, res in ex.map(_worker_model_exp_g, extra_payloads):
+                ev = _eval_cems_slices(res["preds_by_res"], y_by_res, m_by_res, te_df)
+                if name.startswith("MonthlyEIA_"):
+                    seed_runs["MonthlyEIA"].append(ev)
+                else:
+                    seed_runs["HourlyCEMS"].append(ev)
+
+    def _agg_seeds(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
+        def _ms(getter) -> Dict[str, float]:
+            vals = [float(getter(r)) for r in runs]
+            return {"mean": float(np.mean(vals)), "std": float(np.std(vals, ddof=0)), "values": vals}
+        return {
+            "combined_64_rmse": _ms(lambda r: r["combined_by_res"]["64x64"]["water_rmse_c"]),
+            "combined_8_rmse": _ms(lambda r: r["combined_by_res"]["8x8"]["water_rmse_c"]),
+            "fossil_64_rmse": _ms(lambda r: r["fossil_by_res"]["64x64"]["water_rmse_c"]),
+            "fossil_8_rmse": _ms(lambda r: r["fossil_by_res"]["8x8"]["water_rmse_c"]),
+            "fossil_landsat_64_rmse": _ms(lambda r: r["fossil_landsat_by_res"]["64x64"]["water_rmse_c"]),
+            "fossil_landsat_8_rmse": _ms(lambda r: r["fossil_landsat_by_res"]["8x8"]["water_rmse_c"]),
+            "outage_64_rmse": _ms(lambda r: r["submonthly_outage"]["64x64"]["water_rmse_c"]),
+            "outage_8_rmse": _ms(lambda r: r["submonthly_outage"]["8x8"]["water_rmse_c"]),
+            "high_div_64_rmse": _ms(lambda r: r["high_divergence_40pct"]["64x64"]["water_rmse_c"]),
+            "high_div_8_rmse": _ms(lambda r: r["high_divergence_40pct"]["8x8"]["water_rmse_c"]),
+            "mixed_64_rmse": _ms(lambda r: r["mixed_cooling_complexes"]["64x64"]["water_rmse_c"]),
+            "mixed_8_rmse": _ms(lambda r: r["mixed_cooling_complexes"]["8x8"]["water_rmse_c"]),
+            "eia923_8_all_mae": _ms(lambda r: r["eia923_intake_p15"]["8x8_all"]["mae"]),
+            "eia923_8_fossil_mae": _ms(lambda r: r["eia923_intake_p15"]["8x8_fossil"]["mae"]),
+        }
+
+    multiseed_summary = {
+        "seeds": [int(s) for s in seeds],
+        "MonthlyEIA": _agg_seeds(seed_runs["MonthlyEIA"]),
+        "HourlyCEMS": _agg_seeds(seed_runs["HourlyCEMS"]),
+    }
+
+    # Part 2: Paired Landsat-Only 34-dim Exp E comparison (Monthly EIA vs Hourly CEMS)
+    is_ls = ~ds_cems["is_ecostress"]
+    tr_ls = tr_all & is_ls
+    te_ls = te_all & is_ls
+    te_ls_df = df.loc[te_ls].reset_index(drop=True)
+    ex3_ls_e, _, cal_ls_e, _ = build_chronological_physics_channels(ds_eia, tr_ls)
+    ex3_ls_c, _, cal_ls_c, _ = build_chronological_physics_channels(ds_cems, tr_ls)
+    s7_ls_e = np.concatenate([ds_eia["spatial4"], ex3_ls_e], axis=1).astype(np.float32)
+    s7_ls_c = np.concatenate([ds_cems["spatial4"], ex3_ls_c], axis=1).astype(np.float32)
+    fls_e_tr, fls_e_te = _zscore(ds_eia["forcing"][tr_ls, :34], ds_eia["forcing"][te_ls, :34])
+    fls_c_tr, fls_c_te = _zscore(ds_cems["forcing"][tr_ls, :34], ds_cems["forcing"][te_ls, :34])
+    y_ls_tr, m_ls_tr = ds_cems["temps"][tr_ls], ds_cems["water_masks"][tr_ls]
+    y_ls_te, m_ls_te = ds_cems["temps"][te_ls], ds_cems["water_masks"][te_ls]
+
+    y_ls_res, m_ls_res = {}, {}
+    S_lste_t, Y_lste_t, M_lste_t = torch.from_numpy(s7_ls_c[te_ls]), torch.from_numpy(y_ls_te), torch.from_numpy(m_ls_te)
+    for sz in (64, 32, 16, 8):
+        _, yc, mc, _ = downsample_batch_masked(S_lste_t, Y_lste_t, M_lste_t, Y_lste_t, sz)
+        y_ls_res[sz], m_ls_res[sz] = yc.numpy(), mc.numpy()
+
+    ls_payloads = [
+        (
+            "ThermalPondOperator_Landsat34f_MonthlyEIA", "geo", True,
+            s7_ls_e[tr_ls], fls_e_tr, y_ls_tr, m_ls_tr, cal_ls_e[tr_ls],
+            s7_ls_e[te_ls], fls_e_te, y_ls_te, m_ls_te, cal_ls_e[te_ls], 32, 204, False,
+        ),
+        (
+            "ThermalPondOperator_Landsat34f_HourlyCEMS", "geo", True,
+            s7_ls_c[tr_ls], fls_c_tr, y_ls_tr, m_ls_tr, cal_ls_c[tr_ls],
+            s7_ls_c[te_ls], fls_c_te, y_ls_te, m_ls_te, cal_ls_c[te_ls], 32, 204, False,
+        ),
+    ]
+    landsat_only_models: Dict[str, Any] = {}
+    with ProcessPoolExecutor(max_workers=2) as ex:
+        for name, res in ex.map(_worker_model_exp_g, ls_payloads):
+            landsat_only_models[name] = {
+                "n_params": res["n_params"],
+                **_eval_cems_slices(res["preds_by_res"], y_ls_res, m_ls_res, te_ls_df),
+            }
+
+    # Part 3: Paired 5-Fold Complex-Grouped Zero-Shot Unseen-Plant CV (4-ch, 40-dim)
+    folds = _make_stratified_complex_folds(df, n_folds=5)
+    oof_h: Dict[str, np.ndarray] = {
+        "FirstLaw_ZeroML_MonthlyEIA": ds_eia["fl_anchor"].copy(),
+        "FirstLaw_ZeroML_HourlyCEMS": ds_cems["fl_anchor"].copy(),
+        "ThermalPondOperator_ZeroShot_40f_MonthlyEIA": np.zeros_like(ds_cems["temps"]),
+        "ThermalPondOperator_ZeroShot_40f_HourlyCEMS": np.zeros_like(ds_cems["temps"]),
+    }
+    cv_payloads = []
+    for k in range(5):
+        te_k = folds == k
+        tr_k = ~te_k
+        assert set(df.loc[tr_k, "pond_complex_id"]).isdisjoint(set(df.loc[te_k, "pond_complex_id"]))
+        cv_payloads.append((
+            k,
+            ds_cems["spatial4"][tr_k],
+            ds_eia["forcing"][tr_k], ds_eia["fl_anchor"][tr_k],
+            ds_cems["forcing"][tr_k], ds_cems["fl_anchor"][tr_k],
+            ds_cems["temps"][tr_k], ds_cems["water_masks"][tr_k],
+            ds_cems["spatial4"][te_k],
+            ds_eia["forcing"][te_k], ds_eia["fl_anchor"][te_k],
+            ds_cems["forcing"][te_k], ds_cems["fl_anchor"][te_k],
+            ds_cems["temps"][te_k], ds_cems["water_masks"][te_k],
+            epochs_cv,
+        ))
+    with ProcessPoolExecutor(max_workers=min(max_workers, 5)) as ex:
+        for fold_id, fpreds in ex.map(_worker_fold_exp_h_zeroshot, cv_payloads):
+            te_k = folds == fold_id
+            for name, arr in fpreds.items():
+                oof_h[name][te_k] = arr
+
+    zs_summary: Dict[str, Any] = {}
+    for name, arr in oof_h.items():
+        zs_summary[name] = _eval_cems_slices(
+            {64: arr}, {64: ds_cems["temps"]}, {64: ds_cems["water_masks"]}, df
+        )
+
+    # Optionally update packaged 40-dim v2 checkpoints if requested
+    ckpt_info: Dict[str, Any] = {}
+    if update_v2_checkpoints and best_cems_sd is not None:
+        now_utc = datetime.now(timezone.utc).isoformat()
+        DIURNAL_CKPT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(
+            {
+                "model_class": "ThermalPondOperator",
+                "state_dict": best_cems_sd,
+                "config": {
+                    "in_channels": 7,
+                    "forcing_dim": int(f_cems_tr.shape[1]),
+                    "modes": 8,
+                    "width": 20,
+                    "n_layers": 3,
+                },
+                "forcing_mean": f_cems_mu.squeeze(0).astype(np.float32),
+                "forcing_std": f_cems_sd.squeeze(0).astype(np.float32),
+                "forcing_names": ds_cems["forcing_names"],
+                "spatial_channels": [
+                    "water_mask", "bfs_shore_distance", "powerhouse_proximity",
+                    "log2_dx_ratio", "tpl_norm", "pde_anom_norm", "flow_potential_phi",
+                ],
+                "sensors": ["landsat-8", "landsat-9", "ecostress-c2"],
+                "operational_forcing": ["nrc-daily-nuclear", f"epacamd-cems-hourly-{cems_mode}", "eia923-monthly-fallback"],
+                "n_train_scenes": int(tr_all.sum()),
+                "n_test_scenes": int(te_all.sum()),
+                "seed": primary_seed,
+                "created_utc": now_utc,
+                "validation_metrics": chron_models["ThermalPondOperator_40f_HourlyCEMS"],
+            },
+            DIURNAL_CKPT_PATH,
+        )
+        ckpt_info["diurnal_7ch"] = {
+            "path": str(DIURNAL_CKPT_PATH),
+            "size_bytes": int(DIURNAL_CKPT_PATH.stat().st_size),
+            "sha256": sha256_file(DIURNAL_CKPT_PATH),
+            "n_params": int(chron_models["ThermalPondOperator_40f_HourlyCEMS"]["n_params"]),
+        }
+
+        res_zs4 = _train_and_predict_model(
+            "geo",
+            ds_cems["spatial4"][tr_all], f_cems_tr, y_tr, m_tr, ds_cems["fl_anchor"][tr_all],
+            ds_cems["spatial4"][te_all], f_cems_te, y_te, m_te, ds_cems["fl_anchor"][te_all],
+            epochs=epochs, batch_size=64, lr=3e-3, multires=True,
+            eval_resolutions=(64, 8), seed=505, num_threads=4, return_state_dict=True,
+        )
+        torch.save(
+            {
+                "model_class": "ThermalPondOperator",
+                "state_dict": res_zs4["state_dict"],
+                "config": {
+                    "in_channels": 4,
+                    "forcing_dim": int(f_cems_tr.shape[1]),
+                    "modes": 8,
+                    "width": 20,
+                    "n_layers": 3,
+                },
+                "forcing_mean": f_cems_mu.squeeze(0).astype(np.float32),
+                "forcing_std": f_cems_sd.squeeze(0).astype(np.float32),
+                "forcing_names": ds_cems["forcing_names"],
+                "spatial_channels": [
+                    "water_mask", "bfs_shore_distance", "powerhouse_proximity", "log2_dx_ratio",
+                ],
+                "sensors": ["landsat-8", "landsat-9", "ecostress-c2"],
+                "operational_forcing": ["nrc-daily-nuclear", f"epacamd-cems-hourly-{cems_mode}", "eia923-monthly-fallback"],
+                "n_train_scenes": int(tr_all.sum()),
+                "seed": 505,
+                "created_utc": now_utc,
+                "cv_zero_shot_metrics": zs_summary["ThermalPondOperator_ZeroShot_40f_HourlyCEMS"],
+            },
+            ZEROSHOT_DIURNAL_CKPT_PATH,
+        )
+        ckpt_info["zeroshot_4ch"] = {
+            "path": str(ZEROSHOT_DIURNAL_CKPT_PATH),
+            "size_bytes": int(ZEROSHOT_DIURNAL_CKPT_PATH.stat().st_size),
+            "sha256": sha256_file(ZEROSHOT_DIURNAL_CKPT_PATH),
+            "n_params": int(res_zs4["n_params"]),
+        }
+
+    return {
+        "cems_mode": cems_mode,
+        "n_complexes_chronological": int(len(qual_cids)),
+        "n_train_total": int(tr_all.sum()),
+        "n_test_total": int(te_all.sum()),
+        "n_test_fossil": int((~te_df["primary_fuel_group"].isin(["NUC", "NUCLEAR"])).sum()),
+        "n_test_submonthly_outage": int(te_df["cems_is_submonthly_outage_72h"].fillna(False).sum()),
+        "n_test_high_divergence_40pct": int(
+            (te_df["cems_matched"].fillna(False) & (te_df["cems_rel_divergence_72h"].fillna(0.0).abs() >= 0.40)).sum()
+        ),
+        "forcing_dim_mosartwmpy_compatible": int(f_cems_tr.shape[1]),
+        "epochs": epochs,
+        "elapsed_s": float(time.time() - t0),
+        "chronological_2024_2025": chron_models,
+        "multiseed_paired_40f": multiseed_summary,
+        "landsat_only_34f_2024_2025": landsat_only_models,
+        "cross_plant_zero_shot_40f": zs_summary,
+        "checkpoints": ckpt_info,
+    }
+
+
 def run_all_operators(
     data_dir: Path = DEFAULT_DATA_DIR,
     raw_dir: Path = DEFAULT_RAW_DIR,

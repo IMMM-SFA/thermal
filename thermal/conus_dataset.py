@@ -182,7 +182,7 @@ def load_conus_scene_dataset(
     include_ecostress: bool = False,
     include_diurnal_features: bool = False,
     use_cems: bool = False,
-    cems_mode: str = "hybrid_72h",
+    cems_mode: str = "hybrid_tau",
     include_cems_ramp_features: bool = False,
 ) -> Dict[str, Any]:
     ov = pd.read_csv(data_dir / "overpass_matched_dataset.csv")

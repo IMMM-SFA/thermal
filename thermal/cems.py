@@ -436,34 +436,22 @@ def archive_conus_epacems_hourly(
             raise RuntimeError("No EPA CEMS records retrieved from PUDL S3 archive.")
         raw_all = pd.concat(parts, ignore_index=True)
 
-        # Resolve canonical EIA plant ID (respecting the 3 EIA != EPA crosswalk mappings)
+        # Resolve canonical EIA plant ID strictly via (plant_id_epa, emissions_unit_id_epa) crosswalk
+        # so multi-plant EPA ORISPL collisions (e.g., J. Lamar Stall CTG-6A/6B sharing EPA ID 1416
+        # with Arsenal Hill, or H F Lee peakers 10-14 sharing EPA ID 2709 with Lee CC 58215) are
+        # never misattributed to our cooling-pond plants!
         raw_all["plant_id_epa"] = pd.to_numeric(raw_all["plant_id_epa"], errors="coerce").astype("Int64")
         raw_all["plant_id_eia_raw"] = pd.to_numeric(raw_all["plant_id_eia"], errors="coerce").astype("Int64")
-        mapped_from_epa = raw_all["plant_id_epa"].map(epa_to_eia)
-        raw_all["plant_id_eia"] = np.where(
-            raw_all["plant_id_eia_raw"].isin(target_eia_ids),
-            raw_all["plant_id_eia_raw"],
-            mapped_from_epa,
-        )
-        raw_all = raw_all.dropna(subset=["plant_id_eia"]).copy()
-        raw_all["plant_id_eia"] = raw_all["plant_id_eia"].astype(int)
-        raw_all = raw_all[raw_all["plant_id_eia"].isin(target_eia_ids)].copy()
         raw_all["emissions_unit_id_epa"] = raw_all["emissions_unit_id_epa"].astype(str).str.strip()
-        raw_all["pond_complex_id"] = raw_all["plant_id_eia"].map(pid_to_cplx)
 
-        # Attach audited unit-level prime-mover class and pond-link flags
         u_meta = unit_df[
-            ["plant_id_eia", "emissions_unit_id_epa", "unit_prime_mover_class", "is_pond_linked"]
-        ].drop_duplicates(["plant_id_eia", "emissions_unit_id_epa"])
-        raw_all = raw_all.merge(u_meta, on=["plant_id_eia", "emissions_unit_id_epa"], how="left")
-
-        # Fallback for any CEMS unit not present in crosswalk (e.g., recently commissioned or retired pre-crosswalk)
-        miss_u = raw_all["unit_prime_mover_class"].isna()
-        if miss_u.any():
-            fb_fuel = raw_all.loc[miss_u, "plant_id_eia"].map(pid_to_fuel)
-            fb_nuc = raw_all.loc[miss_u, "plant_id_eia"].map(pid_to_nuc).fillna(False)
-            raw_all.loc[miss_u, "unit_prime_mover_class"] = np.where(fb_fuel == "NGCC", "NGCC", "ST")
-            raw_all.loc[miss_u, "is_pond_linked"] = ~fb_nuc
+            ["plant_id_eia", "plant_id_epa", "emissions_unit_id_epa", "unit_prime_mover_class", "is_pond_linked"]
+        ].drop_duplicates(["plant_id_epa", "emissions_unit_id_epa"])
+        raw_all = raw_all.drop(columns=["plant_id_eia"]).merge(
+            u_meta, on=["plant_id_epa", "emissions_unit_id_epa"], how="inner"
+        )
+        raw_all["plant_id_eia"] = raw_all["plant_id_eia"].astype(int)
+        raw_all["pond_complex_id"] = raw_all["plant_id_eia"].map(pid_to_cplx)
         raw_all["is_pond_linked"] = raw_all["is_pond_linked"].astype(bool)
 
         # Compute hourly fuel MWth & unit-level pond condenser heat rejection [MWth]
@@ -598,7 +586,7 @@ def archive_conus_epacems_hourly(
             if np.std(xf) > 1e-6 and np.std(yf) > 1e-6:
                 r_fuel = float(np.corrcoef(xf, yf)[0, 1])
             xq = m_cmp["eia_q_reject_mwth"].to_numpy(dtype=np.float64)
-            yq = m_cmp["cems_q_reject_mwth"].fillna(0.0).to_numpy(dtype=np.float64)
+            yq = pd.to_numeric(m_cmp["cems_q_reject_mwth"], errors="coerce").fillna(0.0).to_numpy(dtype=np.float64)
             if np.std(xq) > 1e-6 and np.std(yq) > 1e-6:
                 r_q = float(np.corrcoef(xq, yq)[0, 1])
             act = (xq > 25.0) & (yq > 5.0)
@@ -905,9 +893,17 @@ def match_cems_to_conus_overpasses(
 
         g = grp.reset_index(drop=True)
         pq_path = cems_dir / f"{cid_s}_cems_hourly_{start_year}_{end_year}.parquet"
+        is_chp_steam_host = False
         if (not has_nuc) and pq_path.exists():
             df_c = pd.read_parquet(pq_path)
             pond_c = df_c[df_c["is_pond_linked"]].copy()
+            # Detect industrial CHP process-steam hosts (report steam_load_lbs with little/no gross_load_mw,
+            # e.g., paper mills like Pixelle Spring Grove) where total CEMS boiler fuel includes non-electric
+            # process steam already stripped out by EIA-923 `fuel_consumed_for_electricity_mmbtu`.
+            if len(pond_c) > 0:
+                has_steam = float(pond_c["steam_load_lbs"].notna().mean()) > 0.25
+                has_gross = float(pond_c["gross_load_mw"].notna().mean()) > 0.25
+                is_chp_steam_host = bool(has_steam and (not has_gross))
             ts_list = pd.to_datetime(g["datetime_utc"], format="ISO8601", utc=True).tolist()
             cfeat = compute_causal_cems_overpass_features(pond_c, ts_list, pond_tau_hours=tau_h)
         else:
@@ -953,10 +949,13 @@ def match_cems_to_conus_overpasses(
                 q_eia * rat,
                 np.where(cems_matched & np.isfinite(q_dir), q_dir, q_eia),
             ).astype(np.float32)
-            # On mixed pond+tower complexes (e.g., W A Parish, Roxboro, Martin, Daniel), direct pond-unit
-            # CEMS avoids tower contamination in plant-level EIA-923!
+            # On mixed pond+tower utility complexes (e.g., W A Parish, Roxboro, Martin, Daniel, Cholla),
+            # direct pond-unit CEMS strips out cooling-tower boilers; on industrial CHP steam hosts (like
+            # Pixelle Spring Grove) or pure-pond complexes, monthly-conserving scaled CEMS preserves
+            # exact EIA-923 electric-only condenser allocation!
+            use_direct_for_hybrid = (cid_s in mixed_cids) and (not is_chp_steam_host)
             q_hybrid = np.where(
-                cems_matched & (cid_s in mixed_cids) & np.isfinite(q_dir),
+                cems_matched & use_direct_for_hybrid & np.isfinite(q_dir),
                 q_dir,
                 q_sc,
             ).astype(np.float32)

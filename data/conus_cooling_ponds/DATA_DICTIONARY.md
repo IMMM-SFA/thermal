@@ -54,3 +54,9 @@ Diurnal 70 m NASA/JPL ECOSTRESS Collection 2 (`ECO_L2T_LSTE` v002) archive co-re
 - `local_solar_hour` (`[0, 24)`) and `diurnal_bin` (`night_00_06`, `morning_06_12`, `afternoon_12_18`, `evening_18_24`)
 - `qa_water_coverage` (fraction of Landsat consensus lake pixels passing ECOSTRESS clear-sky `cloud == 0`, mandatory `QC` bits `0–1 <= 1`, and `LST_err <= 4.0 K`) and `lst_err_med_k`
 - Identical ERA5, EIA-860/923, NRC, and First-Law Ryan–Harleman columns as `overpass_matched_dataset.csv` for seamless multi-sensor diurnal fusion in `ThermalPondOperator`.
+
+## 9. `cems_unit_pond_mapping.csv`, `cems_complex_coverage.csv` & `cems_overpass_hourly_features.csv`
+Hourly U.S. EPA CAMD CEMS fossil unit heat input & gross load archive (`2018–2025`, Catalyst Cooperative PUDL `v2026.11.0/core_epacems__hourly_emissions.parquet` + `core_epa__assn_eia_epacamd.parquet`), linked through EIA-860 boiler-to-cooling associations:
+- `cems_unit_pond_mapping.csv`: Audited mapping of every EPA CAMD emissions unit (`ST`, `NGCC`, `GT_SIMPLE`) to its EIA plant, cooling-pond complex, and cooling system (`is_pond_linked` excludes simple-cycle `GT` peakers and tower-only units on mixed pond+tower stations).
+- `cems_complex_coverage.csv`: Per-complex CEMS unit counts, archived unit-hours, and monthly CEMS-vs-EIA-923 fuel & condenser heat reconciliation correlation.
+- `cems_overpass_hourly_features.csv`: Strictly causal (`t <= t_overpass`) CEMS heat input (`MWth`), gross load (`MWe`), operating fraction, condenser heat rejection across `1h / 24h / 72h / 168h` and pond-specific thermal-inertia `tau` windows, sub-monthly outage/curtailment/surge indicators, and updated Zero-ML First-Law Ryan–Harleman equilibrium temperatures for all Landsat + ECOSTRESS scenes.
