@@ -1,0 +1,78 @@
+provenance:
+  report_id: uq-and-model-complexity-2026-12-21
+  generated_utc: '2026-12-21T10:29:55Z'
+  git_branch: feature/uq-and-complexity-hierarchy
+  git_commit: 30b999e
+  python_version: 3.12.16
+  seed: 2026
+  elapsed_seconds: 91.5
+study_design:
+  n_total_scenes: 3972
+  n_complexes_dataset: 93
+  n_train_scenes_2018_2023: 2882
+  n_test_scenes_2024_2025: 1090
+  n_ensemble_members: 5
+  n_cells_1d: 24
+  n_mc_draws: 4000
+  n_sobol_base: 1024
+  n_active_heatwave_plants: 88
+  total_active_capacity_gw: 97.82
+headline_complexity_2024_2025:
+  water_rmse_64_0A_steady_c: 4.7183
+  water_rmse_64_0B_transient_c: 4.9164
+  water_rmse_64_0C_mlp_c: 3.0424
+  water_rmse_64_1A_plugflow_c: 4.6772
+  water_rmse_64_1B_ade_c: 5.0278
+  water_rmse_64_1C_1d_op_c: 2.7465
+  water_rmse_64_2C_2d_op_c: 2.4512
+  intake_p15_mae_0C_mlp_c: 1.6582
+  intake_p15_mae_1C_1d_op_c: 1.8766
+  intake_p15_mae_2C_2d_op_c: 1.5773
+  eia_intake_mae_0C_mlp_c: 3.407
+  eia_intake_mae_1C_1d_op_c: 3.6815
+  eia_intake_mae_2C_2d_op_c: 3.6655
+headline_uq_calibration:
+  cov90_cal_0C_mlp: 0.9578
+  width90_cal_0C_mlp_c: 9.504
+  cov90_cal_1C_1d_op: 0.9486
+  width90_cal_1C_1d_op_c: 10.186
+  cov90_cal_2C_2d_op: 0.9257
+  width90_cal_2C_2d_op_c: 8.052
+  epistemic_var_frac_2C: 0.0575
+headline_historical_nuclear_uq:
+  obs_fleet_summer_loss_mw: 452.4
+  pred_0d_ci90_mw:
+  - 258.0
+  - 663.9
+  pred_1d_ci90_mw:
+  - 267.0
+  - 651.1
+  n_stations_in_0d_ci90: 7
+  n_stations_in_1d_ci90: 8
+headline_heatwave_severe_plus4C:
+  0A_constRH_det_gw: 15.27
+  0A_constRH_p50_ci90_gw:
+  - 24.13
+  - 10.26
+  - 42.68
+  1A_constRH_p50_ci90_gw:
+  - 23.14
+  - 8.27
+  - 46.08
+  2C_constRH_p50_ci90_gw:
+  - 9.65
+  - 3.79
+  - 26.58
+  2C_uncertain_hum_p50_ci90_gw:
+  - 7.22
+  - 3.1
+  - 20.65
+  2C_constRH_smooth_p50_ci90_gw:
+  - 3.74
+  - 2.33
+  - 5.59
+  plant_rank_spearman_total_2C: 0.876
+  plant_rank_spearman_smooth_2C: 0.967
+  plant_top15_jaccard_total_2C: 0.429
+  rc_over_oc_ratio_p50_2C: 2.03
+  prob_rc_gt_2x_oc_2C: 0.5078

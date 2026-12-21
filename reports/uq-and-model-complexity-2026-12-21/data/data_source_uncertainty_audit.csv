@@ -1,0 +1,13 @@
+category,component,n_obs,median,spread_std,p10,p90,unit,diagnostic_note
+Satellite / Skin,Landsat p15 minus EIA-923 intake (scene),1654,0.26622454325358014,4.730037322305142,-4.708965788947213,5.095186042785644,degC,"Near-unbiased nationally (+0.27 C), wide scene scatter (std 4.73 C)"
+Satellite / Skin,Per-lake bulk-to-intake offset (med - EIA),67,0.9450480143229161,2.725728730331047,-0.76743842230903,3.7778686523437486,degC,Exp F uses single 1.27 C constant; true lake-to-lake spread is std 2.73 C
+Satellite / Skin,ECOSTRESS retrieval uncertainty (lst_err_med_k),1369,1.440000057220459,0.675848204214625,0.800000011920929,2.559999942779541,K,Native NASA L2T TES per-scene retrieval error
+Satellite / Skin,ECOSTRESS afternoon p15 - EIA intake,222,0.618314954969617,6.236633183453843,-4.869077491760254,7.026459948221842,degC,Nocturnal skin cooling + 70 m edge adjacency drive -5.8 C night offset
+Satellite / Skin,ECOSTRESS night p15 - EIA intake,179,-5.783828523423939,5.413886840832729,-10.438992648654514,-0.48590202331542803,degC,Nocturnal skin cooling + 70 m edge adjacency drive -5.8 C night offset
+Satellite / Skin,Near-coincident morning ECOSTRESS - Landsat (<=48h),379,-0.598297119140625,6.942094131264704,-8.688442993164061,7.890872192382813,degC,Direct cross-sensor radiometric + revisit agreement
+Operations,Fossil 72h CEMS vs monthly EIA relative divergence,2581,-0.031231407,0.5951673364383283,-0.94524795,0.39906588,fraction,32.7% of active fossil overpasses diverge >=40% from monthly EIA-923
+Geometry,Satellite / Reconciled EIA-860 pond area ratio,84,0.8247718040621267,6.90668849903095,0.297307485396006,1.0110936542484628,ratio,"Dead zones, bays & partial-water detections create ~20-35% effective-area spread"
+Geometry,EIA-860 derived pond depth,84,3.96429682403427,2.97882870245706,1.5544799999999748,8.332761229314286,m,8/84 active complexes hit 1.5 m lower clamp; controls thermal inertia tau
+Meteorology / K_s,Interannual std of JJA 72h p95 T_eq (2018-2025),84,0.6305061641529619,0.1740388014543033,0.4144296248731673,0.8668090956301031,degC,8-year JJA extreme sampling variability across 84 active ponds
+Meteorology / K_s,Surface K_s relative spread (Brady vs RH74 vs Sweers),84,0.09894366189837456,0.07790746472481462,0.03119857367128134,0.2245537042617798,fraction,Structural wind-function spread directly scales pond excess warming dT = Q/(K_s A)
+Meteorology / K_s,+4 C warming: T_eq(const RH) minus T_eq(const q),84,2.266246795654297,0.2596037620552834,2.031109619140625,2.402883529663086,degC,Huge scenario assumption sensitivity: humid heatwave vs dry heat dome
